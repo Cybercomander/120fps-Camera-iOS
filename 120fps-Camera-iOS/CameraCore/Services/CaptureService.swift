@@ -225,12 +225,8 @@ actor CaptureService: CameraEngine {
         guard session.isRunning, let connection = movieOutput.connection(with: .video), connection.isActive else {
             throw CaptureError("La cámara no está lista.")
         }
-        if let angle = captureAngle(turn), connection.isVideoRotationAngleSupported(angle) {
-            connection.videoRotationAngle = angle
-            if let photo = photoOutput.connection(with: .video), photo.isVideoRotationAngleSupported(angle) {
-                photo.videoRotationAngle = angle
-            }
-        }
+        orient(connection, turn)
+        if let photo = photoOutput.connection(with: .video) { orient(photo, turn) }
         movieOutput.metadata = RecordingMetadata.items(fps: fps)
         // Los fps no cambian durante una grabación.
         frameRatePicker?.isEnabled = false
@@ -242,8 +238,9 @@ actor CaptureService: CameraEngine {
         }
     }
 
-    private func captureAngle(_ turn: DeviceTurn) -> CGFloat? {
-        device.map { turn.captureAngle(portrait: $0.portraitAngle, isFront: $0.position == .front) }
+    private func orient(_ connection: AVCaptureConnection, _ turn: DeviceTurn) {
+        guard let device else { return }
+        connection.orient(turn.captureAngle(portrait: device.portraitAngle, isFront: device.position == .front), for: device)
     }
 
     /// Al grabar video va sin sonido de obturador, para que no quede en el audio.
@@ -259,9 +256,7 @@ actor CaptureService: CameraEngine {
         if isPhotoMode {
             settings.maxPhotoDimensions = photoOutput.maxPhotoDimensions
             if device?.position == .back, photoOutput.supportedFlashModes.contains(flash) { settings.flashMode = flash }
-            if let angle = captureAngle(turn), connection.isVideoRotationAngleSupported(angle) {
-                connection.videoRotationAngle = angle
-            }
+            orient(connection, turn)
         } else if photoOutput.isShutterSoundSuppressionSupported { settings.isShutterSoundSuppressionEnabled = true }
         defer { photoDelegate = nil }
         return try await withCheckedThrowingContinuation { continuation in

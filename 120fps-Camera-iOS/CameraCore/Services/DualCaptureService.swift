@@ -34,7 +34,6 @@ actor DualCaptureService: CameraEngine {
     private var codec = AVVideoCodecType.h264
     private var latestFront: CVPixelBuffer?
     private var writer: MovieWriter?
-    private var isLandscape = false
     private var framesUntilSpaceCheck = 0
     private var ending: CheckedContinuation<RecordingEnd, Error>?
     private var photoDelegates: [PhotoDelegate] = []
@@ -126,7 +125,7 @@ actor DualCaptureService: CameraEngine {
             let connection = AVCaptureConnection(inputPorts: [port], output: output)
             guard session.canAddConnection(connection) else { throw failure }
             session.addConnection(connection)
-            Self.orient(connection, device)
+            connection.orient(device.portraitAngle, for: device)
             // El mismo modo en ambas cámaras, para que tengan el mismo retraso.
             if output === video, connection.isVideoStabilizationSupported { connection.preferredVideoStabilizationMode = .cinematic }
         }
@@ -136,18 +135,8 @@ actor DualCaptureService: CameraEngine {
         let preview = AVCaptureConnection(inputPort: port, videoPreviewLayer: layer)
         guard session.canAddConnection(preview) else { throw failure }
         session.addConnection(preview)
-        Self.orient(preview, device)
+        preview.orient(device.portraitAngle, for: device)
         return Source(device: device, video: video, photo: photo)
-    }
-
-    /// Entrega la imagen en vertical, como la pantalla; la frontal, en espejo.
-    private static func orient(_ connection: AVCaptureConnection, _ device: AVCaptureDevice) {
-        let angle = device.portraitAngle
-        if connection.isVideoRotationAngleSupported(angle) { connection.videoRotationAngle = angle }
-        if connection.isVideoMirroringSupported {
-            connection.automaticallyAdjustsVideoMirroring = false
-            connection.isVideoMirrored = device.position == .front
-        }
     }
 
     private func addMicrophone(_ frames: FrameDelegate) {
@@ -187,7 +176,7 @@ actor DualCaptureService: CameraEngine {
         } else if output === back?.video, let writer, let image = CMSampleBufferGetImageBuffer(sample), let latestFront, let pool = writer.pool {
             var composed: CVPixelBuffer?
             guard CVPixelBufferPoolCreatePixelBuffer(nil, pool, &composed) == kCVReturnSuccess, let composed else { return }
-            compositor.render(back: image, front: latestFront, corner: corner, isLandscape: isLandscape, into: composed)
+            compositor.render(back: image, front: latestFront, corner: corner, into: composed)
             writer.append(composed, at: CMSampleBufferGetPresentationTimeStamp(sample))
             if writer.isComplete(at: CMSampleBufferGetPresentationTimeStamp(sample)) { return end(notice: nil) }
             checkWriter(writer)
@@ -223,7 +212,6 @@ actor DualCaptureService: CameraEngine {
             throw CaptureError("No se puede grabar video.")
         }
         // El cuadro ya está en vertical; el archivo solo indica cuánto falta girar.
-        isLandscape = position == .left || position == .right
         let hasAudio = session.outputs.contains(audioOutput)
         writer = try MovieWriter(url: url, size: Self.canvas, fps: Self.fps, videoSettings: settings,
                                  audioSettings: hasAudio ? audioOutput.recommendedAudioSettingsForAssetWriter(writingTo: .mov) as? [String: Any] : nil,

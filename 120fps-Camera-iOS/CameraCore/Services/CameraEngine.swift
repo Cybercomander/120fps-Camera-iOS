@@ -80,6 +80,17 @@ nonisolated extension AVCaptureDevice {
     }
 }
 
+nonisolated extension AVCaptureConnection {
+    /// Gira la imagen y deja la cámara frontal en espejo: se guarda igual que se ve en pantalla.
+    func orient(_ angle: CGFloat, for device: AVCaptureDevice) {
+        if isVideoRotationAngleSupported(angle) { videoRotationAngle = angle }
+        if isVideoMirroringSupported {
+            automaticallyAdjustsVideoMirroring = false
+            isVideoMirrored = device.position == .front
+        }
+    }
+}
+
 nonisolated extension AVCaptureSession {
     /// Zoom y exposición del botón Control de Cámara, más los controles propios del motor.
     /// Se rehacen porque cada control pertenece a una cámara.

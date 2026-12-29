@@ -58,7 +58,7 @@ struct PiPCompositorTests {
         let bounds = CGRect(origin: .zero, size: size)
         context.render(CIImage(color: .red).cropped(to: bounds), to: back, bounds: bounds, colorSpace: nil)
         context.render(CIImage(color: .green).cropped(to: bounds), to: front, bounds: bounds, colorSpace: nil)
-        PiPCompositor().render(back: back, front: front, corner: corner, isLandscape: false, into: output)
+        PiPCompositor().render(back: back, front: front, corner: corner, into: output)
 
         let image = CIImage(cvPixelBuffer: output)
         let inset = PiPLayout(canvas: size, corner: corner).inset
@@ -68,15 +68,17 @@ struct PiPCompositorTests {
         #expect(outside[0] > 200 && outside[1] < 50, "\(outside)")
     }
 
-    /// La frontal llega en espejo. Al guardarla se invierte sobre el eje horizontal de la escena.
-    @Test(arguments: [false, true]) func frontIsSavedUnmirrored(isLandscape: Bool) {
+    /// La frontal llega en espejo y así se guarda, igual que en pantalla: sin voltearla en ningún eje.
+    @Test func frontIsSavedAsSeenOnScreen() {
         let bounds = CGRect(origin: .zero, size: size)
-        let marked = isLandscape ? CGRect(x: 0, y: 240, width: 270, height: 240) : CGRect(x: 0, y: 0, width: 135, height: 480)
-        let front = CIImage(color: .green).cropped(to: marked).composited(over: CIImage(color: .blue).cropped(to: bounds))
-        let image = PiPCompositor().compose(back: CIImage(color: .red).cropped(to: bounds), front: front, corner: .topLeading, isLandscape: isLandscape)
+        // Verde solo en el cuarto superior izquierdo: distingue ambos ejes.
+        let front = CIImage(color: .green).cropped(to: CGRect(x: 0, y: 240, width: 135, height: 240))
+            .composited(over: CIImage(color: .blue).cropped(to: bounds))
+        let image = PiPCompositor().compose(back: CIImage(color: .red).cropped(to: bounds), front: front, corner: .topLeading)
         let inset = PiPLayout(canvas: size, corner: .topLeading).inset
-        let greenSide = isLandscape ? CGPoint(x: inset.midX, y: inset.minY + inset.height * 0.75) : CGPoint(x: inset.minX + inset.width * 0.75, y: inset.midY)
-        #expect(color(image, at: greenSide)[1] > 200)
+        func green(_ x: CGFloat, _ y: CGFloat) -> Int { color(image, at: CGPoint(x: inset.minX + inset.width * x, y: inset.minY + inset.height * y))[1] }
+        #expect(green(0.25, 0.25) > 200)
+        #expect(green(0.75, 0.25) < 50 && green(0.25, 0.75) < 50)
     }
 }
 
