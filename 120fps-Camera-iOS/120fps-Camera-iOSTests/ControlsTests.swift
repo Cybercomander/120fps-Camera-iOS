@@ -1,6 +1,7 @@
 import AVFoundation
 import Foundation
 import Testing
+import UIKit
 @testable import _20fps_Camera_iOS
 
 struct ZoomDialTests {
@@ -74,8 +75,11 @@ struct CameraControlButtonTests {
 #if !targetEnvironment(simulator)
 /// Usa la cámara real: comprueba que las fotos no le quitan fotogramas al video de 120 fps.
 @Suite(.serialized) struct RealCameraTests {
+    /// Compartido como en la app: dos sesiones a la vez se quitan la cámara.
+    private static let shared = CaptureService()
+    private var service: CaptureService { Self.shared }
+
     @Test func photosDoNotDropFrames() async throws {
-        let service = CaptureService()
         _ = try await service.apply(CameraConfiguration())
         await service.start()
         #expect(service.session.controls.count == 3)
@@ -93,6 +97,23 @@ struct CameraControlButtonTests {
         let report = try await ClipValidator.validate(url: url, nominalFPS: 120)
         print("FOTO-REAL \(report)")
         #expect(report.droppedFrames == 0 && report.effectiveFPS > 119.9)
+    }
+
+    @Test func oneMinuteKeepsEveryFrame() async throws {
+        await MainActor.run { UIApplication.shared.isIdleTimerDisabled = true } // Igual que la app.
+        _ = try await service.apply(CameraConfiguration())
+        await service.start()
+        try await Task.sleep(for: .seconds(1))
+        let url = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).mov")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let recording = Task { try await service.record(to: url, fps: 120) }
+        try await Task.sleep(for: .seconds(61))
+        await service.finishRecording()
+        let end = try await recording.value
+        let report = try await ClipValidator.validate(url: url, nominalFPS: 120)
+        print("MINUTO-REAL \(report) motivo: \(end.notice ?? "ninguno")")
+        #expect(end.notice == nil)
+        #expect(report.frameCount > 7_100 && report.droppedFrames == 0 && report.effectiveFPS > 119.9)
     }
 }
 #endif

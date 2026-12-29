@@ -73,12 +73,15 @@ struct CameraView: View {
             switch panel {
             case .none: EmptyView()
             case .controls:
-                Button(isEditing ? "Listo" : "Editar") { isEditing.toggle() }
-                    .font(.system(size: 14, weight: .medium))
-                    .padding(.horizontal, 14).frame(height: 28).glassEffect()
-                    .position(x: 69, y: 32)
                 ControlsPanel(model: model, isEditing: isEditing, topBar: $topBar, select: select)
                     .gesture(DragGesture().onEnded { if $0.translation.height > 40 { close() } })
+                Button { isEditing.toggle() } label: {
+                    Text(isEditing ? "Listo" : "Editar").font(.system(size: 14, weight: .medium))
+                        .padding(.horizontal, 14).frame(height: 28).glassEffect()
+                        .frame(minHeight: 44).contentShape(.rect)
+                }
+                // Más arriba, iOS intercepta los toques de la barra de estado.
+                .position(x: 48, y: CameraTheme.topBarY)
             case .format: FormatPanel(model: model, close: close)
             case .exposure: ExposurePanel(model: model, close: close)
             }
