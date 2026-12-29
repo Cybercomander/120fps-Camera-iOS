@@ -32,6 +32,8 @@ actor CaptureService: ClipRecorder {
     private var pressureObservation: NSKeyValueObservation?
     private var runtimeErrorObserver: (any NSObjectProtocol)?
     private var subjectObserver: (any NSObjectProtocol)?
+    private var frameRatePicker: AVCaptureIndexPicker?
+    private let controlsDelegate = ControlsDelegate()
     nonisolated let events: AsyncStream<CaptureEvent>
     private let eventSink: AsyncStream<CaptureEvent>.Continuation
 
@@ -65,6 +67,7 @@ actor CaptureService: ClipRecorder {
             throw CaptureError(notice ?? "Este ajuste no está disponible en este iPhone.")
         }
         try configure(camera, configuration)
+        installControls(for: camera.device, configuration, descriptors)
 
         if let connection = movieOutput.connection(with: .video) {
             let codec: AVVideoCodecType = configuration.codec == .h264 ? .h264 : .hevc
@@ -120,6 +123,32 @@ actor CaptureService: ClipRecorder {
         device.activeVideoMaxFrameDuration = duration
     }
 
+    /// Zoom, exposición y fps en el botón Control de Cámara. Se rehacen porque cada control pertenece a una cámara.
+    private func installControls(for device: AVCaptureDevice, _ configuration: CameraConfiguration, _ descriptors: [FormatDescriptor]) {
+        guard session.supportsControls else { return }
+        session.beginConfiguration()
+        defer { session.commitConfiguration() }
+        session.setControlsDelegate(controlsDelegate, queue: queue)
+        session.controls.forEach(session.removeControl)
+
+        let rates = CameraConfiguration.frameRates.filter { fps in
+            var candidate = configuration
+            candidate.fps = fps
+            return FormatSelector.best(for: candidate, in: descriptors) != nil
+        }
+        let picker = AVCaptureIndexPicker("Cuadros por segundo", symbolName: "film", localizedIndexTitles: rates.map { "\($0) fps" })
+        picker.selectedIndex = rates.firstIndex(of: configuration.fps) ?? 0
+        picker.setActionQueue(queue) { [eventSink] index in eventSink.yield(.frameRate(rates[index])) }
+        frameRatePicker = picker
+
+        let controls: [AVCaptureControl] = [
+            AVCaptureSystemZoomSlider(device: device) { [eventSink] in eventSink.yield(.zoomed(Double($0))) },
+            AVCaptureSystemExposureBiasSlider(device: device) { [eventSink] in eventSink.yield(.exposed($0)) },
+            picker,
+        ]
+        for control in controls where session.canAddControl(control) { session.addControl(control) }
+    }
+
     /// Audio espacial y reducción de viento cuando el micrófono los admite.
     private func addMicrophone() {
         guard AVCaptureDevice.authorizationStatus(for: .audio) == .authorized,
@@ -162,6 +191,9 @@ actor CaptureService: ClipRecorder {
             }
         }
         movieOutput.metadata = RecordingMetadata.items(fps: fps)
+        // Los fps no cambian durante una grabación.
+        frameRatePicker?.isEnabled = false
+        defer { frameRatePicker?.isEnabled = true }
         return try await withCheckedThrowingContinuation { continuation in
             let delegate = RecordingDelegate(continuation)
             self.delegate = delegate
@@ -229,4 +261,12 @@ actor CaptureService: ClipRecorder {
         change(device)
         device.unlockForConfiguration()
     }
+}
+
+/// iOS solo activa los controles de la sesión si existe un delegado.
+private nonisolated final class ControlsDelegate: NSObject, AVCaptureSessionControlsDelegate, Sendable {
+    func sessionControlsDidBecomeActive(_ session: AVCaptureSession) {}
+    func sessionControlsWillEnterFullscreenAppearance(_ session: AVCaptureSession) {}
+    func sessionControlsWillExitFullscreenAppearance(_ session: AVCaptureSession) {}
+    func sessionControlsDidBecomeInactive(_ session: AVCaptureSession) {}
 }

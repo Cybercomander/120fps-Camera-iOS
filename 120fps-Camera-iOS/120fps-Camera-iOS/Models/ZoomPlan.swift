@@ -7,6 +7,8 @@ nonisolated struct ZoomPlan: Equatable, Sendable {
 }
 
 nonisolated extension ZoomPlan {
+    static func display(factor: Double, ultraWide: Bool) -> Double { ultraWide ? factor * 0.5 : factor }
+
     init(display requested: Double, isRecording: Bool, ultraWide current: Bool, isFront: Bool) {
         let minimum: Double = isFront || (isRecording && !current) ? 1 : 0.5
         let display = min(max(requested, minimum), 6)

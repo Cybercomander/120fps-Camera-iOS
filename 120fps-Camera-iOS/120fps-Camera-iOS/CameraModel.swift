@@ -201,6 +201,11 @@ final class CameraModel {
         case .pressure(.stop): finish(because: "El iPhone está muy caliente: la grabación se detuvo.")
         case .pressure(.normal): break
         case .sessionFailed: Task { await service.start() }
+        case .zoomed(let factor): zoom = ZoomPlan.display(factor: factor, ultraWide: configuration.ultraWide)
+        case .exposed(let bias):
+            exposureBias = bias
+            focusBias = 0
+        case .frameRate(let fps): update { $0.fps = fps }
         case .subjectChanged: if !isFocusLocked { focus(at: CGPoint(x: 0.5, y: 0.5)) }
         }
     }
