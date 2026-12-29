@@ -12,9 +12,9 @@ struct _20fps_Camera_iOSApp: App {
     var body: some Scene {
         WindowGroup {
             #if DEBUG
-            if CommandLine.arguments.contains("-probe") { ProbeView() } else { ContentView() }
+            if CommandLine.arguments.contains("-probe") { ProbeView() } else { CameraView() }
             #else
-            ContentView()
+            CameraView()
             #endif
         }
     }

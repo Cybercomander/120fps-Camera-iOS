@@ -71,7 +71,7 @@ struct RecordingMetadataTests {
     @Test func highFrameRateAsksForNormalSpeed() throws {
         let item = try #require(RecordingMetadata.items(fps: 120).first)
         #expect(item.identifier == .quickTimeMetadataFullFrameRatePlaybackIntent)
-        #expect(item.value as? NSNumber == 1)
+        #expect((item as? AVMutableMetadataItem)?.value as? NSNumber == 1)
     }
 
     @Test func regularFrameRateNeedsNothing() {
