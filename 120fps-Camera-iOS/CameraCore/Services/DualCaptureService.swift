@@ -27,7 +27,6 @@ actor DualCaptureService: CameraEngine {
     private var frames: FrameDelegate?
     private var back: Source?
     private var front: Source?
-    private var rotation: AVCaptureDevice.RotationCoordinator?
     private var pressureObservations: [NSKeyValueObservation] = []
     private var observers: [any NSObjectProtocol] = []
 
@@ -81,7 +80,6 @@ actor DualCaptureService: CameraEngine {
         compositor.warmUp(size: Self.canvas)
         (back, front) = (newBack, newFront)
 
-        rotation = AVCaptureDevice.RotationCoordinator(device: backDevice, previewLayer: nil)
         session.installControls(for: backDevice, delegate: controlsDelegate, queue: queue, sink: eventSink)
         // Cuenta la cámara más exigida: cualquiera de las dos puede detener la sesión.
         nonisolated(unsafe) let devices = [backDevice, frontDevice]
@@ -128,7 +126,7 @@ actor DualCaptureService: CameraEngine {
             let connection = AVCaptureConnection(inputPorts: [port], output: output)
             guard session.canAddConnection(connection) else { throw failure }
             session.addConnection(connection)
-            Self.orient(connection, mirrored: device.position == .front)
+            Self.orient(connection, device)
             // El mismo modo en ambas cámaras, para que tengan el mismo retraso.
             if output === video, connection.isVideoStabilizationSupported { connection.preferredVideoStabilizationMode = .cinematic }
         }
@@ -138,16 +136,17 @@ actor DualCaptureService: CameraEngine {
         let preview = AVCaptureConnection(inputPort: port, videoPreviewLayer: layer)
         guard session.canAddConnection(preview) else { throw failure }
         session.addConnection(preview)
-        Self.orient(preview, mirrored: device.position == .front)
+        Self.orient(preview, device)
         return Source(device: device, video: video, photo: photo)
     }
 
     /// Entrega la imagen en vertical, como la pantalla; la frontal, en espejo.
-    private static func orient(_ connection: AVCaptureConnection, mirrored: Bool) {
-        if connection.isVideoRotationAngleSupported(90) { connection.videoRotationAngle = 90 }
+    private static func orient(_ connection: AVCaptureConnection, _ device: AVCaptureDevice) {
+        let angle = device.portraitAngle
+        if connection.isVideoRotationAngleSupported(angle) { connection.videoRotationAngle = angle }
         if connection.isVideoMirroringSupported {
             connection.automaticallyAdjustsVideoMirroring = false
-            connection.isVideoMirrored = mirrored
+            connection.isVideoMirrored = device.position == .front
         }
     }
 
@@ -217,23 +216,21 @@ actor DualCaptureService: CameraEngine {
     // MARK: - Grabación
 
     func record(to url: URL, fps: Int) async throws -> RecordingEnd {
+        let position = await Horizon.shared.turn
         guard session.isRunning, let back, ending == nil else { throw CaptureError("La cámara no está lista.") }
         guard Self.hasSpace(for: url) else { throw CaptureError("No hay espacio suficiente para grabar.") }
         guard let settings = back.video.recommendedVideoSettings(forVideoCodecType: codec, assetWriterOutputFileType: .mov) else {
             throw CaptureError("No se puede grabar video.")
         }
-        // El cuadro ya está en vertical (90°); el archivo solo indica cuánto falta girar.
-        let turn = captureAngle - 90
-        isLandscape = turn != 0 && abs(turn) != 180
+        // El cuadro ya está en vertical; el archivo solo indica cuánto falta girar.
+        isLandscape = position == .left || position == .right
         let hasAudio = session.outputs.contains(audioOutput)
         writer = try MovieWriter(url: url, size: Self.canvas, fps: Self.fps, videoSettings: settings,
                                  audioSettings: hasAudio ? audioOutput.recommendedAudioSettingsForAssetWriter(writingTo: .mov) as? [String: Any] : nil,
-                                 begin: now, transform: Self.transform(degrees: turn))
+                                 begin: now, transform: Self.transform(degrees: position.degrees))
         framesUntilSpaceCheck = 0
         return try await withCheckedThrowingContinuation { ending = $0 }
     }
-
-    private var captureAngle: CGFloat { rotation?.videoRotationAngleForHorizonLevelCapture ?? 90 }
 
     /// Giro que deja el cuadro en el origen, como lo esperan los reproductores.
     static func transform(degrees: CGFloat) -> CGAffineTransform {
@@ -276,9 +273,10 @@ actor DualCaptureService: CameraEngine {
 
     /// Toma ambas cámaras y las une. Sin sonido de obturador al grabar, para que no quede en el video.
     func takePhoto() async throws -> Data {
+        let position = await Horizon.shared.turn
         guard photoDelegates.isEmpty, session.isRunning, let back, let front else { throw CaptureError("La foto no está disponible.") }
         defer { photoDelegates = [] }
-        let orientation: CGImagePropertyOrientation = switch captureAngle { case 0: .left case 180: .right case 270: .down default: .up }
+        let orientation: CGImagePropertyOrientation = switch position { case .portrait: .up case .left: .left case .right: .right case .upsideDown: .down }
         // Una tras otra: dispararlas a la vez cierra el servicio de cámara de iOS 27.3 tras unas 15 fotos.
         let first = try await capture(back.photo)
         guard session.isRunning, front.photo.connection(with: .video)?.isActive == true else { throw CaptureError("La foto no está disponible.") }

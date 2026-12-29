@@ -16,6 +16,14 @@ nonisolated protocol CameraEngine: ClipRecorder {
 
 /// Ajustes de la cámara compartidos por ambos motores. Cada uno consulta el soporte antes de asignar.
 nonisolated extension AVCaptureDevice {
+    /// Giro para que la imagen salga derecha con el iPhone en vertical. Los sensores frontales cuadrados están
+    /// montados en vertical; los demás, en horizontal. Solo la cámara frontal ultra gran angular declara
+    /// la proporción dinámica que los distingue, aunque la gran angular use el mismo sensor.
+    var portraitAngle: CGFloat { position == .front && Self.hasSquareFrontSensor ? 0 : 90 }
+
+    private static let hasSquareFrontSensor = AVCaptureDevice.default(.builtInUltraWideCamera, for: .video, position: .front)?
+        .formats.contains { !$0.supportedDynamicAspectRatios.isEmpty } ?? false
+
     func withLock(_ change: (AVCaptureDevice) -> Void) {
         guard (try? lockForConfiguration()) != nil else { return }
         change(self)

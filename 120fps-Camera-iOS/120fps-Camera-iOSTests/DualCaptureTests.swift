@@ -3,6 +3,25 @@ import CoreImage
 import Testing
 @testable import _20fps_Camera_iOS
 
+struct DeviceTurnTests {
+    @Test func gravityTellsHowThePhoneIsHeld() {
+        #expect(DeviceTurn(gravityX: 0, y: -1) == .portrait)
+        #expect(DeviceTurn(gravityX: 0.1, y: -0.4) == .portrait, "Apuntando hacia arriba sigue en vertical")
+        #expect(DeviceTurn(gravityX: -1, y: 0) == .left)
+        #expect(DeviceTurn(gravityX: 1, y: 0) == .right)
+        #expect(DeviceTurn(gravityX: 0, y: 1) == .upsideDown)
+        #expect(DeviceTurn(gravityX: 0.05, y: 0.1) == nil, "Plano: se conserva la posición anterior")
+    }
+
+    /// Valores de `RotationCoordinator` con el sensor habitual, y los medidos en el iPhone 17, cuyo sensor frontal es vertical.
+    @Test func eachSensorHasItsOwnAngles() {
+        let turns: [DeviceTurn] = [.portrait, .left, .right, .upsideDown]
+        #expect(turns.map { $0.captureAngle(portrait: 90, isFront: false) } == [90, 0, 180, 270])
+        #expect(turns.map { $0.captureAngle(portrait: 90, isFront: true) } == [90, 180, 0, 270])
+        #expect(turns.map { $0.captureAngle(portrait: 0, isFront: true) } == [0, 90, 270, 180])
+    }
+}
+
 struct PiPLayoutTests {
     @Test(arguments: PiPCorner.allCases, [CGSize(width: 1080, height: 1920), CGSize(width: 1920, height: 1080)])
     func staysInsideTheCanvas(corner: PiPCorner, canvas: CGSize) {

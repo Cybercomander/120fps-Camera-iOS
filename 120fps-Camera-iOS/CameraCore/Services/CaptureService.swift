@@ -32,7 +32,6 @@ actor CaptureService: CameraEngine {
     private var flash = AVCaptureDevice.FlashMode.off
     private var photoDelegate: PhotoDelegate?
     private var device: AVCaptureDevice?
-    private var rotation: AVCaptureDevice.RotationCoordinator?
     private var delegate: RecordingDelegate?
     private var pressureObservation: NSKeyValueObservation?
     private var observers: [any NSObjectProtocol] = []
@@ -94,7 +93,6 @@ actor CaptureService: CameraEngine {
     private func use(_ device: AVCaptureDevice, mode: CaptureMode) {
         self.device = device
         self.mode = mode
-        rotation = AVCaptureDevice.RotationCoordinator(device: device, previewLayer: nil)
         pressureObservation = device.observe(\.systemPressureState, options: [.initial, .new]) { [eventSink] device, _ in
             eventSink.yield(.pressure(ThermalPolicy(device.systemPressureState.level)))
         }
@@ -223,10 +221,11 @@ actor CaptureService: CameraEngine {
 
     /// Devuelve el archivo cuando la grabación termina, sea por el usuario o por el sistema.
     func record(to url: URL, fps: Int) async throws -> RecordingEnd {
+        let turn = await Horizon.shared.turn
         guard session.isRunning, let connection = movieOutput.connection(with: .video), connection.isActive else {
             throw CaptureError("La cámara no está lista.")
         }
-        if let angle = rotation?.videoRotationAngleForHorizonLevelCapture, connection.isVideoRotationAngleSupported(angle) {
+        if let angle = captureAngle(turn), connection.isVideoRotationAngleSupported(angle) {
             connection.videoRotationAngle = angle
             if let photo = photoOutput.connection(with: .video), photo.isVideoRotationAngleSupported(angle) {
                 photo.videoRotationAngle = angle
@@ -243,8 +242,13 @@ actor CaptureService: CameraEngine {
         }
     }
 
+    private func captureAngle(_ turn: DeviceTurn) -> CGFloat? {
+        device.map { turn.captureAngle(portrait: $0.portraitAngle, isFront: $0.position == .front) }
+    }
+
     /// Al grabar video va sin sonido de obturador, para que no quede en el audio.
     func takePhoto() async throws -> Data {
+        let turn = await Horizon.shared.turn
         guard photoDelegate == nil, let connection = photoOutput.connection(with: .video), connection.isActive else {
             throw CaptureError("La foto no está disponible.")
         }
@@ -255,7 +259,7 @@ actor CaptureService: CameraEngine {
         if isPhotoMode {
             settings.maxPhotoDimensions = photoOutput.maxPhotoDimensions
             if device?.position == .back, photoOutput.supportedFlashModes.contains(flash) { settings.flashMode = flash }
-            if let angle = rotation?.videoRotationAngleForHorizonLevelCapture, connection.isVideoRotationAngleSupported(angle) {
+            if let angle = captureAngle(turn), connection.isVideoRotationAngleSupported(angle) {
                 connection.videoRotationAngle = angle
             }
         } else if photoOutput.isShutterSoundSuppressionSupported { settings.isShutterSoundSuppressionEnabled = true }

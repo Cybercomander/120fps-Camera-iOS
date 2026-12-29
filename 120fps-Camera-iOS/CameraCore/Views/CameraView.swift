@@ -15,7 +15,6 @@ struct CameraView: View {
     @State private var pinchStart: Double?
     @State private var dialStart: Double?
     @State private var biasStart: Float?
-    @State private var deviceAngle = Angle.zero
     @AppStorage("topBar") private var topBar = CameraControl.defaultTopBar
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
@@ -42,7 +41,7 @@ struct CameraView: View {
         .onCameraCaptureEvent { if $0.phase == .ended { model.pressShutter() } }
         .sheet(isPresented: $showsReview) { ClipReviewView(model: model) }
         .task {
-            UIDevice.current.beginGeneratingDeviceOrientationNotifications()
+            Horizon.shared.start()
             await model.start()
             await model.adoptLockedClips()
         }
@@ -56,7 +55,7 @@ struct CameraView: View {
             }
             if scenePhase == .background { model.appDidEnterBackground() }
         }
-        .onReceive(NotificationCenter.default.publisher(for: UIDevice.orientationDidChangeNotification)) { _ in rotateIcons() }
+        .animation(.default, value: Horizon.shared.turn)
         // El aviso solo caduca con la app a la vista, para que se lea al volver.
         .task(id: "\(scenePhase) \(model.notice ?? "")") {
             guard model.notice != nil, scenePhase == .active else { return }
@@ -377,15 +376,7 @@ struct CameraView: View {
     }
 
     /// La interfaz queda en vertical; solo giran los íconos.
-    private func rotateIcons() {
-        let angle: Angle? = switch UIDevice.current.orientation {
-        case .portrait: .zero
-        case .landscapeLeft: .degrees(90)
-        case .landscapeRight: .degrees(-90)
-        default: nil
-        }
-        if let angle { withAnimation { deviceAngle = angle } }
-    }
+    private var deviceAngle: Angle { .degrees(-Horizon.shared.turn.degrees) }
 }
 
 /// Patrón Decorador: en modo edición permite arrastrar un acceso para cambiar su orden.

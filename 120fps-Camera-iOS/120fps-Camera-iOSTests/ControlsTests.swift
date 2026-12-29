@@ -121,6 +121,25 @@ struct CameraControlButtonTests {
         #expect(report.frameCount > 7_100 && report.droppedFrames == 0 && report.effectiveFPS > 119.9)
     }
 
+    /// Cada cámara debe entregar cuadros verticales con su ángulo; si no, el recuadro sale girado y aplastado.
+    @Test func everyCameraDeliversPortraitFrames() async throws {
+        await service.stop()
+        for (position, lens) in [(AVCaptureDevice.Position.back, AVCaptureDevice.DeviceType.builtInWideAngleCamera),
+                                 (.back, .builtInUltraWideCamera), (.front, .builtInWideAngleCamera)] {
+            let device = try #require(AVCaptureDevice.default(lens, for: .video, position: position))
+            let session = AVCaptureSession(), output = AVCaptureVideoDataOutput(), probe = FrameSizeProbe()
+            session.addInput(try AVCaptureDeviceInput(device: device))
+            session.addOutput(output)
+            output.setSampleBufferDelegate(probe, queue: DispatchQueue(label: "prueba"))
+            output.connection(with: .video)?.videoRotationAngle = device.portraitAngle
+            session.startRunning()
+            let size = await probe.sizes.first { _ in true }
+            session.stopRunning()
+            print("ORIENTACION-REAL \(position.rawValue) \(device.portraitAngle) \(size ?? .zero)")
+            #expect(size.map { $0.height > $0.width } == true)
+        }
+    }
+
     /// Dos cámaras, tres fotos y vuelta a una cámara: todo comparte el mismo hardware.
     @Test func dualKeepsSixtyFramesAndReturnsTheCamera() async throws {
         await service.stop()
@@ -230,3 +249,14 @@ struct CameraControlButtonTests {
     }
 }
 #endif
+
+private final class FrameSizeProbe: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, Sendable {
+    let sizes: AsyncStream<CGSize>
+    private let sink: AsyncStream<CGSize>.Continuation
+    override init() { (sizes, sink) = AsyncStream.makeStream() }
+
+    func captureOutput(_ output: AVCaptureOutput, didOutput sample: CMSampleBuffer, from connection: AVCaptureConnection) {
+        guard let image = CMSampleBufferGetImageBuffer(sample) else { return }
+        sink.yield(CGSize(width: CVPixelBufferGetWidth(image), height: CVPixelBufferGetHeight(image)))
+    }
+}

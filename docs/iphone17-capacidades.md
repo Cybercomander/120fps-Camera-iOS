@@ -54,6 +54,10 @@ Se usa la frontal con binning: va en el recuadro pequeño y la trasera conserva 
 
 **Retraso de la estabilización:** cada fotograma llega cerca de medio segundo tarde. Por eso el inicio, la pausa y el fin se deciden por marca de tiempo.
 
+## Orientación
+
+El sensor frontal del iPhone 17 está montado en vertical: con el iPhone de pie necesita 0° y las cámaras traseras 90°. `RotationCoordinator` informó 0° (horizontal) para la trasera con el iPhone inclinado hacia arriba, así que la orientación se toma del acelerómetro.
+
 ## Cinemático
 
 | Cámara | Resolución | fps | Zoom del dispositivo | Apertura |
