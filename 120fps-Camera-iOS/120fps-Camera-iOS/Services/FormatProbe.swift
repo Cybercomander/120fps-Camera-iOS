@@ -220,7 +220,7 @@ actor FormatProbe {
             try await Task.sleep(for: .seconds(1.5))
 
             let url = folder.appending(path: file)
-            let photoDelegate = PhotoDelegate()
+            let photoDelegate = ProbePhotoDelegate()
             _ = try await withCheckedThrowingContinuation { continuation in
                 let delegate = RecordingDelegate(continuation)
                 self.delegate = delegate
@@ -277,7 +277,7 @@ nonisolated private struct ProbeError: Error, CustomStringConvertible {
 }
 
 /// La foto solo sirve para medir si afecta la grabación; se descarta.
-nonisolated private final class PhotoDelegate: NSObject, AVCapturePhotoCaptureDelegate, Sendable {
+nonisolated private final class ProbePhotoDelegate: NSObject, AVCapturePhotoCaptureDelegate, Sendable {
     func photoOutput(_ output: AVCapturePhotoOutput, didFinishProcessingPhoto photo: AVCapturePhoto, error: Error?) {}
 }
 #endif

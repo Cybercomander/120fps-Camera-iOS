@@ -28,6 +28,7 @@ nonisolated protocol ClipRecorder: Sendable {
     func record(to url: URL, fps: Int) async throws -> RecordingEnd
     func finishRecording() async
     func recordedSeconds() async -> Double
+    func takePhoto() async throws -> Data
 }
 
 /// Adaptador del delegado de grabación a una continuación `async`.

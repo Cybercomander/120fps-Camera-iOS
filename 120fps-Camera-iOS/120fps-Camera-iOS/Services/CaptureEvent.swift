@@ -17,4 +17,5 @@ nonisolated enum ThermalPolicy: Equatable, Sendable {
 nonisolated enum CaptureEvent: Equatable, Sendable {
     case pressure(ThermalPolicy)
     case sessionFailed
+    case subjectChanged
 }

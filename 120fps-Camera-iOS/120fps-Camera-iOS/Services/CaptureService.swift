@@ -24,11 +24,14 @@ actor CaptureService: ClipRecorder {
 
     nonisolated(unsafe) let session = AVCaptureSession()
     private let movieOutput = AVCaptureMovieFileOutput()
+    private let photoOutput = AVCapturePhotoOutput()
+    private var photoDelegate: PhotoDelegate?
     private var device: AVCaptureDevice?
     private var rotation: AVCaptureDevice.RotationCoordinator?
     private var delegate: RecordingDelegate?
     private var pressureObservation: NSKeyValueObservation?
     private var runtimeErrorObserver: (any NSObjectProtocol)?
+    private var subjectObserver: (any NSObjectProtocol)?
     nonisolated let events: AsyncStream<CaptureEvent>
     private let eventSink: AsyncStream<CaptureEvent>.Continuation
 
@@ -97,6 +100,10 @@ actor CaptureService: ClipRecorder {
             // Fragmentos cortos: si la app se cierra, solo se pierden los últimos segundos.
             movieOutput.movieFragmentInterval = CMTime(value: 2, timescale: 1)
         }
+        if !session.outputs.contains(photoOutput), session.canAddOutput(photoOutput) {
+            session.addOutput(photoOutput)
+            photoOutput.maxPhotoQualityPrioritization = .speed
+        }
 
         let device = camera.device
         try device.lockForConfiguration()
@@ -134,6 +141,9 @@ actor CaptureService: ClipRecorder {
                 let error = note.userInfo?[AVCaptureSessionErrorKey] as? AVError
                 if error?.code == .mediaServicesWereReset { eventSink.yield(.sessionFailed) }
             }
+            subjectObserver = NotificationCenter.default.addObserver(
+                forName: AVCaptureDevice.subjectAreaDidChangeNotification, object: nil, queue: nil
+            ) { [eventSink] _ in eventSink.yield(.subjectChanged) }
         }
         if !session.isRunning { session.startRunning() }
     }
@@ -147,12 +157,31 @@ actor CaptureService: ClipRecorder {
         }
         if let angle = rotation?.videoRotationAngleForHorizonLevelCapture, connection.isVideoRotationAngleSupported(angle) {
             connection.videoRotationAngle = angle
+            if let photo = photoOutput.connection(with: .video), photo.isVideoRotationAngleSupported(angle) {
+                photo.videoRotationAngle = angle
+            }
         }
         movieOutput.metadata = RecordingMetadata.items(fps: fps)
         return try await withCheckedThrowingContinuation { continuation in
             let delegate = RecordingDelegate(continuation)
             self.delegate = delegate
             movieOutput.startRecording(to: url, recordingDelegate: delegate)
+        }
+    }
+
+    /// Foto sin sonido de obturador, para que no quede grabado en el video.
+    func takePhoto() async throws -> Data {
+        guard photoDelegate == nil, let connection = photoOutput.connection(with: .video), connection.isActive else {
+            throw CaptureError("La foto no está disponible.")
+        }
+        let settings = AVCapturePhotoSettings()
+        settings.photoQualityPrioritization = .speed
+        if photoOutput.isShutterSoundSuppressionSupported { settings.isShutterSoundSuppressionEnabled = true }
+        defer { photoDelegate = nil }
+        return try await withCheckedThrowingContinuation { continuation in
+            let delegate = PhotoDelegate(continuation)
+            photoDelegate = delegate
+            photoOutput.capturePhoto(with: settings, delegate: delegate)
         }
     }
 
@@ -178,17 +207,20 @@ actor CaptureService: ClipRecorder {
         withLock { $0.setExposureTargetBias(min(max(bias, $0.minExposureTargetBias), $0.maxExposureTargetBias), completionHandler: nil) }
     }
 
-    /// Enfoca y expone en un punto en coordenadas del dispositivo (0 a 1).
-    func focus(at point: CGPoint) {
+    /// Enfoca y expone en un punto en coordenadas del dispositivo (0 a 1). Con `locked` mide una vez y conserva el valor.
+    func focus(at point: CGPoint, locked: Bool) {
         withLock {
-            if $0.isFocusPointOfInterestSupported, $0.isFocusModeSupported(.continuousAutoFocus) {
-                $0.focusPointOfInterest = point
-                $0.focusMode = .continuousAutoFocus
+            let focusMode: AVCaptureDevice.FocusMode = locked ? .autoFocus : .continuousAutoFocus
+            let exposureMode: AVCaptureDevice.ExposureMode = locked ? .autoExpose : .continuousAutoExposure
+            if $0.isFocusPointOfInterestSupported { $0.focusPointOfInterest = point }
+            if $0.isFocusModeSupported(focusMode) { $0.focusMode = focusMode }
+            if $0.isExposurePointOfInterestSupported { $0.exposurePointOfInterest = point }
+            if $0.isExposureModeSupported(exposureMode) {
+                $0.exposureMode = exposureMode
+            } else if locked, $0.isExposureModeSupported(.locked) {
+                $0.exposureMode = .locked
             }
-            if $0.isExposurePointOfInterestSupported, $0.isExposureModeSupported(.continuousAutoExposure) {
-                $0.exposurePointOfInterest = point
-                $0.exposureMode = .continuousAutoExposure
-            }
+            $0.isSubjectAreaChangeMonitoringEnabled = !locked
         }
     }
 

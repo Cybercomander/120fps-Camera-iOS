@@ -11,6 +11,8 @@ struct CameraView: View {
     @State private var showsReview = false
     @State private var focusPoint: CGPoint?
     @State private var pinchStart: Double?
+    @State private var dialStart: Double?
+    @State private var biasStart: Float?
     @State private var deviceAngle = Angle.zero
     @AppStorage("topBar") private var topBar = CameraControl.defaultTopBar
     @Environment(\.scenePhase) private var scenePhase
@@ -60,9 +62,13 @@ struct CameraView: View {
                     .frame(width: 340).position(x: 201, y: 135)
             }
             if panel == .none {
-                zoomButtons
+                if dialStart != nil {
+                    ZoomDial(zoom: model.zoom, isFront: model.configuration.isFront)
+                        .position(x: 201, y: 585 + 145).allowsHitTesting(false)
+                }
+                zoomButtons.opacity(dialStart == nil ? 1 : 0)
                 shutter
-                if model.isRecording { pauseButton } else { dotsButton; bottomBar }
+                if model.isRecording { pauseButton; photoButton } else { dotsButton; bottomBar }
             }
             switch panel {
             case .none: EmptyView()
@@ -86,9 +92,9 @@ struct CameraView: View {
     // MARK: - Vista previa
 
     private var preview: some View {
-        CameraPreview(session: model.service.session) { device, view in
+        CameraPreview(session: model.service.session) { device, view, locked in
             if panel != .none { close() } else {
-                model.focus(at: device)
+                model.focus(at: device, locked: locked)
                 focusPoint = view
             }
         }
@@ -98,14 +104,32 @@ struct CameraView: View {
                 model.setZoom((pinchStart ?? 1) * value.magnification)
             }
             .onEnded { _ in pinchStart = nil })
+        .simultaneousGesture(DragGesture(minimumDistance: 10)
+            .onChanged { value in
+                guard focusPoint != nil, pinchStart == nil else { return }
+                if biasStart == nil { biasStart = model.focusBias }
+                model.setFocusBias((biasStart ?? 0) - Float(value.translation.height / 120))
+            }
+            .onEnded { _ in biasStart = nil })
+        .overlay(alignment: .top) {
+            if model.isFocusLocked, model.notice == nil {
+                Text("BLOQUEO AE/AF").font(.system(size: 13, weight: .semibold)).foregroundStyle(.black)
+                    .padding(.horizontal, 8).padding(.vertical, 3)
+                    .background(CameraTheme.accent, in: .rect(cornerRadius: 4)).padding(.top, 56)
+            }
+        }
         .overlay(alignment: .topLeading) {
             if let focusPoint {
-                Rectangle().stroke(CameraTheme.accent, lineWidth: 1).frame(width: 76, height: 76)
-                    .position(focusPoint).allowsHitTesting(false)
-                    .task(id: focusPoint.x + focusPoint.y) {
-                        try? await Task.sleep(for: .seconds(1.5))
-                        if !Task.isCancelled { self.focusPoint = nil }
-                    }
+                ZStack {
+                    Rectangle().stroke(CameraTheme.accent, lineWidth: 1).frame(width: 76, height: 76)
+                    Image(systemName: "sun.max.fill").font(.system(size: 18)).foregroundStyle(CameraTheme.accent)
+                        .offset(x: focusPoint.x > 330 ? -54 : 54, y: CGFloat(-model.focusBias) * 30)
+                }
+                .position(focusPoint).allowsHitTesting(false)
+                .task(id: "\(focusPoint) \(model.focusBias) \(model.isFocusLocked)") {
+                    try? await Task.sleep(for: .seconds(3))
+                    if !Task.isCancelled, !model.isFocusLocked { self.focusPoint = nil }
+                }
             }
         }
         .frame(width: CameraTheme.preview.width, height: CameraTheme.preview.height)
@@ -119,7 +143,7 @@ struct CameraView: View {
     private var topBarItems: some View {
         HStack(spacing: 0) {
             ForEach(CameraControl.decode(topBar)) { control in
-                Button { select(control) } label: {
+                Button { if !isEditing { select(control) } } label: {
                     ControlIcon(control: control, model: model)
                         .font(.system(size: 22))
                         .rotationEffect(deviceAngle)
@@ -127,6 +151,7 @@ struct CameraView: View {
                         .contentShape(.rect)
                 }
                 .accessibilityLabel(control.title)
+                .modifier(Reorderable(control: control, topBar: $topBar, isEnabled: isEditing))
             }
         }
         .position(x: 201, y: CameraTheme.topBarY)
@@ -161,6 +186,23 @@ struct CameraView: View {
                 .accessibilityLabel("Zoom \(label)")
             }
         }
+        // Mantener presionado o deslizar abre el dial; un toque breve llega al botón.
+        .highPriorityGesture(ExclusiveGesture(
+            DragGesture(minimumDistance: 10),
+            LongPressGesture(minimumDuration: 0.3).sequenced(before: DragGesture(minimumDistance: 0)))
+            .onChanged { value in
+                switch value {
+                case .first(let drag): turnDial(drag.translation.width)
+                case .second(.second(_, let drag)): turnDial(drag?.translation.width ?? 0)
+                default: break
+                }
+            }
+            .onEnded { _ in dialStart = nil })
+    }
+
+    private func turnDial(_ width: CGFloat) {
+        if dialStart == nil { dialStart = model.zoom }
+        model.setZoom(ZoomDial.zoom(from: dialStart ?? 1, dragged: width))
     }
 
     private var shutter: some View {
@@ -182,6 +224,15 @@ struct CameraView: View {
         circleButton(model.state == .paused ? "record.circle" : "pause.fill",
                      label: model.state == .paused ? "Reanudar" : "Pausar") { model.togglePause() }
             .position(CameraTheme.pause)
+    }
+
+    private var photoButton: some View {
+        Button { model.takePhoto() } label: {
+            Circle().fill(.white).padding(4).overlay(Circle().stroke(.white, lineWidth: 2))
+                .frame(width: CameraTheme.sideButton, height: CameraTheme.sideButton)
+        }
+        .accessibilityLabel("Tomar foto")
+        .position(CameraTheme.dots)
     }
 
     private var dotsButton: some View {
@@ -211,7 +262,7 @@ struct CameraView: View {
             .accessibilityLabel("Último video")
 
             HStack(spacing: 0) {
-                mode("CINEMÁTICO", selected: false)
+                mode("CINE", selected: false)
                 mode("VIDEO", selected: true)
                 mode("FOTO", selected: false)
             }
@@ -280,5 +331,28 @@ struct CameraView: View {
         default: nil
         }
         if let angle { withAnimation { deviceAngle = angle } }
+    }
+}
+
+/// Patrón Decorador: en modo edición permite arrastrar un acceso para cambiar su orden.
+private struct Reorderable: ViewModifier {
+    let control: CameraControl
+    @Binding var topBar: String
+    let isEnabled: Bool
+
+    func body(content: Content) -> some View {
+        if isEnabled {
+            content
+                .draggable(control.rawValue)
+                .dropDestination(for: String.self) { items, _ in
+                    guard let moved = items.first.flatMap(CameraControl.init(rawValue:)) else { return false }
+                    topBar = CameraControl.moving(moved, to: control, in: topBar)
+                    return true
+                }
+                .accessibilityAction(named: "Mover a la izquierda") { topBar = CameraControl.moving(control, by: -1, in: topBar) }
+                .accessibilityAction(named: "Mover a la derecha") { topBar = CameraControl.moving(control, by: 1, in: topBar) }
+        } else {
+            content
+        }
     }
 }

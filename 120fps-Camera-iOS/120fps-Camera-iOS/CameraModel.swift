@@ -14,6 +14,9 @@ final class CameraModel {
     private(set) var thumbnail: UIImage?
     private(set) var pendingCount = 0
     private(set) var exposureBias: Float = 0
+    /// Ajuste temporal del punto de enfoque; se suma a `exposureBias`.
+    private(set) var focusBias: Float = 0
+    private(set) var isFocusLocked = false
     var notice: String?
 
     let service = CaptureService()
@@ -77,8 +80,15 @@ final class CameraModel {
         var requested = configuration
         change(&requested)
         Task {
-            defer { isApplying = false }
-            do { try await apply(requested) } catch { notice = error.localizedDescription }
+            do {
+                try await apply(requested)
+                isApplying = false
+                setZoom(zoom) // El zoom pudo cruzar a otro lente mientras se aplicaba el cambio.
+            } catch {
+                isApplying = false
+                if !configuration.ultraWide { zoom = max(zoom, 1) }
+                notice = error.localizedDescription
+            }
         }
     }
 
@@ -92,6 +102,9 @@ final class CameraModel {
         configuration = result.configuration
         if let message = result.notice { notice = message }
         await service.setZoom(ZoomPlan(display: zoom, isRecording: false, ultraWide: configuration.ultraWide, isFront: configuration.isFront).factor)
+        isFocusLocked = false
+        focusBias = 0
+        await service.focus(at: CGPoint(x: 0.5, y: 0.5), locked: false)
         await service.setExposureBias(exposureBias)
         await service.setTorch(torch)
         #endif
@@ -133,11 +146,23 @@ final class CameraModel {
 
     func setExposureBias(_ bias: Float) {
         exposureBias = bias
-        Task { await service.setExposureBias(bias) }
+        applyExposureBias()
     }
 
-    func focus(at point: CGPoint) {
-        Task { await service.focus(at: point) }
+    func setFocusBias(_ bias: Float) {
+        focusBias = min(max(bias, -2), 2)
+        applyExposureBias()
+    }
+
+    private func applyExposureBias() {
+        let total = exposureBias + focusBias
+        Task { await service.setExposureBias(total) }
+    }
+
+    func focus(at point: CGPoint, locked: Bool = false) {
+        isFocusLocked = locked
+        setFocusBias(0)
+        Task { await service.focus(at: point, locked: locked) }
     }
 
     // MARK: - Grabación
@@ -176,6 +201,7 @@ final class CameraModel {
         case .pressure(.stop): finish(because: "El iPhone está muy caliente: la grabación se detuvo.")
         case .pressure(.normal): break
         case .sessionFailed: Task { await service.start() }
+        case .subjectChanged: if !isFocusLocked { focus(at: CGPoint(x: 0.5, y: 0.5)) }
         }
     }
 
@@ -186,6 +212,18 @@ final class CameraModel {
         } else if state == .paused {
             move(.recording)
             Task { await service.resume() }
+        }
+    }
+
+    func takePhoto() {
+        guard isRecording else { return }
+        Task {
+            do {
+                try await store.photoSaver(try await recorder.takePhoto())
+                notice = "Foto guardada."
+            } catch {
+                notice = "No se pudo guardar la foto."
+            }
         }
     }
 
@@ -229,6 +267,13 @@ final class CameraModel {
                 notice = "No se pudo guardar. Revisa el permiso de Fotos en Ajustes."
             }
         }
+        pendingCount = store.pending().count
+    }
+
+    /// Borra los clips que no se pudieron guardar. La interfaz pide confirmación antes.
+    func discardPending() {
+        guard state == .ready else { return }
+        store.pending().forEach { try? FileManager.default.removeItem(at: $0) }
         pendingCount = store.pending().count
     }
 

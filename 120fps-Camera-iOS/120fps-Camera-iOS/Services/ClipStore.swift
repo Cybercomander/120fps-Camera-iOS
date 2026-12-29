@@ -6,18 +6,28 @@ nonisolated struct ClipStore: Sendable {
     let pendingFolder: URL
     let lastClip: URL
     let saver: @Sendable (URL) async throws -> Void
+    var photoSaver: @Sendable (Data) async throws -> Void = { data in
+        try await requirePhotosPermission()
+        try await PHPhotoLibrary.shared().performChanges {
+            PHAssetCreationRequest.forAsset().addResource(with: .photo, data: data, options: nil)
+        }
+    }
 
     static let photos = ClipStore(
         pendingFolder: .applicationSupportDirectory.appending(path: "Recordings"),
         lastClip: .cachesDirectory.appending(path: "last.mov"),
         saver: { url in
-            guard await PHPhotoLibrary.requestAuthorization(for: .addOnly) == .authorized else {
-                throw CocoaError(.fileWriteNoPermission)
-            }
+            try await requirePhotosPermission()
             try await PHPhotoLibrary.shared().performChanges {
                 _ = PHAssetChangeRequest.creationRequestForAssetFromVideo(atFileURL: url)
             }
         })
+
+    private static func requirePhotosPermission() async throws {
+        guard await PHPhotoLibrary.requestAuthorization(for: .addOnly) == .authorized else {
+            throw CocoaError(.fileWriteNoPermission)
+        }
+    }
 
     func newClipURL() -> URL {
         try? FileManager.default.createDirectory(at: pendingFolder, withIntermediateDirectories: true)

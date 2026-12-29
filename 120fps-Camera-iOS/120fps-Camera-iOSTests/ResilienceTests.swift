@@ -64,6 +64,7 @@ private actor FakeRecorder: ClipRecorder {
     }
 
     func recordedSeconds() -> Double { 0 }
+    func takePhoto() throws -> Data { Data("foto".utf8) }
 }
 
 @MainActor
@@ -144,6 +145,30 @@ struct CameraModelResilienceTests {
         await model.recordingTask?.value
         #expect(model.state == .ready && model.pendingCount == 1)
         #expect(model.notice == "No se guardó en Fotos. El clip quedó en la app.")
+    }
+
+    @Test func photoIsSavedWithoutStoppingTheRecording() async throws {
+        let recorder = FakeRecorder()
+        let saved = AsyncStream<Data>.makeStream()
+        var store = try store()
+        store.photoSaver = { saved.continuation.yield($0) }
+        let model = CameraModel(recorder: recorder, store: store, state: .ready)
+        await startRecording(model)
+        model.takePhoto()
+        #expect(await saved.stream.first { _ in true } == Data("foto".utf8))
+        #expect(model.state == .recording)
+        model.toggleRecording()
+        await model.recordingTask?.value
+    }
+
+    @Test func discardRemovesOnlyPendingClips() async throws {
+        let store = try store()
+        try Data("guardado".utf8).write(to: store.lastClip)
+        try Data("roto".utf8).write(to: store.newClipURL())
+        let model = CameraModel(recorder: FakeRecorder(), store: store, state: .ready)
+        model.discardPending()
+        #expect(store.pending().isEmpty && model.pendingCount == 0)
+        #expect(FileManager.default.fileExists(atPath: store.lastClip.path))
     }
 
     @Test func oneBrokenClipDoesNotBlockTheOthers() async throws {

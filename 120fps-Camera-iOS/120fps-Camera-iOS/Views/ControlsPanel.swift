@@ -21,6 +21,21 @@ enum CameraControl: String, CaseIterable, Identifiable {
     static func decode(_ stored: String) -> [CameraControl] {
         stored.split(separator: ",").compactMap { CameraControl(rawValue: String($0)) }
     }
+    static func encode(_ controls: [CameraControl]) -> String { controls.map(\.rawValue).joined(separator: ",") }
+
+    /// Pone un control en el lugar de otro.
+    static func moving(_ control: CameraControl, to target: CameraControl, in stored: String) -> String {
+        var items = decode(stored)
+        guard let from = items.firstIndex(of: control), let to = items.firstIndex(of: target) else { return stored }
+        items.insert(items.remove(at: from), at: to)
+        return encode(items)
+    }
+
+    static func moving(_ control: CameraControl, by offset: Int, in stored: String) -> String {
+        let items = decode(stored)
+        guard let index = items.firstIndex(of: control), items.indices.contains(index + offset) else { return stored }
+        return moving(control, to: items[index + offset], in: stored)
+    }
 }
 
 /// Ícono de un control según el estado de la cámara.
@@ -104,7 +119,7 @@ struct ControlsPanel: View {
     private func pin(_ control: CameraControl) {
         var items = CameraControl.decode(topBar)
         if let index = items.firstIndex(of: control) { items.remove(at: index) } else { items.append(control) }
-        topBar = items.map(\.rawValue).joined(separator: ",")
+        topBar = CameraControl.encode(items)
     }
 }
 
