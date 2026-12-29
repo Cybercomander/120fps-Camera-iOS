@@ -4,6 +4,8 @@ import SwiftUI
 enum CameraTheme {
     static let canvas = CGSize(width: 402, height: 874)
     static let preview = CGRect(x: 0, y: 61, width: 402, height: 715)
+    /// Encuadre 4:3 del modo FOTO.
+    static let photoPreview = CGRect(x: 0, y: 112, width: 402, height: 536)
     static let accent = Color.yellow
     static let record = Color.red
 

@@ -1,9 +1,9 @@
 import AVFoundation
 import SwiftUI
 
-/// Controles del modo Video. Cada uno puede fijarse en la barra superior.
+/// Controles de la cámara. Cada uno puede fijarse en la barra superior.
 enum CameraControl: String, CaseIterable, Identifiable {
-    case flash, exposure, action, dualCapture, format
+    case flash, exposure, action, dualCapture, format, aperture
 
     var id: String { rawValue }
     var title: String {
@@ -13,6 +13,7 @@ enum CameraControl: String, CaseIterable, Identifiable {
         case .action: "ACCIÓN"
         case .dualCapture: "CAPTURA DUAL"
         case .format: "FORMATO"
+        case .aperture: "APERTURA"
         }
     }
 
@@ -53,17 +54,22 @@ struct ControlIcon: View {
                 .foregroundStyle(model.exposureBias == 0 ? .white : CameraTheme.accent)
         case .action:
             Image(systemName: "figure.run")
-                .overlay { if !model.configuration.action { Capsule().frame(width: 2, height: 30).rotationEffect(.degrees(-45)) } }
-                .foregroundStyle(model.configuration.action ? CameraTheme.accent : .white)
-                .opacity(model.isAvailable { $0.action = true } ? 1 : 0.4)
+                .overlay { if !model.configuration.effective.action { Capsule().frame(width: 2, height: 30).rotationEffect(.degrees(-45)) } }
+                .foregroundStyle(model.configuration.effective.action ? CameraTheme.accent : .white)
+                .opacity(model.configuration.mode == .video && !model.configuration.isDual && model.isAvailable { $0.action = true } ? 1 : 0.4)
         case .dualCapture:
-            Image(systemName: "pip").opacity(0.4)
+            Image(systemName: "pip")
+                .foregroundStyle(model.configuration.isDual ? CameraTheme.accent : .white)
+                .opacity(model.configuration.mode == .video && model.isDualAvailable ? 1 : 0.4)
         case .format:
             VStack(spacing: -2) {
-                Text(model.configuration.resolution.shortTitle)
+                Text(model.configuration.effective.resolution.shortTitle)
                     .font(.system(size: 16, weight: .medium))
-                Text("\(model.configuration.fps)").font(.system(size: 12, weight: .medium))
+                Text("\(model.configuration.effective.fps)").font(.system(size: 12, weight: .medium))
             }
+            .opacity(model.configuration.mode == .photo ? 0.4 : 1)
+        case .aperture:
+            Image(systemName: "f.cursive").opacity(model.isCine ? 1 : 0.4)
         }
     }
 }
@@ -141,27 +147,27 @@ struct FormatPanel: View {
 
             row("RESOLUCIÓN", y: 83, options: CameraConfiguration.Resolution.allCases.map { value in
                 Option(title: value.shortTitle,
-                       selected: model.configuration.resolution == value,
-                       available: model.isAvailable { $0.resolution = value; $0.fps = 30; $0.action = false }) {
-                    model.update { $0.resolution = value }
+                       selected: model.configuration.effective.resolution == value,
+                       available: model.isAvailable(value)) {
+                    model.update { $0.setResolution(value) }
                 }
             })
             row("CUADROS", y: 127, options: CameraConfiguration.frameRates.map { fps in
-                Option(title: "\(fps)", selected: model.configuration.fps == fps,
-                       available: model.isAvailable { $0.fps = fps }) {
-                    model.update { $0.fps = fps }
+                Option(title: "\(fps)", selected: model.configuration.effective.fps == fps,
+                       available: model.configuration.isDual ? fps == 60 : model.isAvailable { $0.setFPS(fps) }) {
+                    model.setFrameRate(fps)
                 }
             })
             row("CÓDEC", y: 171, options: [(CameraConfiguration.Codec.h264, "H.264"), (.hevc, "HEVC")].map { codec, title in
-                Option(title: title, selected: model.configuration.codec == codec,
-                       available: codec == .hevc || !model.configuration.hdr) {
+                Option(title: title, selected: model.configuration.effective.codec == codec,
+                       available: codec == .hevc || !model.configuration.effective.hdr) {
                     model.update { $0.codec = codec }
                 }
             })
             row("HDR", y: 215, options: [false, true].map { hdr in
-                Option(title: hdr ? "SÍ" : "NO", selected: model.configuration.hdr == hdr,
-                       available: model.isAvailable { $0.hdr = hdr }) {
-                    model.update { $0.hdr = hdr; if !hdr { $0.codec = .h264 } }
+                Option(title: hdr ? "SÍ" : "NO", selected: model.configuration.effective.hdr == hdr,
+                       available: model.configuration.isDual ? !hdr : model.isAvailable { $0.setHDR(hdr) }) {
+                    model.update { $0.setHDR(hdr) }
                 }
             })
         }
@@ -185,7 +191,9 @@ struct FormatPanel: View {
                     if option.available {
                         option.action()
                     } else {
-                        model.notice = "\(option.title) no está disponible con \(model.configuration.fps) fps en este iPhone."
+                        model.notice = model.configuration.isDual ? "Captura dual graba en 1080p a 60 fps, sin HDR."
+                            : model.isCine ? "CINE graba en HD o 4K, hasta 30 fps."
+                            : "\(option.title) no está disponible con \(model.configuration.fps) fps en este iPhone."
                     }
                 } label: {
                     HStack(spacing: 3) {
@@ -228,6 +236,45 @@ struct ExposurePanel: View {
             Slider(value: Binding(get: { model.exposureBias }, set: model.setExposureBias), in: -2...2)
                 .tint(CameraTheme.accent)
                 .accessibilityLabel("Exposición")
+        }
+        .padding(.horizontal, 24)
+        .modifier(PanelBackground(rect: rect))
+    }
+}
+
+/// Apertura simulada de CINE: un número menor desenfoca más el fondo.
+struct AperturePanel: View {
+    private static let stops: [Float] = [2, 2.8, 4, 5.6, 8, 11, 16]
+
+    let model: CameraModel
+    let close: () -> Void
+
+    var body: some View {
+        let rect = CGRect(x: 8, y: 724, width: 386, height: 140)
+        VStack(spacing: 8) {
+            HStack {
+                Button(action: close) {
+                    Image(systemName: "xmark").frame(width: 36, height: 36).background(.black.opacity(0.35), in: .circle)
+                }
+                .accessibilityLabel("Cerrar")
+                Spacer()
+                Text("APERTURA").font(.system(size: 15)).tracking(0.8)
+                Spacer()
+                Color.clear.frame(width: 36, height: 36)
+            }
+            HStack(spacing: 0) {
+                ForEach(Self.stops, id: \.self) { stop in
+                    let selected = model.configuration.aperture == stop
+                    Button { model.setAperture(stop) } label: {
+                        Text(stop, format: .number.precision(.fractionLength(0...1)))
+                            .font(.system(size: 16, weight: .medium)).monospacedDigit()
+                            .foregroundStyle(selected ? CameraTheme.accent : .white)
+                            .frame(maxWidth: .infinity, minHeight: 44).contentShape(.rect)
+                    }
+                    .accessibilityLabel("f \(stop.formatted())")
+                    .accessibilityAddTraits(selected ? .isSelected : [])
+                }
+            }
         }
         .padding(.horizontal, 24)
         .modifier(PanelBackground(rect: rect))

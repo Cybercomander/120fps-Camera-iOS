@@ -1,4 +1,5 @@
 import AVFoundation
+import CoreImage
 import Foundation
 import Testing
 import UIKit
@@ -119,5 +120,143 @@ struct CameraControlButtonTests {
         #expect(end.notice == nil)
         #expect(report.frameCount > 7_100 && report.droppedFrames == 0 && report.effectiveFPS > 119.9)
     }
+
+    /// Cada cámara debe entregar cuadros verticales con su ángulo; si no, el recuadro sale girado y aplastado.
+    @Test func everyCameraDeliversPortraitFrames() async throws {
+        await service.stop()
+        for (position, lens) in [(AVCaptureDevice.Position.back, AVCaptureDevice.DeviceType.builtInWideAngleCamera),
+                                 (.back, .builtInUltraWideCamera), (.front, .builtInWideAngleCamera)] {
+            let device = try #require(AVCaptureDevice.default(lens, for: .video, position: position))
+            let session = AVCaptureSession(), output = AVCaptureVideoDataOutput(), probe = FrameSizeProbe()
+            session.addInput(try AVCaptureDeviceInput(device: device))
+            session.addOutput(output)
+            output.setSampleBufferDelegate(probe, queue: DispatchQueue(label: "prueba"))
+            output.connection(with: .video)?.videoRotationAngle = device.portraitAngle
+            session.startRunning()
+            let size = await probe.sizes.first { _ in true }
+            session.stopRunning()
+            print("ORIENTACION-REAL \(position.rawValue) \(device.portraitAngle) \(size ?? .zero)")
+            #expect(size.map { $0.height > $0.width } == true)
+        }
+    }
+
+    /// Dos cámaras, tres fotos y vuelta a una cámara: todo comparte el mismo hardware.
+    @Test func dualKeepsSixtyFramesAndReturnsTheCamera() async throws {
+        await service.stop()
+        let dual = DualCaptureService(eventSink: service.eventSink)
+        _ = try await dual.apply(CameraConfiguration(dual: true).effective)
+        await dual.start()
+        try await Task.sleep(for: .seconds(1))
+        let url = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).mov")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let recording = Task { try await dual.record(to: url, fps: 60) }
+        for _ in 0..<3 {
+            try await Task.sleep(for: .seconds(4))
+            let data = try await dual.takePhoto()
+            let photo = try #require(CIImage(data: data))
+            print("DUAL-REAL foto \(photo.extent.size)")
+            #expect(min(photo.extent.width, photo.extent.height) > 1_080, "Más detalle que un fotograma del video")
+        }
+        try await Task.sleep(for: .seconds(4))
+        let cost = (dual.session.hardwareCost, dual.session.systemPressureCost)
+        await dual.finishRecording()
+        let end = try await recording.value
+        let report = try await ClipValidator.validate(url: url, nominalFPS: 60)
+        print("DUAL-REAL \(report) costos \(cost) motivo \(end.notice ?? "ninguno")")
+        #expect(report.droppedFrames == 0 && report.effectiveFPS > 59.9 && report.frameCount > 900)
+        #expect(cost.0 <= 1 && cost.1 <= 1)
+        let asset = AVURLAsset(url: url)
+        #expect(try await asset.loadTracks(withMediaType: .video).count == 1)
+        let audio = try await asset.loadTracks(withMediaType: .audio)
+        #expect(audio.count == 1)
+        let format = try #require(try await audio.first?.load(.formatDescriptions).first)
+        #expect(format.audioStreamBasicDescription?.mChannelsPerFrame == 2)
+        await dual.stop()
+
+        _ = try await service.apply(CameraConfiguration())
+        await service.start()
+        try await Task.sleep(for: .seconds(1))
+        let single = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).mov")
+        defer { try? FileManager.default.removeItem(at: single) }
+        let second = Task { try await service.record(to: single, fps: 120) }
+        try await Task.sleep(for: .seconds(3))
+        await service.finishRecording()
+        _ = try await second.value
+        #expect(try await ClipValidator.validate(url: single, nominalFPS: 120).effectiveFPS > 119.9)
+
+        // De vuelta a dual: la otra sesión dejó las cámaras en un formato que no admite dos a la vez.
+        await service.stop()
+        _ = try await dual.apply(CameraConfiguration(dual: true).effective)
+        await dual.start()
+        try await Task.sleep(for: .seconds(1))
+        let again = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).mov")
+        defer { try? FileManager.default.removeItem(at: again) }
+        let third = Task { try await dual.record(to: again, fps: 60) }
+        try await Task.sleep(for: .seconds(3))
+        await dual.finishRecording()
+        _ = try await third.value
+        await dual.stop()
+        let last = try await ClipValidator.validate(url: again, nominalFPS: 60)
+        let tracks = try await AVURLAsset(url: again).load(.tracks)
+        let durations = try await (tracks[0].load(.timeRange).duration.seconds, tracks[1].load(.timeRange).duration.seconds)
+        print("REGRESO-REAL \(last) duraciones \(durations)")
+        #expect(last.droppedFrames == 0 && last.effectiveFPS > 59.9)
+        #expect(abs(durations.0 - 3) < 0.15 && abs(durations.0 - durations.1) < 0.1, "Audio y video cubren lo mismo")
+    }
+
+    /// Enfocar y cambiar la apertura en CINE no debe lanzar excepciones; al grabar no se pierden fotogramas.
+    @Test(arguments: [false, true]) func cineRecordsAndFocuses(isFront: Bool) async throws {
+        _ = try await service.apply(CameraConfiguration(isFront: isFront, mode: .cine).effective)
+        await service.start()
+        await service.setZoom(isFront ? 1 : 2)
+        await service.setAperture(2)
+        try await Task.sleep(for: .seconds(1))
+        await service.focus(at: CGPoint(x: 0.5, y: 0.5), locked: false)
+        let url = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).mov")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let recording = Task { try await service.record(to: url, fps: 30) }
+        try await Task.sleep(for: .seconds(3))
+        await service.focus(at: CGPoint(x: 0.3, y: 0.3), locked: true)
+        let photo = try? await service.takePhoto()
+        try await Task.sleep(for: .seconds(5))
+        await service.finishRecording()
+        _ = try await recording.value
+        let report = try await ClipValidator.validate(url: url, nominalFPS: 30)
+        let tracks = try await AVURLAsset(url: url).load(.tracks).map(\.mediaType.rawValue)
+        print("CINE-REAL frontal=\(isFront) \(report) pistas=\(tracks) foto=\(photo?.count ?? 0)")
+        #expect(report.droppedFrames == 0 && report.effectiveFPS > 29.9)
+        #expect(tracks.count > 2, "Sin la pista de profundidad, Fotos no puede cambiar el enfoque")
+    }
+
+    @Test func photoModeTakesLargePhotosAndReturnsToVideo() async throws {
+        for configuration in [CameraConfiguration(mode: .photo), CameraConfiguration(isFront: true, mode: .photo), CameraConfiguration(ultraWide: true, mode: .photo)] {
+            _ = try await service.apply(configuration)
+            await service.start()
+            try await Task.sleep(for: .seconds(1))
+            let photo = try #require(CIImage(data: try await service.takePhoto()))
+            print("MODOFOTO-REAL \(photo.extent.size) frontal=\(configuration.isFront) .5=\(configuration.ultraWide) admite=\(service.session.inputs.compactMap { ($0 as? AVCaptureDeviceInput)?.device.activeFormat.supportedMaxPhotoDimensions.map(\.width) })")
+            #expect(photo.extent.width * photo.extent.height > 10_000_000)
+        }
+        _ = try await service.apply(CameraConfiguration())
+        try await Task.sleep(for: .seconds(1))
+        let url = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).mov")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let recording = Task { try await service.record(to: url, fps: 120) }
+        try await Task.sleep(for: .seconds(3))
+        await service.finishRecording()
+        _ = try await recording.value
+        #expect(try await ClipValidator.validate(url: url, nominalFPS: 120).effectiveFPS > 119.9)
+    }
 }
 #endif
+
+private final class FrameSizeProbe: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, Sendable {
+    let sizes: AsyncStream<CGSize>
+    private let sink: AsyncStream<CGSize>.Continuation
+    override init() { (sizes, sink) = AsyncStream.makeStream() }
+
+    func captureOutput(_ output: AVCaptureOutput, didOutput sample: CMSampleBuffer, from connection: AVCaptureConnection) {
+        guard let image = CMSampleBufferGetImageBuffer(sample) else { return }
+        sink.yield(CGSize(width: CVPixelBufferGetWidth(image), height: CVPixelBufferGetHeight(image)))
+    }
+}

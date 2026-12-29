@@ -20,6 +20,13 @@ struct CaptureStateTests {
 }
 
 struct ZoomPlanTests {
+    @Test func cineUsesItsOwnRange() {
+        let back = ZoomPlan(display: 6, isRecording: true, ultraWide: false, isFront: false, isCine: true)
+        #expect(back.display == 3 && back.factor == 6 && !back.ultraWide)
+        #expect(ZoomPlan(display: 0.5, isRecording: false, ultraWide: false, isFront: false, isCine: true).factor == 2)
+        #expect(ZoomPlan(display: 2, isRecording: false, ultraWide: false, isFront: true, isCine: true).factor == 1)
+    }
+
     @Test func halfUsesTheUltraWideLens() {
         #expect(ZoomPlan(display: 0.5, isRecording: false, ultraWide: false, isFront: false) == ZoomPlan(ultraWide: true, factor: 1, display: 0.5))
     }
@@ -55,12 +62,67 @@ struct ClipStoreTests {
         #expect(store.pending().map(\.lastPathComponent) == [url.lastPathComponent])
     }
 
+    /// Carpeta de una sesión bloqueada con un clip y un archivo ajeno.
+    private func lockedSession() throws -> URL {
+        let folder = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+        try Data("clip".utf8).write(to: folder.appending(path: "a.mov"))
+        try Data("otro".utf8).write(to: folder.appending(path: "a.txt"))
+        return folder
+    }
+
+    @Test func lockedClipsBecomePending() async throws {
+        let store = try store { _ in }
+        let folder = try lockedSession()
+        var released: [URL] = []
+        let count = await store.adopt([folder, .temporaryDirectory.appending(path: "no-existe")]) { released.append($0) }
+        #expect(count == 1 && store.pending().count == 1)
+        #expect(released == [folder])
+    }
+
+    @Test func aFailedMoveKeepsTheSession() async throws {
+        let folder = try lockedSession()
+        // Un archivo ocupa el lugar de la carpeta de pendientes: mover falla.
+        let blocked = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        try Data().write(to: blocked)
+        let store = ClipStore(pendingFolder: blocked, lastClip: blocked.appendingPathExtension("mov"), saver: { _ in })
+        var released: [URL] = []
+        #expect(await store.adopt([folder]) { released.append($0) } == 0)
+        #expect(released.isEmpty && FileManager.default.fileExists(atPath: folder.appending(path: "a.mov").path))
+    }
+
+    @Test func aClipAlreadyInPhotosIsNeverSavedTwice() async throws {
+        let root = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        // La carpeta de la copia local no existe: moverla falla después de guardar en Fotos.
+        let store = ClipStore(pendingFolder: root.appending(path: "pending"), lastClip: root.appending(path: "no/last.mov"), saver: { _ in })
+        let url = store.newClipURL()
+        try Data("clip".utf8).write(to: url)
+        #expect(try await store.save(url) == nil)
+        #expect(store.pending().isEmpty)
+    }
+
+    @Test func aFailedPhotoStaysPendingUntilPhotosConfirms() async throws {
+        var store = try store { _ in }
+        store.photoSaver = { _ in throw CocoaError(.fileWriteNoPermission) }
+        await #expect(throws: CocoaError.self) { try await store.savePhoto(Data("foto".utf8)) }
+        let url = try #require(store.pending().first)
+        #expect(ClipStore.isPhoto(url))
+        store.photoSaver = { _ in }
+        try await store.savePhoto(at: url)
+        #expect(store.pending().isEmpty)
+    }
+
+    @Test func sharedSettingsFitInTheAppContext() throws {
+        let largest = CameraConfiguration(resolution: .uhd4K, codec: .hevc, hdr: true, action: true, dual: true, pipCorner: .bottomTrailing, aperture: 2.8)
+        #expect(try JSONEncoder().encode(largest).count < 4_096)
+    }
+
     @Test func savedClipLeavesThePendingList() async throws {
         let store = try store { _ in }
         for text in ["primero", "segundo"] {
             let url = store.newClipURL()
             try Data(text.utf8).write(to: url)
-            let saved = try await store.save(url)
+            let saved = try #require(try await store.save(url))
             #expect(try String(contentsOf: saved, encoding: .utf8) == text)
         }
         #expect(store.pending().isEmpty)

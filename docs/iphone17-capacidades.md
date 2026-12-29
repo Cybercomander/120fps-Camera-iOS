@@ -33,10 +33,44 @@ Medido el 29/12/2026 con una herramienta temporal (`FormatProbe`, en el historia
 - Intervalos: casi todos de 8.33 ms, con algunos aislados de 8.75 ms. No son pérdidas; por eso el promedio es 119.94.
 - Existen formatos 1080p a 240 fps (fuera del alcance de esta versión).
 
+## Dos cámaras a la vez, 1080p a 60 fps
+
+Medido con `AVCaptureMultiCamSession`, dos salidas de video y dos de foto. En todas: 59.97 a 59.99 fps y 0 perdidos en ambas cámaras durante 9 s, y costo de hardware menor a 0.7. Lo que decide es el costo térmico estimado por iOS (`systemPressureCost`): arriba de 1 no se sostiene.
+
+| Formatos | Estabilización | Costo térmico |
+|---|---|---|
+| Ambos sin binning, 1× | Cinemática | 2.02 |
+| Ambos sin binning, .5 | Cinemática | 2.35 |
+| Ambos sin binning, 1× | Ninguna | 1.07 |
+| **Frontal con binning, 1×** | **Cinemática** | **0.87** |
+| **Frontal con binning, .5** | **Cinemática** | **0.93** |
+| Ambos con binning, 1× | Cinemática | 0.44 |
+
+Se usa la frontal con binning: va en el recuadro pequeño y la trasera conserva su calidad. Conectar las salidas de foto no cambia el costo.
+
+**Fotos en dual:** disparar ambas cámaras al mismo tiempo cierra el servicio de cámara de iOS 27.3 (`cameracaptured`, error -11819) tras unas 15 fotos. Una tras otra: 84 fotos seguidas mientras se graba, sin caídas y con 0 fotogramas perdidos.
+
+**Cinco minutos seguidos:** 59.97 fps, 18 002 fotogramas, 2 perdidos y presión térmica nominal de principio a fin.
+
+**Retraso de la estabilización:** cada fotograma llega cerca de medio segundo tarde. Por eso el inicio, la pausa y el fin se deciden por marca de tiempo.
+
+## Orientación
+
+El sensor frontal del iPhone 17 está montado en vertical: con el iPhone de pie necesita 0° y las cámaras traseras 90°. `RotationCoordinator` informó 0° (horizontal) para la trasera con el iPhone inclinado hacia arriba, así que la orientación se toma del acelerómetro.
+
+## Cinemático
+
+| Cámara | Resolución | fps | Zoom del dispositivo | Apertura |
+|---|---|---|---|---|
+| Trasera dual virtual | 1080p y 4K | 24 a 30 | 2 a 6 (1× a 3× en pantalla) | f/2 a f/16, inicial 2.8 |
+| Frontal ultra gran angular | 1080p y 4K | 24 a 30 | Solo 1 | f/2 a f/16, inicial 4.5 |
+
+Las cámaras gran angular y ultra gran angular traseras por separado no lo admiten.
+
 ## Velocidad de reproducción (confirmado en Fotos)
 
 Con `full-frame-rate-playback-intent=1` el clip se ve a velocidad normal; sin la marca, en cámara lenta.
 
 ## Pendiente
 
-- Clips largos (60 s y 5 min) y temperatura: verificación final.
+- Clip de 5 minutos a 120 fps con una cámara.

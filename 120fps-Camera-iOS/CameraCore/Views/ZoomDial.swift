@@ -6,7 +6,7 @@ struct ZoomDial: View {
     private static let radius: CGFloat = 230
 
     let zoom: Double
-    let isFront: Bool
+    let range: ClosedRange<Double>
 
     nonisolated static func zoom(from start: Double, dragged points: CGFloat) -> Double {
         start * pow(2, -Double(points / pointsPerOctave))
@@ -23,7 +23,7 @@ struct ZoomDial: View {
                 let distance = Self.radius - inset
                 return CGPoint(x: center.x + sin(angle) * distance, y: center.y - cos(angle) * distance)
             }
-            for step in (isFront ? 10 : 5)...60 {
+            for step in Int((range.lowerBound * 10).rounded())...Int((range.upperBound * 10).rounded()) {
                 let value = Double(step) / 10
                 let isMain = [0.5, 1, 2, 3, 4, 5, 6].contains(value)
                 guard let start = point(value, inset: 8), let end = point(value, inset: isMain ? 22 : 16) else { continue }

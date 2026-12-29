@@ -1,11 +1,13 @@
 import AVKit
 import SwiftUI
 
-/// Pantalla principal: réplica del modo Video de la app Cámara.
+/// Pantalla principal: réplica de la app Cámara con los modos CINE, VIDEO y FOTO.
 struct CameraView: View {
-    private enum Panel { case none, controls, format, exposure }
+    private enum Panel { case none, controls, format, exposure, aperture }
 
-    @State private var model = CameraModel()
+    @State private var model: CameraModel
+    /// Con el iPhone bloqueado, pide desbloquear y abre la app.
+    private let openApp: (() -> Void)?
     @State private var panel = Panel.none
     @State private var isEditing = false
     @State private var showsReview = false
@@ -13,10 +15,14 @@ struct CameraView: View {
     @State private var pinchStart: Double?
     @State private var dialStart: Double?
     @State private var biasStart: Float?
-    @State private var deviceAngle = Angle.zero
     @AppStorage("topBar") private var topBar = CameraControl.defaultTopBar
     @Environment(\.scenePhase) private var scenePhase
     @Environment(\.openURL) private var openURL
+
+    init(model: CameraModel, openApp: (() -> Void)? = nil) {
+        _model = State(initialValue: model)
+        self.openApp = openApp
+    }
 
     var body: some View {
         GeometryReader { geometry in
@@ -32,18 +38,24 @@ struct CameraView: View {
         .statusBarHidden()
         .persistentSystemOverlays(.hidden)
         .preferredColorScheme(.dark)
-        .onCameraCaptureEvent { if $0.phase == .ended { model.toggleRecording() } }
+        .onCameraCaptureEvent { if $0.phase == .ended { model.pressShutter() } }
         .sheet(isPresented: $showsReview) { ClipReviewView(model: model) }
         .task {
-            UIApplication.shared.isIdleTimerDisabled = true
-            UIDevice.current.beginGeneratingDeviceOrientationNotifications()
+            Horizon.shared.start()
             await model.start()
+            await model.adoptLockedClips()
         }
+        .task { await model.watchLockedClips() }
         .onChange(of: scenePhase) {
-            if scenePhase == .active { Task { await model.start() } }
+            if scenePhase == .active {
+                Task {
+                    await model.start()
+                    await model.adoptLockedClips()
+                }
+            }
             if scenePhase == .background { model.appDidEnterBackground() }
         }
-        .onReceive(NotificationCenter.default.publisher(for: UIDevice.orientationDidChangeNotification)) { _ in rotateIcons() }
+        .animation(.default, value: Horizon.shared.turn)
         // El aviso solo caduca con la app a la vista, para que se lea al volver.
         .task(id: "\(scenePhase) \(model.notice ?? "")") {
             guard model.notice != nil, scenePhase == .active else { return }
@@ -63,12 +75,19 @@ struct CameraView: View {
             }
             if panel == .none {
                 if dialStart != nil {
-                    ZoomDial(zoom: model.zoom, isFront: model.configuration.isFront)
+                    ZoomDial(zoom: model.zoom, range: model.zoomRange)
                         .position(x: 201, y: 585 + 145).allowsHitTesting(false)
                 }
                 zoomButtons.opacity(dialStart == nil ? 1 : 0)
                 shutter
-                if model.isRecording { pauseButton; photoButton } else { dotsButton; bottomBar }
+                if model.isRecording {
+                    pauseButton
+                    photoButton.position(CameraTheme.dots)
+                } else {
+                    dotsButton
+                    bottomBar
+                    if model.configuration.isDual { photoButton.position(CameraTheme.pause) }
+                }
             }
             switch panel {
             case .none: EmptyView()
@@ -84,6 +103,7 @@ struct CameraView: View {
                 .position(x: 48, y: CameraTheme.topBarY)
             case .format: FormatPanel(model: model, close: close)
             case .exposure: ExposurePanel(model: model, close: close)
+            case .aperture: AperturePanel(model: model, close: close)
             }
             if case .denied = model.state {
                 message("Permite el acceso a la cámara en Ajustes.")
@@ -92,6 +112,7 @@ struct CameraView: View {
                 VStack(spacing: 16) {
                     Text(text).multilineTextAlignment(.center)
                     Button("Reintentar") { Task { await model.start() } }.buttonStyle(.glassProminent)
+                    if let openApp { Button("Abrir la app", action: openApp).buttonStyle(.glass) }
                 }
                 .frame(width: 300).position(x: 201, y: 420)
             }
@@ -101,7 +122,7 @@ struct CameraView: View {
     // MARK: - Vista previa
 
     private var preview: some View {
-        CameraPreview(session: model.service.session) { device, view, locked in
+        CameraPreview(layer: model.previewLayer) { device, view, locked in
             if panel != .none { close() } else {
                 model.focus(at: device, locked: locked)
                 focusPoint = view
@@ -141,17 +162,21 @@ struct CameraView: View {
                 }
             }
         }
-        .frame(width: CameraTheme.preview.width, height: CameraTheme.preview.height)
-        .clipped()
-        .position(x: CameraTheme.preview.midX, y: CameraTheme.preview.midY)
         .accessibilityLabel("Vista previa de la cámara")
+        .overlay { if model.configuration.isDual { DualInset(model: model) } }
+        .overlay { Color.black.opacity(model.isTakingPhoto && !model.isRecording ? 0.6 : 0).allowsHitTesting(false) }
+        .frame(width: previewArea.width, height: previewArea.height)
+        .clipped()
+        .position(x: previewArea.midX, y: previewArea.midY)
     }
+
+    private var previewArea: CGRect { model.configuration.mode == .photo ? CameraTheme.photoPreview : CameraTheme.preview }
 
     // MARK: - Barras y botones
 
     private var topBarItems: some View {
         HStack(spacing: 0) {
-            ForEach(CameraControl.decode(topBar)) { control in
+            ForEach(topBarControls) { control in
                 Button { if !isEditing { select(control) } } label: {
                     ControlIcon(control: control, model: model)
                         .font(.system(size: 22))
@@ -166,6 +191,12 @@ struct CameraView: View {
         .position(x: 201, y: CameraTheme.topBarY)
     }
 
+    /// En CINE la apertura siempre queda a la vista.
+    private var topBarControls: [CameraControl] {
+        let controls = CameraControl.decode(topBar)
+        return model.isCine && !controls.contains(.aperture) ? controls + [.aperture] : controls
+    }
+
     private var timer: some View {
         Text(Duration.seconds(model.seconds), format: .time(pattern: .hourMinuteSecond(padHourToLength: 2)))
             .font(.system(size: 17, weight: .medium)).monospacedDigit()
@@ -176,8 +207,9 @@ struct CameraView: View {
 
     private var zoomButtons: some View {
         ZStack {
-            ForEach(model.configuration.isFront ? [1.0] : [0.5, 1, 2], id: \.self) { value in
-                let selected = value == 1 ? (model.zoom >= 1 && model.zoom < 2) : value == 2 ? model.zoom >= 2 : model.zoom < 1
+            let values: [Double] = model.configuration.isFront && !model.configuration.isDual ? [1] : model.isCine ? [1, 2, 3] : [0.5, 1, 2]
+            ForEach(Array(values.enumerated()), id: \.element) { index, value in
+                let selected = value == (values.last { $0 <= model.zoom } ?? values.first)
                 let label = value == 0.5 ? ".5" : "\(Int(value))"
                 let current = model.zoom < 1 ? String(format: "%.1f", model.zoom).replacingOccurrences(of: "0.", with: ".")
                     : model.zoom.formatted(.number.precision(.fractionLength(0...1)))
@@ -191,7 +223,7 @@ struct CameraView: View {
                         .frame(width: 39, height: 44)
                         .contentShape(.rect)
                 }
-                .position(x: model.configuration.isFront ? 201 : 201 + (value == 0.5 ? -39 : value == 2 ? 39 : 0), y: CameraTheme.zoomY)
+                .position(x: 201 + (CGFloat(index) - CGFloat(values.count - 1) / 2) * 39, y: CameraTheme.zoomY)
                 .accessibilityLabel("Zoom \(label)")
             }
         }
@@ -215,19 +247,21 @@ struct CameraView: View {
     }
 
     private var shutter: some View {
-        Button { model.toggleRecording() } label: {
+        Button { model.pressShutter() } label: {
             ZStack {
                 Circle().fill(.gray.opacity(0.55))
                 RoundedRectangle(cornerRadius: model.isRecording ? 8 : 34)
-                    .fill(CameraTheme.record)
+                    .fill(isPhoto ? .white : CameraTheme.record)
                     .frame(width: model.isRecording ? 34 : 68, height: model.isRecording ? 34 : 68)
             }
             .frame(width: CameraTheme.shutterSize, height: CameraTheme.shutterSize)
             .animation(.snappy, value: model.isRecording)
         }
         .position(CameraTheme.shutter)
-        .accessibilityLabel(model.isRecording ? "Detener grabación" : "Grabar")
+        .accessibilityLabel(isPhoto ? "Tomar foto" : model.isRecording ? "Detener grabación" : "Grabar")
     }
+
+    private var isPhoto: Bool { model.configuration.mode == .photo }
 
     private var pauseButton: some View {
         circleButton(model.state == .paused ? "record.circle" : "pause.fill",
@@ -240,8 +274,8 @@ struct CameraView: View {
             Circle().fill(.white).padding(4).overlay(Circle().stroke(.white, lineWidth: 2))
                 .frame(width: CameraTheme.sideButton, height: CameraTheme.sideButton)
         }
+        .disabled(!model.canTakePhoto)
         .accessibilityLabel("Tomar foto")
-        .position(CameraTheme.dots)
     }
 
     private var dotsButton: some View {
@@ -259,7 +293,7 @@ struct CameraView: View {
 
     private var bottomBar: some View {
         ZStack {
-            Button { showsReview = true } label: {
+            Button { if let openApp { openApp() } else { showsReview = true } } label: {
                 Group {
                     if let image = model.thumbnail { Image(uiImage: image).resizable().scaledToFill() } else { Color.white.opacity(0.1) }
                 }
@@ -268,31 +302,35 @@ struct CameraView: View {
                 .rotationEffect(deviceAngle)
             }
             .position(x: 58, y: CameraTheme.bottomY)
-            .accessibilityLabel("Último video")
+            .accessibilityLabel(model.lastPhoto == nil ? "Último video" : "Última foto")
 
             HStack(spacing: 0) {
-                mode("CINE", selected: false)
-                mode("VIDEO", selected: true)
-                mode("FOTO", selected: false)
+                ForEach(CaptureMode.allCases, id: \.self) { mode($0) }
             }
             .frame(width: 218, height: CameraTheme.sideButton)
             .glassEffect()
             .position(x: 201, y: CameraTheme.bottomY)
 
             circleButton("arrow.triangle.2.circlepath", label: "Cambiar de cámara") { model.flipCamera() }
+                .opacity(model.configuration.isDual ? 0.4 : 1)
                 .position(x: 344, y: CameraTheme.bottomY)
         }
     }
 
-    private func mode(_ title: String, selected: Bool) -> some View {
-        Button { if !selected { model.notice = "Esta versión solo tiene el modo Video." } } label: {
-            Text(title)
+    private func mode(_ mode: CaptureMode) -> some View {
+        let selected = model.configuration.mode == mode
+        return Button {
+            focusPoint = nil
+            model.setMode(mode)
+        } label: {
+            Text(mode.title)
                 .font(.system(size: 14, weight: .semibold)).lineLimit(1).fixedSize()
-                .foregroundStyle(selected ? CameraTheme.accent : .white.opacity(0.4))
+                .foregroundStyle(selected ? CameraTheme.accent : .white.opacity(0.7))
                 .frame(width: selected ? 82 : 68, height: CameraTheme.sideButton)
                 .background(selected ? Color.white.opacity(0.12) : .clear, in: .capsule)
                 .clipped()
         }
+        .accessibilityAddTraits(selected ? .isSelected : [])
     }
 
     private func circleButton(_ symbol: String, label: String, action: @escaping () -> Void) -> some View {
@@ -308,7 +346,10 @@ struct CameraView: View {
     private func message(_ text: String) -> some View {
         VStack(spacing: 16) {
             Text(text).multilineTextAlignment(.center)
-            Button("Abrir Ajustes") { openURL(URL(string: UIApplication.openSettingsURLString)!) }
+            Button(openApp == nil ? "Abrir Ajustes" : "Abrir la app") {
+                if let openApp { return openApp() }
+                openURL(URL(string: UIApplication.openSettingsURLString)!)
+            }
                 .buttonStyle(.glassProminent)
         }
         .frame(width: 300).position(x: 201, y: 420)
@@ -321,8 +362,11 @@ struct CameraView: View {
         case .flash: model.cycleTorch()
         case .exposure: panel = .exposure
         case .action: model.toggleAction()
-        case .dualCapture: model.notice = "Captura dual no está en esta versión."
-        case .format: panel = .format
+        case .dualCapture: model.toggleDual()
+        case .format:
+            if isPhoto { model.notice = "El formato se ajusta en VIDEO y CINE." } else { panel = .format }
+        case .aperture:
+            if model.isCine { panel = .aperture } else { model.notice = "La apertura se ajusta en el modo CINE." }
         }
     }
 
@@ -332,15 +376,7 @@ struct CameraView: View {
     }
 
     /// La interfaz queda en vertical; solo giran los íconos.
-    private func rotateIcons() {
-        let angle: Angle? = switch UIDevice.current.orientation {
-        case .portrait: .zero
-        case .landscapeLeft: .degrees(90)
-        case .landscapeRight: .degrees(-90)
-        default: nil
-        }
-        if let angle { withAnimation { deviceAngle = angle } }
-    }
+    private var deviceAngle: Angle { .degrees(-Horizon.shared.turn.degrees) }
 }
 
 /// Patrón Decorador: en modo edición permite arrastrar un acceso para cambiar su orden.

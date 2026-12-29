@@ -70,4 +70,41 @@ struct FormatSelectorTests {
         let decoded = try JSONDecoder().decode(CameraConfiguration.self, from: JSONEncoder().encode(configuration))
         #expect(decoded == configuration)
     }
+
+    @Test func oldSettingsSurviveTheUpdate() throws {
+        let saved = #"{"resolution":"uhd4K","fps":60,"codec":"hevc","hdr":true,"action":false,"isFront":true,"ultraWide":false}"#
+        let decoded = try JSONDecoder().decode(CameraConfiguration.self, from: Data(saved.utf8))
+        #expect(decoded == CameraConfiguration(resolution: .uhd4K, fps: 60, codec: .hevc, hdr: true, isFront: true))
+        #expect(decoded.mode == .video && !decoded.dual)
+    }
+
+    @Test(arguments: [false, true]) func dualUses1080p60OnBothCameras(ultraWide: Bool) throws {
+        let configuration = CameraConfiguration(resolution: .uhd4K, fps: 120, hdr: true, ultraWide: ultraWide)
+        let pair = try #require(FormatSelector.dualPair(for: configuration, in: iphone17()))
+        for format in [pair.back, pair.front] {
+            #expect(format.width == 1920 && format.height == 1080 && format.maxFPS == 60 && format.supportsMultiCam)
+            #expect(format.pixelFormat == "420v" && format.stabilizationModes.contains(2))
+        }
+        #expect(!pair.back.isFront && pair.front.isFront)
+        #expect(!pair.back.isBinned && pair.front.isBinned)
+        #expect(pair.back.deviceType.hasSuffix("UltraWideCamera") == ultraWide)
+    }
+
+    @Test(arguments: [false, true]) func cineNeverExceedsItsFrameRate(isFront: Bool) throws {
+        let configuration = CameraConfiguration(fps: 120, isFront: isFront, mode: .cine).effective
+        let format = try #require(FormatSelector.best(for: configuration, in: iphone17()))
+        #expect(configuration.fps == 30 && format.cinematicMaxFPS == 30)
+        #expect(FormatSelector.best(for: CameraConfiguration(fps: 60, mode: .cine), in: try iphone17()) == nil)
+    }
+
+    @Test func otherModesKeepTheVideoSettings() {
+        var configuration = CameraConfiguration(hdr: true, action: true)
+        configuration.dual = true
+        #expect(configuration.effective.fps == 60 && !configuration.effective.hdr)
+        configuration.mode = .cine
+        #expect(configuration.effective.fps == 30)
+        configuration.mode = .video
+        configuration.dual = false
+        #expect(configuration.effective == CameraConfiguration(hdr: true, action: true))
+    }
 }
