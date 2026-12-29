@@ -1,9 +1,10 @@
 import AppIntents
 import AVFoundation
 import LockedCameraCapture
+import Photos
 import SwiftUI
 
-/// Estado observable de la interfaz. Patrón Observador sobre `CaptureService`.
+/// Estado observable de la interfaz. Patrón Observador sobre el motor de captura activo.
 @Observable
 final class CameraModel {
     private(set) var state = CaptureState.requestingPermission
@@ -38,7 +39,7 @@ final class CameraModel {
     private var eventsTask: Task<Void, Never>?
     private var stopReason: String?
     private var pressure = ThermalPolicy.normal
-    private var backgroundTask = UIBackgroundTaskIdentifier.invalid
+    private var photoTask: Task<Data, Error>?
     private var formats: [FormatDescriptor] = []
     private var isApplying = false
     private static let configurationKey = "configuration"
@@ -101,7 +102,11 @@ final class CameraModel {
             move(.error(error.localizedDescription))
         }
         pendingCount = store.pending().count
-        if pendingCount > 0 { notice = "Hay clips sin guardar. Toca la miniatura." }
+        if pendingCount > 0 { notice = "Hay videos o fotos sin guardar. Toca la miniatura." }
+        #if !CAPTURE_EXTENSION
+        // Con el iPhone bloqueado no se puede pedir el permiso: se pide desde la primera vez que se abre la app.
+        if state == .ready { _ = await PHPhotoLibrary.requestAuthorization(for: .addOnly) }
+        #endif
         #endif
         if thumbnail == nil, let lastClip { thumbnail = await Self.thumbnail(of: lastClip) }
     }
@@ -119,7 +124,7 @@ final class CameraModel {
     /// Una resolución está disponible si la admite algún fps: al elegirla, los fps se ajustan con aviso.
     func isAvailable(_ resolution: CameraConfiguration.Resolution) -> Bool {
         if configuration.isDual { return resolution == .hd1080 }
-        if isCine { return resolution != .hd720 && isAvailable { $0.resolution = resolution } }
+        if isCine { return resolution != .hd720 && isAvailable { $0.setResolution(resolution) } }
         return isAvailable { $0.resolution = resolution; $0.fps = 30; $0.action = false }
     }
 
@@ -127,8 +132,7 @@ final class CameraModel {
         formats.isEmpty || (DualCaptureService.isSupported && FormatSelector.dualPair(for: configuration, in: formats) != nil)
     }
 
-    /// Los fps de CINE se guardan aparte para no cambiar los de VIDEO.
-    func setFrameRate(_ fps: Int) { update { if $0.mode == .cine { $0.cineFPS = fps } else { $0.fps = fps } } }
+    func setFrameRate(_ fps: Int) { update { $0.setFPS(fps) } }
 
     func setMode(_ mode: CaptureMode) {
         guard state == .ready, !isApplying, mode != configuration.mode else { return }
@@ -189,9 +193,17 @@ final class CameraModel {
     func adoptLockedClips() async {
         #if !CAPTURE_EXTENSION && !targetEnvironment(simulator)
         let manager = LockedCameraCaptureManager.shared
+        // Sin la cámara lista no se puede guardar; se intenta de nuevo al estarlo.
+        guard state == .ready, !isApplying else { return }
         guard await store.adopt(manager.sessionContentURLs, release: { try await manager.invalidateSessionContent(at: $0) }) > 0 else { return }
-        pendingCount = store.pending().count
         await retryPending()
+        #endif
+    }
+
+    /// iOS puede entregar una sesión bloqueada después de abrir la app. Patrón Observador.
+    func watchLockedClips() async {
+        #if !CAPTURE_EXTENSION && !targetEnvironment(simulator)
+        for await _ in LockedCameraCaptureManager.shared.sessionContentUpdates { await adoptLockedClips() }
         #endif
     }
 
@@ -201,6 +213,8 @@ final class CameraModel {
         var requested = configuration
         change(&requested)
         Task {
+            // Cambiar las entradas a mitad de una foto la cancelaría o cerraría la app.
+            _ = try? await photoTask?.value
             do {
                 try await apply(requested)
                 isApplying = false
@@ -215,7 +229,7 @@ final class CameraModel {
 
     private func apply(_ requested: CameraConfiguration) async throws {
         var requested = requested
-        if requested.isFront { requested.ultraWide = false }
+        if requested.effective.isFront { requested.ultraWide = false }
         #if targetEnvironment(simulator)
         configuration = requested
         #else
@@ -226,7 +240,10 @@ final class CameraModel {
         do {
             let result = try await next.apply(requested.effective)
             // En los demás modos se guarda lo que pidió el usuario, no los valores fijos del modo.
+            // La esquina y la apertura pudieron cambiar mientras tanto y ya están aplicadas.
+            let (corner, aperture) = (configuration.pipCorner, configuration.aperture)
             configuration = requested == requested.effective ? result.configuration : requested
+            (configuration.pipCorner, configuration.aperture) = (corner, aperture)
             if let message = result.notice { notice = message }
         } catch {
             // La cámara vuelve a como estaba.
@@ -287,7 +304,7 @@ final class CameraModel {
     }
 
     func cycleTorch() {
-        guard !configuration.isFront else {
+        guard !configuration.effective.isFront else {
             notice = "La cámara frontal no tiene flash."
             return
         }
@@ -382,16 +399,24 @@ final class CameraModel {
     func takePhoto() {
         guard canTakePhoto else { return }
         isTakingPhoto = true
+        let capture = Task { [recorder] in try await recorder.takePhoto() }
+        photoTask = capture
         Task {
+            let endBackgroundTime = backgroundTime()
+            defer { endBackgroundTime() }
             defer { isTakingPhoto = false }
+            guard let data = try? await capture.value else {
+                notice = "No se pudo tomar la foto."
+                return
+            }
             do {
-                let data = try await recorder.takePhoto()
-                try await store.photoSaver(data)
+                try await store.savePhoto(data)
                 lastPhoto = UIImage(data: data)
                 if !isRecording, let small = await lastPhoto?.byPreparingThumbnail(ofSize: CGSize(width: 200, height: 200)) { thumbnail = small }
                 notice = "Foto guardada."
             } catch {
-                notice = "No se pudo guardar la foto."
+                if !isRecording { pendingCount = store.pending().count }
+                notice = "No se guardó en Fotos. La foto quedó en la app."
             }
         }
     }
@@ -410,8 +435,8 @@ final class CameraModel {
         var hasClip = false
         let fps = configuration.effective.fps
         move(.recording)
-        beginBackgroundTask()
-        defer { endBackgroundTask() }
+        let endBackgroundTime = backgroundTime()
+        defer { endBackgroundTime() }
         let timer = Task {
             while !Task.isCancelled {
                 seconds = await recorder.recordedSeconds()
@@ -443,36 +468,38 @@ final class CameraModel {
     }
 
     func retryPending() async {
-        guard state == .ready, !isSaving else { return }
+        guard state == .ready, !isSaving, !isTakingPhoto else { return }
         isSaving = true
         defer { isSaving = false }
         for url in store.pending() {
-            do { lastClip = try await store.save(url) } catch {
+            do {
+                if ClipStore.isPhoto(url) { try await store.savePhoto(at: url) } else { lastClip = try await store.save(url) }
+            } catch {
                 notice = "No se pudo guardar. Revisa el permiso de Fotos en Ajustes."
             }
         }
         pendingCount = store.pending().count
     }
 
-    /// Borra los clips que no se pudieron guardar. La interfaz pide confirmación antes.
+    /// Borra los videos y fotos que no se pudieron guardar. La interfaz pide confirmación antes.
     func discardPending() {
-        guard state == .ready, !isSaving else { return }
+        guard state == .ready, !isSaving, !isTakingPhoto else { return }
         store.pending().forEach { try? FileManager.default.removeItem(at: $0) }
         pendingCount = store.pending().count
     }
 
-    /// Tiempo extra para guardar el clip si la app pasa a segundo plano.
-    private func beginBackgroundTask() {
-        #if !CAPTURE_EXTENSION // Las extensiones no tienen `UIApplication.shared`.
-        backgroundTask = UIApplication.shared.beginBackgroundTask { [weak self] in self?.endBackgroundTask() }
-        #endif
-    }
-
-    private func endBackgroundTask() {
-        #if !CAPTURE_EXTENSION
-        guard backgroundTask != .invalid else { return }
-        UIApplication.shared.endBackgroundTask(backgroundTask)
-        backgroundTask = .invalid
+    /// Tiempo extra para guardar si la app pasa a segundo plano. Devuelve cómo terminarlo.
+    private func backgroundTime() -> () -> Void {
+        #if CAPTURE_EXTENSION // Las extensiones no tienen `UIApplication.shared`.
+        return {}
+        #else
+        var id = UIBackgroundTaskIdentifier.invalid
+        let end = {
+            UIApplication.shared.endBackgroundTask(id)
+            id = .invalid
+        }
+        id = UIApplication.shared.beginBackgroundTask(expirationHandler: end)
+        return end
         #endif
     }
 

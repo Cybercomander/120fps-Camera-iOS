@@ -50,6 +50,10 @@ Se usa la frontal con binning: va en el recuadro pequeño y la trasera conserva 
 
 **Fotos en dual:** disparar ambas cámaras al mismo tiempo cierra el servicio de cámara de iOS 27.3 (`cameracaptured`, error -11819) tras unas 15 fotos. Una tras otra: 84 fotos seguidas mientras se graba, sin caídas y con 0 fotogramas perdidos.
 
+**Cinco minutos seguidos:** 59.97 fps, 18 002 fotogramas, 2 perdidos y presión térmica nominal de principio a fin.
+
+**Retraso de la estabilización:** cada fotograma llega cerca de medio segundo tarde. Por eso el inicio, la pausa y el fin se deciden por marca de tiempo.
+
 ## Cinemático
 
 | Cámara | Resolución | fps | Zoom del dispositivo | Apertura |
@@ -65,4 +69,4 @@ Con `full-frame-rate-playback-intent=1` el clip se ve a velocidad normal; sin la
 
 ## Pendiente
 
-- Clips largos (60 s y 5 min) y temperatura: verificación final.
+- Clip de 5 minutos a 120 fps con una cámara.

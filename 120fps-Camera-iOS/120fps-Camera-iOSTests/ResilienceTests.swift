@@ -46,7 +46,12 @@ private actor FakeRecorder: ClipRecorder {
     private var waiting: CheckedContinuation<Void, Never>?
     private(set) var finishCalls = 0
 
-    init(endsAlone systemNotice: String? = nil) { self.systemNotice = systemNotice }
+    private let photoDelay: Duration
+
+    init(endsAlone systemNotice: String? = nil, photoDelay: Duration = .zero) {
+        self.systemNotice = systemNotice
+        self.photoDelay = photoDelay
+    }
 
     func record(to url: URL, fps: Int) async throws -> RecordingEnd {
         try Data("clip".utf8).write(to: url)
@@ -64,7 +69,10 @@ private actor FakeRecorder: ClipRecorder {
     }
 
     func recordedSeconds() -> Double { 0 }
-    func takePhoto() throws -> Data { Data("foto".utf8) }
+    func takePhoto() async throws -> Data {
+        try await Task.sleep(for: photoDelay)
+        return Data("foto".utf8)
+    }
 }
 
 @MainActor
@@ -279,6 +287,47 @@ struct CaptureModeTests {
         model.setMode(.photo)
         try await settle { model.configuration.mode == .photo }
         #expect(!model.configuration.isDual)
+    }
+
+    private func change(_ model: CameraModel, _ action: () -> Void, until done: () -> Bool) async throws {
+        action()
+        try await settle(done)
+        try await Task.sleep(for: .milliseconds(20))
+    }
+
+    /// La frontal elegida en FOTO no debe afectar al lente trasero de captura dual.
+    @Test func dualChangesLensAfterUsingTheFrontCamera() async throws {
+        let model = try model(FakeRecorder())
+        try await change(model, { model.toggleDual() }) { model.configuration.isDual }
+        try await change(model, { model.setMode(.photo) }) { model.configuration.mode == .photo }
+        try await change(model, { model.flipCamera() }) { model.configuration.isFront }
+        try await change(model, { model.setMode(.video) }) { model.configuration.isDual }
+        try await change(model, { model.setZoom(0.5) }) { model.configuration.ultraWide }
+        model.toggleRecording()
+        try #require(model.state == .starting, "Un cambio de lente que no termina deja el botón sin respuesta")
+        while model.state != .recording { await Task.yield() }
+        model.toggleRecording()
+        await model.recordingTask?.value
+    }
+
+    @Test func modeChangesWaitForThePhoto() async throws {
+        let recorder = FakeRecorder(photoDelay: .milliseconds(100))
+        let model = try model(recorder)
+        try await change(model, { model.setMode(.photo) }) { model.configuration.mode == .photo }
+        model.pressShutter()
+        model.setMode(.video)
+        try await Task.sleep(for: .milliseconds(30))
+        #expect(model.configuration.mode == .photo)
+        try await settle { model.configuration.mode == .video && model.notice == "Foto guardada." }
+    }
+
+    @Test func cineFormatDoesNotChangeVideo() async throws {
+        let model = try model(FakeRecorder())
+        try await change(model, { model.setMode(.cine) }) { model.isCine }
+        try await change(model, { model.update { $0.setResolution(.uhd4K); $0.setHDR(true) } }) { model.configuration.effective.resolution == .uhd4K }
+        #expect(model.configuration.effective.hdr)
+        try await change(model, { model.setMode(.video) }) { !model.isCine }
+        #expect(model.configuration.effective == CameraConfiguration(cineResolution: .uhd4K, cineHDR: true))
     }
 
     @Test func shutterTakesAPhotoInPhotoMode() async throws {

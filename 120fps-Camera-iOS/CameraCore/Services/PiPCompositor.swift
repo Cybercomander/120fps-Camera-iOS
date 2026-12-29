@@ -72,7 +72,7 @@ nonisolated final class PiPCompositor {
         }
         var properties = backImage.properties
         properties[kCGImagePropertyOrientation as String] = 1
-        let image = compose(back: backImage, front: frontImage, corner: corner, isLandscape: orientation != .up)
+        let image = compose(back: backImage, front: frontImage, corner: corner, isLandscape: orientation == .left || orientation == .right)
             .oriented(orientation).settingProperties(properties)
         // Contexto propio: las fotos sí necesitan gestión de color.
         return try CIContext().heif10Representation(of: image, colorSpace: space)

@@ -27,7 +27,7 @@ private struct LockedCameraView: View {
 
     private func openApp() {
         // Al abrirse, la app recoge los clips de esta sesión: no debe ocurrir mientras uno se graba o se guarda.
-        guard let model, !model.isRecording, model.state != .finishing, !model.isSaving else { return }
+        guard let model, !model.isRecording, model.state != .finishing, !model.isSaving, !model.isTakingPhoto else { return }
         Task {
             do {
                 try await session.openApplication(for: NSUserActivity(activityType: NSUserActivityTypeLockedCameraCapture))

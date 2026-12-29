@@ -29,7 +29,7 @@ struct ClipReviewView: View {
                     Button("Abrir Ajustes") { openURL(URL(string: UIApplication.openSettingsURLString)!) }
                     Button("Descartar", role: .destructive) { confirmsDiscard = true }
                         .disabled(model.isSaving)
-                        .confirmationDialog("Se borrarán \(model.pendingCount) videos que no están en Fotos. No se puede deshacer.",
+                        .confirmationDialog("Se borrarán \(model.pendingCount) videos o fotos que no están en Fotos. No se puede deshacer.",
                                             isPresented: $confirmsDiscard, titleVisibility: .visible) {
                             Button("Borrar", role: .destructive) { model.discardPending() }
                         }

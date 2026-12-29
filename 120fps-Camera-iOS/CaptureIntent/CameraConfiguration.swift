@@ -38,7 +38,10 @@ nonisolated struct CameraConfiguration: Codable, Equatable, Sendable {
     var mode = CaptureMode.video
     var dual = false
     var pipCorner = PiPCorner.topLeading
+    /// CINE guarda su propio formato para no cambiar el de VIDEO.
     var cineFPS = 30
+    var cineResolution = Resolution.hd1080
+    var cineHDR = false
     /// Apertura simulada de CINE; sin valor usa la que recomienda el formato.
     var aperture: Float?
 }
@@ -62,7 +65,20 @@ nonisolated extension CameraConfiguration {
         dual = try read(.dual, dual)
         pipCorner = try read(.pipCorner, pipCorner)
         cineFPS = try read(.cineFPS, cineFPS)
+        cineResolution = try read(.cineResolution, cineResolution)
+        cineHDR = try read(.cineHDR, cineHDR)
         aperture = try values.decodeIfPresent(Float.self, forKey: .aperture)
+    }
+
+    // MARK: - Formato del modo actual, para que el panel FORMATO sirva en VIDEO y CINE.
+
+    mutating func setResolution(_ value: Resolution) { if mode == .cine { cineResolution = value } else { resolution = value } }
+    mutating func setFPS(_ value: Int) { if mode == .cine { cineFPS = value } else { fps = value } }
+    mutating func setHDR(_ value: Bool) {
+        if mode == .cine { cineHDR = value } else {
+            hdr = value
+            if !value { codec = .h264 }
+        }
     }
 
     var isDual: Bool { mode == .video && dual }
@@ -77,8 +93,10 @@ nonisolated extension CameraConfiguration {
             result.action = false
             result.isFront = false
         } else if mode == .cine {
-            if resolution == .hd720 { result.resolution = .hd1080 }
+            result.resolution = cineResolution
             result.fps = cineFPS
+            result.hdr = cineHDR
+            if cineHDR { result.codec = .hevc }
             result.action = false
             result.ultraWide = false
         } else if mode == .photo {

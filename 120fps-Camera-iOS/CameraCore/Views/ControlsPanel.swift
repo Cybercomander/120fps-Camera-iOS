@@ -149,25 +149,25 @@ struct FormatPanel: View {
                 Option(title: value.shortTitle,
                        selected: model.configuration.effective.resolution == value,
                        available: model.isAvailable(value)) {
-                    model.update { $0.resolution = value }
+                    model.update { $0.setResolution(value) }
                 }
             })
             row("CUADROS", y: 127, options: CameraConfiguration.frameRates.map { fps in
                 Option(title: "\(fps)", selected: model.configuration.effective.fps == fps,
-                       available: model.configuration.isDual ? fps == 60 : model.isAvailable { $0.fps = fps; $0.cineFPS = fps }) {
+                       available: model.configuration.isDual ? fps == 60 : model.isAvailable { $0.setFPS(fps) }) {
                     model.setFrameRate(fps)
                 }
             })
             row("CÓDEC", y: 171, options: [(CameraConfiguration.Codec.h264, "H.264"), (.hevc, "HEVC")].map { codec, title in
-                Option(title: title, selected: model.configuration.codec == codec,
+                Option(title: title, selected: model.configuration.effective.codec == codec,
                        available: codec == .hevc || !model.configuration.effective.hdr) {
                     model.update { $0.codec = codec }
                 }
             })
             row("HDR", y: 215, options: [false, true].map { hdr in
                 Option(title: hdr ? "SÍ" : "NO", selected: model.configuration.effective.hdr == hdr,
-                       available: model.configuration.isDual ? !hdr : model.isAvailable { $0.hdr = hdr }) {
-                    model.update { $0.hdr = hdr; if !hdr { $0.codec = .h264 } }
+                       available: model.configuration.isDual ? !hdr : model.isAvailable { $0.setHDR(hdr) }) {
+                    model.update { $0.setHDR(hdr) }
                 }
             })
         }

@@ -46,6 +46,7 @@ struct CameraView: View {
             await model.start()
             await model.adoptLockedClips()
         }
+        .task { await model.watchLockedClips() }
         .onChange(of: scenePhase) {
             if scenePhase == .active {
                 Task {

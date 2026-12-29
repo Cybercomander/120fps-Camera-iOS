@@ -55,7 +55,8 @@ actor DualCaptureService: CameraEngine {
         corner = requested.pipCorner
         codec = requested.codec == .h264 ? .h264 : .hevc
         let lens: AVCaptureDevice.DeviceType = requested.ultraWide ? .builtInUltraWideCamera : .builtInWideAngleCamera
-        if back?.device.deviceType != lens { try configure(lens: lens, requested) }
+        // Con la sesión detenida, el otro motor pudo cambiar el formato de las cámaras.
+        if !session.isRunning || back?.device.deviceType != lens { try configure(lens: lens, requested) }
         return (requested, nil)
     }
 
@@ -189,6 +190,7 @@ actor DualCaptureService: CameraEngine {
             guard CVPixelBufferPoolCreatePixelBuffer(nil, pool, &composed) == kCVReturnSuccess, let composed else { return }
             compositor.render(back: image, front: latestFront, corner: corner, isLandscape: isLandscape, into: composed)
             writer.append(composed, at: CMSampleBufferGetPresentationTimeStamp(sample))
+            if writer.isComplete(at: CMSampleBufferGetPresentationTimeStamp(sample)) { return end(notice: nil) }
             checkWriter(writer)
         }
     }
@@ -199,16 +201,24 @@ actor DualCaptureService: CameraEngine {
         framesUntilSpaceCheck -= 1
         guard framesUntilSpaceCheck <= 0 else { return }
         framesUntilSpaceCheck = Self.fps
-        let folder = URL(fileURLWithPath: writer.url.deletingLastPathComponent().path)
-        if let free = try? folder.resourceValues(forKeys: [.volumeAvailableCapacityKey]).volumeAvailableCapacity, free < Self.minimumFreeSpace {
-            end(notice: "Poco espacio: la grabación se detuvo.")
-        }
+        if !Self.hasSpace(for: writer.url) { end(notice: "Poco espacio: la grabación se detuvo.") }
     }
+
+    private static func hasSpace(for url: URL) -> Bool {
+        // Una URL nueva evita el valor que conserva la anterior.
+        let folder = URL(fileURLWithPath: url.deletingLastPathComponent().path)
+        guard let free = try? folder.resourceValues(forKeys: [.volumeAvailableCapacityKey]).volumeAvailableCapacity else { return true }
+        return free >= minimumFreeSpace
+    }
+
+    /// Reloj de las marcas de tiempo de ambas cámaras y del micrófono.
+    private var now: CMTime { (session.synchronizationClock ?? CMClockGetHostTimeClock()).time }
 
     // MARK: - Grabación
 
     func record(to url: URL, fps: Int) async throws -> RecordingEnd {
         guard session.isRunning, let back, ending == nil else { throw CaptureError("La cámara no está lista.") }
+        guard Self.hasSpace(for: url) else { throw CaptureError("No hay espacio suficiente para grabar.") }
         guard let settings = back.video.recommendedVideoSettings(forVideoCodecType: codec, assetWriterOutputFileType: .mov) else {
             throw CaptureError("No se puede grabar video.")
         }
@@ -218,7 +228,7 @@ actor DualCaptureService: CameraEngine {
         let hasAudio = session.outputs.contains(audioOutput)
         writer = try MovieWriter(url: url, size: Self.canvas, fps: Self.fps, videoSettings: settings,
                                  audioSettings: hasAudio ? audioOutput.recommendedAudioSettingsForAssetWriter(writingTo: .mov) as? [String: Any] : nil,
-                                 transform: Self.transform(degrees: turn))
+                                 begin: now, transform: Self.transform(degrees: turn))
         framesUntilSpaceCheck = 0
         return try await withCheckedThrowingContinuation { ending = $0 }
     }
@@ -232,7 +242,15 @@ actor DualCaptureService: CameraEngine {
         return turn.concatenating(CGAffineTransform(translationX: -box.minX, y: -box.minY))
     }
 
-    func finishRecording() { end(notice: nil) }
+    /// Los fotogramas ya capturados siguen en la estabilización: se esperan antes de cerrar, un segundo como máximo.
+    func finishRecording() {
+        guard let writer else { return }
+        writer.stop(at: now)
+        Task {
+            try? await Task.sleep(for: .seconds(1))
+            if self.writer === writer { end(notice: nil) }
+        }
+    }
 
     /// Cierra el archivo una sola vez, sea por el usuario o por el sistema.
     private func end(notice: String?) {
@@ -249,8 +267,8 @@ actor DualCaptureService: CameraEngine {
         }
     }
 
-    func pause() { writer?.pause() }
-    func resume() { writer?.resume() }
+    func pause() { writer?.pause(at: now) }
+    func resume() { writer?.resume(at: now) }
     func recordedSeconds() -> Double { writer?.seconds ?? 0 }
     func setCorner(_ corner: PiPCorner) { self.corner = corner }
 
@@ -263,6 +281,7 @@ actor DualCaptureService: CameraEngine {
         let orientation: CGImagePropertyOrientation = switch captureAngle { case 0: .left case 180: .right case 270: .down default: .up }
         // Una tras otra: dispararlas a la vez cierra el servicio de cámara de iOS 27.3 tras unas 15 fotos.
         let first = try await capture(back.photo)
+        guard session.isRunning, front.photo.connection(with: .video)?.isActive == true else { throw CaptureError("La foto no está disponible.") }
         let second = try await capture(front.photo)
         // Fuera de la cola de captura, para no retrasar los fotogramas del video.
         let corner = corner

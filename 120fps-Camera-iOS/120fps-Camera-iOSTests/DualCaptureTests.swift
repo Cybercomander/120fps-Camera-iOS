@@ -93,14 +93,56 @@ struct MovieWriterTests {
         defer { try? FileManager.default.removeItem(at: url) }
         let writer = try writer(at: url), buffer = try pixelBuffer(size)
         try await append(0..<60, to: writer, buffer)
-        writer.pause()
+        writer.pause(at: CMTime(value: 60, timescale: 60))
         try await append(60..<240, to: writer, buffer)
-        writer.resume()
+        writer.resume(at: CMTime(value: 240, timescale: 60))
         try await append(240..<300, to: writer, buffer)
-        #expect(abs(writer.seconds - 2) < 0.02)
         try await writer.finish()
+        #expect(abs(writer.seconds - 2) < 0.02)
         let report = try await ClipValidator.validate(url: url, nominalFPS: 60)
         #expect(report.frameCount == 120 && report.droppedFrames == 0)
+    }
+
+    /// La estabilización entrega tarde los fotogramas: manda su marca de tiempo, no el momento en que llegan.
+    @Test func lateFramesAreKeptOrDroppedByTheirTime() async throws {
+        let url = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).mov")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let begin = CMTime(value: 30, timescale: 60)
+        let writer = try MovieWriter(url: url, size: size, fps: 60, videoSettings: [AVVideoCodecKey: AVVideoCodecType.h264], audioSettings: nil, begin: begin)
+        writer.stop(at: CMTime(value: 90, timescale: 60))
+        try await append(0..<120, to: writer, pixelBuffer(size))
+        #expect(!writer.isComplete(at: CMTime(value: 89, timescale: 60)) && writer.isComplete(at: CMTime(value: 90, timescale: 60)))
+        try await writer.finish()
+        #expect(try await ClipValidator.validate(url: url, nominalFPS: 60).frameCount == 60)
+    }
+
+    @Test func audioBeforeTheFirstFrameIsKept() async throws {
+        let url = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).mov")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let audio: [String: Any] = [AVFormatIDKey: kAudioFormatMPEG4AAC, AVSampleRateKey: 48_000, AVNumberOfChannelsKey: 1]
+        let writer = try MovieWriter(url: url, size: size, fps: 60, videoSettings: [AVVideoCodecKey: AVVideoCodecType.h264], audioSettings: audio)
+        // Un segundo de audio llega completo antes que el primer fotograma.
+        for index in 0..<50 { writer.append(audio: try silence(at: CMTime(value: CMTimeValue(index * 960), timescale: 48_000))) }
+        try await append(0..<60, to: writer, pixelBuffer(size))
+        try await writer.finish()
+        let track = try #require(try await AVURLAsset(url: url).loadTracks(withMediaType: .audio).first)
+        let range = try await track.load(.timeRange)
+        #expect(abs(range.start.seconds) < 0.05 && range.duration.seconds > 0.95)
+    }
+
+    private func silence(at time: CMTime) throws -> CMSampleBuffer {
+        let format = try CMAudioFormatDescription(audioStreamBasicDescription: .init(
+            mSampleRate: 48_000, mFormatID: kAudioFormatLinearPCM, mFormatFlags: kAudioFormatFlagIsSignedInteger | kAudioFormatFlagIsPacked,
+            mBytesPerPacket: 2, mFramesPerPacket: 1, mBytesPerFrame: 2, mChannelsPerFrame: 1, mBitsPerChannel: 16, mReserved: 0))
+        var block: CMBlockBuffer?
+        CMBlockBufferCreateWithMemoryBlock(allocator: nil, memoryBlock: nil, blockLength: 1920, blockAllocator: nil, customBlockSource: nil,
+                                           offsetToData: 0, dataLength: 1920, flags: kCMBlockBufferAssureMemoryNowFlag, blockBufferOut: &block)
+        let data = try #require(block)
+        CMBlockBufferFillDataBytes(with: 0, blockBuffer: data, offsetIntoDestination: 0, dataLength: 1920)
+        var sample: CMSampleBuffer?
+        CMAudioSampleBufferCreateReadyWithPacketDescriptions(allocator: nil, dataBuffer: data, formatDescription: format, sampleCount: 960,
+                                                             presentationTimeStamp: time, packetDescriptions: nil, sampleBufferOut: &sample)
+        return try #require(sample)
     }
 
     @Test func finishingWithoutFramesThrows() async throws {

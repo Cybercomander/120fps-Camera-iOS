@@ -164,6 +164,25 @@ struct CameraControlButtonTests {
         await service.finishRecording()
         _ = try await second.value
         #expect(try await ClipValidator.validate(url: single, nominalFPS: 120).effectiveFPS > 119.9)
+
+        // De vuelta a dual: la otra sesión dejó las cámaras en un formato que no admite dos a la vez.
+        await service.stop()
+        _ = try await dual.apply(CameraConfiguration(dual: true).effective)
+        await dual.start()
+        try await Task.sleep(for: .seconds(1))
+        let again = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).mov")
+        defer { try? FileManager.default.removeItem(at: again) }
+        let third = Task { try await dual.record(to: again, fps: 60) }
+        try await Task.sleep(for: .seconds(3))
+        await dual.finishRecording()
+        _ = try await third.value
+        await dual.stop()
+        let last = try await ClipValidator.validate(url: again, nominalFPS: 60)
+        let tracks = try await AVURLAsset(url: again).load(.tracks)
+        let durations = try await (tracks[0].load(.timeRange).duration.seconds, tracks[1].load(.timeRange).duration.seconds)
+        print("REGRESO-REAL \(last) duraciones \(durations)")
+        #expect(last.droppedFrames == 0 && last.effectiveFPS > 59.9)
+        #expect(abs(durations.0 - 3) < 0.15 && abs(durations.0 - durations.1) < 0.1, "Audio y video cubren lo mismo")
     }
 
     /// Enfocar y cambiar la apertura en CINE no debe lanzar excepciones; al grabar no se pierden fotogramas.

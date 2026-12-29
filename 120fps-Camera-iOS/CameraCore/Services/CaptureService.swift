@@ -108,7 +108,7 @@ actor CaptureService: CameraEngine {
         }
         try replaceInputs(with: device)
         // iOS elige el formato de fotos al confirmar la configuración; antes solo se ven los tamaños del anterior.
-        // 24 megapixeles, como la app Cámara; 48 haría cada foto mucho más lenta y pesada.
+        // Hasta 24 megapixeles (12 en el iPhone 17); 48 haría cada foto mucho más lenta y pesada.
         if let size = device.activeFormat.supportedMaxPhotoDimensions
             .filter({ Int($0.width) * Int($0.height) <= 25_000_000 }).max(by: { $0.width < $1.width }) {
             photoOutput.maxPhotoDimensions = size
@@ -254,7 +254,7 @@ actor CaptureService: CameraEngine {
         settings.photoQualityPrioritization = photoOutput.maxPhotoQualityPrioritization
         if isPhotoMode {
             settings.maxPhotoDimensions = photoOutput.maxPhotoDimensions
-            if photoOutput.supportedFlashModes.contains(flash) { settings.flashMode = flash }
+            if device?.position == .back, photoOutput.supportedFlashModes.contains(flash) { settings.flashMode = flash }
             if let angle = rotation?.videoRotationAngleForHorizonLevelCapture, connection.isVideoRotationAngleSupported(angle) {
                 connection.videoRotationAngle = angle
             }

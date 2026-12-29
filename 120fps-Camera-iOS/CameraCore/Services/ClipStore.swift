@@ -1,7 +1,7 @@
 import Foundation
 import Photos
 
-/// Carpeta de clips. Un archivo solo sale de `pendingFolder` cuando Fotos confirma que lo guardó.
+/// Carpeta de videos y fotos. Un archivo solo sale de `pendingFolder` cuando Fotos confirma que lo guardó.
 nonisolated struct ClipStore: Sendable {
     let pendingFolder: URL
     let lastClip: URL
@@ -34,15 +34,21 @@ nonisolated struct ClipStore: Sendable {
         }
     }
 
-    func newClipURL() -> URL {
+    func newClipURL() -> URL { newURL(extension: "mov") }
+
+    private func newURL(extension type: String) -> URL {
         try? FileManager.default.createDirectory(at: pendingFolder, withIntermediateDirectories: true)
-        return pendingFolder.appending(path: "\(UUID().uuidString).mov")
+        return pendingFolder.appending(path: "\(UUID().uuidString).\(type)")
     }
 
-    /// Clips sin guardar, incluidos los que dejó un cierre inesperado de la app.
+    private static let photoType = "heic"
+    static func isPhoto(_ url: URL) -> Bool { url.pathExtension == photoType }
+    private static func isCapture(_ url: URL) -> Bool { url.pathExtension == "mov" || isPhoto(url) }
+
+    /// Videos y fotos sin guardar, incluidos los que dejó un cierre inesperado de la app.
     func pending() -> [URL] {
         (try? FileManager.default.contentsOfDirectory(at: pendingFolder, includingPropertiesForKeys: nil))?
-            .filter { $0.pathExtension == "mov" } ?? []
+            .filter(Self.isCapture) ?? []
     }
 
     /// Pasa a pendientes los clips que la extensión de pantalla bloqueada no alcanzó a guardar.
@@ -52,8 +58,8 @@ nonisolated struct ClipStore: Sendable {
         for folder in folders {
             // Si no se puede leer, no se sabe si hay clips: se conserva para el siguiente intento.
             guard let files = try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil) else { continue }
-            let clips = files.filter { $0.pathExtension == "mov" }
-            let moved = clips.filter { (try? FileManager.default.moveItem(at: $0, to: newClipURL())) != nil }.count
+            let clips = files.filter(Self.isCapture)
+            let moved = clips.filter { (try? FileManager.default.moveItem(at: $0, to: newURL(extension: $0.pathExtension))) != nil }.count
             adopted += moved
             if moved == clips.count { try? await release(folder) }
         }
@@ -61,10 +67,28 @@ nonisolated struct ClipStore: Sendable {
     }
 
     /// Guarda en Fotos y conserva una sola copia local para la revisión.
-    func save(_ url: URL) async throws -> URL {
+    /// Después de que Fotos confirma ya no falla: reportar un error haría que el clip se guardara dos veces.
+    func save(_ url: URL) async throws -> URL? {
         try await saver(url)
         try? FileManager.default.removeItem(at: lastClip)
-        try FileManager.default.moveItem(at: url, to: lastClip)
-        return lastClip
+        do {
+            try FileManager.default.moveItem(at: url, to: lastClip)
+            return lastClip
+        } catch {
+            try? FileManager.default.removeItem(at: url)
+            return nil
+        }
+    }
+
+    /// La foto se escribe antes de enviarla: si Fotos falla o la app se cierra, queda pendiente.
+    func savePhoto(_ data: Data) async throws {
+        let url = newURL(extension: Self.photoType)
+        try data.write(to: url)
+        try await savePhoto(at: url)
+    }
+
+    func savePhoto(at url: URL) async throws {
+        try await photoSaver(Data(contentsOf: url))
+        try? FileManager.default.removeItem(at: url)
     }
 }
