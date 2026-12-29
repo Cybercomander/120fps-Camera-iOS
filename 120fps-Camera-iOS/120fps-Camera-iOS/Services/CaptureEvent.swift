@@ -17,6 +17,7 @@ nonisolated enum ThermalPolicy: Equatable, Sendable {
 nonisolated enum CaptureEvent: Equatable, Sendable {
     case pressure(ThermalPolicy)
     case sessionFailed
+    case sessionStopped
     case subjectChanged
     /// Valores que el usuario cambió desde el botón Control de Cámara.
     case zoomed(Double)

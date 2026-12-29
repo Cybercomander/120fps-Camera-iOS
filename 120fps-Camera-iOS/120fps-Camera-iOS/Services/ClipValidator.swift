@@ -31,7 +31,7 @@ nonisolated enum ClipValidator {
     }
 
     /// Lee las muestras comprimidas, sin decodificar, y agrega códec y resolución.
-    static func validate(url: URL, nominalFPS: Double) async throws -> ClipReport {
+    @concurrent static func validate(url: URL, nominalFPS: Double) async throws -> ClipReport {
         let asset = AVURLAsset(url: url)
         guard let track = try await asset.loadTracks(withMediaType: .video).first else {
             throw CocoaError(.fileReadCorruptFile)
@@ -43,6 +43,7 @@ nonisolated enum ClipValidator {
 
         var timestamps: [Double] = []
         while let sample = try await provider.next() {
+            try Task.checkCancellation()
             sample.withUnsafeSampleBuffer { buffer in
                 for index in 0..<CMSampleBufferGetNumSamples(buffer) {
                     var timing = CMSampleTimingInfo()

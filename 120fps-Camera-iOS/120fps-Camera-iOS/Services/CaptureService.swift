@@ -166,9 +166,9 @@ actor CaptureService: ClipRecorder {
             runtimeErrorObserver = NotificationCenter.default.addObserver(
                 forName: AVCaptureSession.runtimeErrorNotification, object: session, queue: nil
             ) { [eventSink] note in
-                // Solo se reinicia si iOS reinició sus servicios; otro error se repetiría sin fin.
+                // Solo se reinicia sola si iOS reinició sus servicios; otro error se repetiría sin fin.
                 let error = note.userInfo?[AVCaptureSessionErrorKey] as? AVError
-                if error?.code == .mediaServicesWereReset { eventSink.yield(.sessionFailed) }
+                eventSink.yield(error?.code == .mediaServicesWereReset ? .sessionFailed : .sessionStopped)
             }
             subjectObserver = NotificationCenter.default.addObserver(
                 forName: AVCaptureDevice.subjectAreaDidChangeNotification, object: nil, queue: nil

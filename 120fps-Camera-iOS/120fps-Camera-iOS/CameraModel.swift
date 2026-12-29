@@ -22,7 +22,11 @@ final class CameraModel {
     let service = CaptureService()
     private let recorder: any ClipRecorder
     private let store: ClipStore
+    private let defaults: UserDefaults
+    private(set) var isSaving = false
     private(set) var recordingTask: Task<Void, Never>?
+    private var measureTask: Task<Void, Never>?
+    private var eventsTask: Task<Void, Never>?
     private var stopReason: String?
     private var pressure = ThermalPolicy.normal
     private var backgroundTask = UIBackgroundTaskIdentifier.invalid
@@ -32,20 +36,30 @@ final class CameraModel {
 
     var isRecording: Bool { state == .recording || state == .paused }
 
-    init(recorder: (any ClipRecorder)? = nil, store: ClipStore = .photos, state: CaptureState = .requestingPermission) {
+    init(recorder: (any ClipRecorder)? = nil, store: ClipStore = .photos, state: CaptureState = .requestingPermission,
+         defaults: UserDefaults = .standard) {
         self.recorder = recorder ?? service
         self.store = store
         self.state = state
-        configuration = UserDefaults.standard.data(forKey: Self.configurationKey)
+        self.defaults = defaults
+        configuration = defaults.data(forKey: Self.configurationKey)
             .flatMap { try? JSONDecoder().decode(CameraConfiguration.self, from: $0) } ?? CameraConfiguration()
+        configuration.ultraWide = false // El zoom siempre inicia en 1×, que usa el lente principal.
+        if FileManager.default.fileExists(atPath: store.lastClip.path) { lastClip = store.lastClip }
     }
 
     // MARK: - Arranque
 
+    /// Enciende la cámara al abrir la app y la recupera al volver o tras un error.
     func start() async {
-        guard state == .requestingPermission || state == .denied, !isApplying else { return }
+        guard !isApplying else { return }
         isApplying = true
         defer { isApplying = false }
+        switch state {
+        case .requestingPermission, .denied, .error: break
+        case .ready: return await service.start()
+        default: return
+        }
         #if targetEnvironment(simulator)
         move(.ready)
         #else
@@ -56,13 +70,14 @@ final class CameraModel {
             try await apply(configuration)
             await service.start()
             move(.ready)
-            Task { for await event in service.events { handle(event) } }
+            if eventsTask == nil { eventsTask = Task { for await event in service.events { handle(event) } } }
         } catch {
             move(.error(error.localizedDescription))
         }
         pendingCount = store.pending().count
         if pendingCount > 0 { notice = "Hay clips sin guardar. Toca la miniatura." }
         #endif
+        if thumbnail == nil, let lastClip { thumbnail = await Self.thumbnail(of: lastClip) }
     }
 
     // MARK: - Ajustes
@@ -108,7 +123,7 @@ final class CameraModel {
         await service.setExposureBias(exposureBias)
         await service.setTorch(torch)
         #endif
-        UserDefaults.standard.set(try? JSONEncoder().encode(configuration), forKey: Self.configurationKey)
+        defaults.set(try? JSONEncoder().encode(configuration), forKey: Self.configurationKey)
     }
 
     func toggleAction() {
@@ -170,6 +185,8 @@ final class CameraModel {
     func toggleRecording() {
         switch state {
         case .ready:
+            // Grabar a mitad de un cambio anotaría los fps anteriores y omitiría la marca de velocidad normal.
+            guard !isApplying else { return }
             guard pressure != .stop else {
                 notice = "El iPhone está muy caliente. Espera a que se enfríe para grabar."
                 return
@@ -200,6 +217,7 @@ final class CameraModel {
         case .pressure(.warn): notice = "El iPhone está caliente."
         case .pressure(.stop): finish(because: "El iPhone está muy caliente: la grabación se detuvo.")
         case .pressure(.normal): break
+        case .sessionStopped: move(.error("La cámara se detuvo."))
         case .sessionFailed: Task { await service.start() }
         case .zoomed(let factor): zoom = ZoomPlan.display(factor: factor, ultraWide: configuration.ultraWide)
         case .exposed(let bias):
@@ -232,8 +250,18 @@ final class CameraModel {
         }
     }
 
+    /// Mide el clip ya guardado. Se cancela al grabar de nuevo para no competir por el disco.
+    private func measure(_ url: URL, fps: Int) {
+        measureTask = Task {
+            let result = try? await ClipValidator.validate(url: url, nominalFPS: Double(fps))
+            if !Task.isCancelled { report = result }
+        }
+    }
+
     private func record() async {
+        measureTask?.cancel()
         let url = store.newClipURL()
+        var hasClip = false
         let fps = configuration.fps
         move(.recording)
         beginBackgroundTask()
@@ -248,9 +276,10 @@ final class CameraModel {
             let end = try await recorder.record(to: url, fps: fps)
             timer.cancel()
             move(.finishing)
-            report = try? await ClipValidator.validate(url: url, nominalFPS: Double(fps))
-            thumbnail = await Self.thumbnail(of: url)
+            hasClip = true
+            report = nil
             lastClip = url
+            thumbnail = await Self.thumbnail(of: url)
             lastClip = try await store.save(url)
             if let reason = end.notice ?? stopReason { notice = reason }
         } catch {
@@ -263,10 +292,13 @@ final class CameraModel {
         seconds = 0
         pendingCount = store.pending().count
         move(.ready)
+        if hasClip, let lastClip { measure(lastClip, fps: fps) }
     }
 
     func retryPending() async {
-        guard state == .ready else { return }
+        guard state == .ready, !isSaving else { return }
+        isSaving = true
+        defer { isSaving = false }
         for url in store.pending() {
             do { lastClip = try await store.save(url) } catch {
                 notice = "No se pudo guardar. Revisa el permiso de Fotos en Ajustes."
@@ -277,7 +309,7 @@ final class CameraModel {
 
     /// Borra los clips que no se pudieron guardar. La interfaz pide confirmación antes.
     func discardPending() {
-        guard state == .ready else { return }
+        guard state == .ready, !isSaving else { return }
         store.pending().forEach { try? FileManager.default.removeItem(at: $0) }
         pendingCount = store.pending().count
     }

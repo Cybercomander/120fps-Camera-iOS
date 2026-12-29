@@ -60,7 +60,7 @@ struct ControlIcon: View {
             Image(systemName: "pip").opacity(0.4)
         case .format:
             VStack(spacing: -2) {
-                Text(model.configuration.resolution == .hd1080 ? "HD" : model.configuration.resolution == .uhd4K ? "4K" : "720")
+                Text(model.configuration.resolution.shortTitle)
                     .font(.system(size: 16, weight: .medium))
                 Text("\(model.configuration.fps)").font(.system(size: 12, weight: .medium))
             }
@@ -140,7 +140,7 @@ struct FormatPanel: View {
             .accessibilityLabel("Cerrar")
 
             row("RESOLUCIÓN", y: 83, options: CameraConfiguration.Resolution.allCases.map { value in
-                Option(title: value == .hd1080 ? "HD" : value == .uhd4K ? "4K" : "720",
+                Option(title: value.shortTitle,
                        selected: model.configuration.resolution == value,
                        available: model.isAvailable { $0.resolution = value; $0.fps = 30; $0.action = false }) {
                     model.update { $0.resolution = value }

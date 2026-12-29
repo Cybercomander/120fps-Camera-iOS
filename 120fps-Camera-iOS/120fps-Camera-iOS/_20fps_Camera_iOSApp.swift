@@ -13,8 +13,9 @@ struct _20fps_Camera_iOSApp: App {
         WindowGroup {
             #if DEBUG
             if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil {
-                Color.black // Las pruebas en el iPhone usan la cámara directamente.
-            } else if CommandLine.arguments.contains("-probe") { ProbeView() } else { CameraView() }
+                // Las pruebas usan la cámara directamente y fallan si la app deja la pantalla.
+                Text("Prueba en curso.\nNo toques ni bloquees el iPhone.").font(.title).multilineTextAlignment(.center)
+            } else { CameraView() }
             #else
             CameraView()
             #endif

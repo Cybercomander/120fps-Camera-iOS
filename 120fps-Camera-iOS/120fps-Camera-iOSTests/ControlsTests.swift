@@ -106,6 +106,10 @@ struct CameraControlButtonTests {
         try await Task.sleep(for: .seconds(1))
         let url = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).mov")
         defer { try? FileManager.default.removeItem(at: url) }
+        let observer = NotificationCenter.default.addObserver(
+            forName: AVCaptureSession.wasInterruptedNotification, object: nil, queue: nil
+        ) { print("INTERRUPCION razón \($0.userInfo?[AVCaptureSessionInterruptionReasonKey] ?? "?") (1 = app en segundo plano)") }
+        defer { NotificationCenter.default.removeObserver(observer) }
         let recording = Task { try await service.record(to: url, fps: 120) }
         try await Task.sleep(for: .seconds(61))
         await service.finishRecording()

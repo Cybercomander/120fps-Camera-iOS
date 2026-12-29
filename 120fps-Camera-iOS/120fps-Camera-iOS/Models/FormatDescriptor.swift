@@ -12,7 +12,6 @@ nonisolated struct FormatDescriptor: Codable, Equatable, Sendable {
     var isBinned: Bool
     var supportsHLG: Bool
     var stabilizationModes: [Int]
-    var supportsMultiCam: Bool
 }
 
 nonisolated extension FormatDescriptor {
@@ -30,7 +29,6 @@ nonisolated extension FormatDescriptor {
                   pixelFormat: fourCharString(CMFormatDescriptionGetMediaSubType(format.formatDescription)),
                   isBinned: format.isVideoBinned,
                   supportsHLG: format.supportedColorSpaces.contains(.HLG_BT2020),
-                  stabilizationModes: modes.filter(format.isVideoStabilizationModeSupported).map(\.rawValue),
-                  supportsMultiCam: format.isMultiCamSupported)
+                  stabilizationModes: modes.filter(format.isVideoStabilizationModeSupported).map(\.rawValue))
     }
 }

@@ -171,6 +171,66 @@ struct CameraModelResilienceTests {
         #expect(FileManager.default.fileExists(atPath: store.lastClip.path))
     }
 
+    @Test func aSecondRetryDoesNotDuplicateTheClip() async throws {
+        let saves = AsyncStream<Void>.makeStream()
+        let store = try store { _ in
+            saves.continuation.yield()
+            try await Task.sleep(for: .milliseconds(50))
+        }
+        try Data("clip".utf8).write(to: store.newClipURL())
+        let model = CameraModel(recorder: FakeRecorder(), store: store, state: .ready)
+        async let first: Void = model.retryPending()
+        async let second: Void = model.retryPending()
+        _ = await (first, second)
+        saves.continuation.finish()
+        #expect(await saves.stream.reduce(0) { count, _ in count + 1 } == 1)
+        #expect(!model.isSaving && model.pendingCount == 0)
+    }
+
+    @Test func lastClipIsAvailableAfterReopening() throws {
+        let store = try store()
+        try Data("clip".utf8).write(to: store.lastClip)
+        #expect(CameraModel(store: store).lastClip == store.lastClip)
+    }
+
+    @Test func reopeningStartsOnTheMainLens() throws {
+        let name = UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        defaults.set(try JSONEncoder().encode(CameraConfiguration(fps: 60, ultraWide: true)), forKey: "configuration")
+        let model = CameraModel(store: try store(), defaults: defaults)
+        #expect(model.configuration == CameraConfiguration(fps: 60))
+    }
+
+    @Test func aStoppedSessionShowsAnError() throws {
+        let model = CameraModel(recorder: FakeRecorder(), store: try store(), state: .ready)
+        model.handle(.sessionStopped)
+        #expect(model.state == .error("La cámara se detuvo."))
+    }
+
+    // En el iPhone estas dos pruebas moverían la cámara real.
+    #if targetEnvironment(simulator)
+    @Test func startRetriesAfterAnError() async throws {
+        let model = CameraModel(recorder: FakeRecorder(), store: try store(), state: .error("falla"))
+        await model.start()
+        #expect(model.state == .ready)
+    }
+
+    @Test func recordingWaitsForTheSettingsToApply() async throws {
+        let name = UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        let model = CameraModel(recorder: FakeRecorder(endsAlone: "fin"), store: try store(), state: .ready, defaults: defaults)
+        model.update { $0.fps = 60 }
+        model.toggleRecording()
+        #expect(model.state == .ready && model.recordingTask == nil)
+        while model.configuration.fps != 60 { await Task.yield() }
+        model.toggleRecording()
+        await model.recordingTask?.value
+        #expect(model.lastClip != nil)
+    }
+    #endif
+
     @Test func oneBrokenClipDoesNotBlockTheOthers() async throws {
         let store = try store { url in
             if try Data(contentsOf: url) == Data("roto".utf8) { throw CocoaError(.fileReadCorruptFile) }

@@ -1,6 +1,6 @@
 # iPhone 17 (iPhone18,3, iOS 27.3): capacidades medidas
 
-Medido el 29/12/2026 con `-probe`: clips de 4 a 10 s, escenas en movimiento, temperatura nominal, contrastados con `scripts/verify-clip.sh`.
+Medido el 29/12/2026 con una herramienta temporal (`FormatProbe`, en el historial de git): clips de 4 a 10 s, escenas en movimiento, temperatura nominal, contrastados con `scripts/verify-clip.sh`.
 
 ## A 1080p y 120 fps
 

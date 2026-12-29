@@ -88,7 +88,13 @@ struct CameraView: View {
             if case .denied = model.state {
                 message("Permite el acceso a la cámara en Ajustes.")
             }
-            if case .error(let text) = model.state { message(text) }
+            if case .error(let text) = model.state {
+                VStack(spacing: 16) {
+                    Text(text).multilineTextAlignment(.center)
+                    Button("Reintentar") { Task { await model.start() } }.buttonStyle(.glassProminent)
+                }
+                .frame(width: 300).position(x: 201, y: 420)
+            }
         }
     }
 
