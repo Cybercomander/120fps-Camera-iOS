@@ -9,6 +9,8 @@ import SwiftUI
 
 @main
 struct _20fps_Camera_iOSApp: App {
+    @State private var model = CameraModel()
+
     var body: some Scene {
         WindowGroup {
             #if DEBUG
@@ -23,5 +25,5 @@ struct _20fps_Camera_iOSApp: App {
     }
 
     /// La pantalla no se apaga mientras se usa la cámara.
-    private var camera: some View { CameraView().onAppear { UIApplication.shared.isIdleTimerDisabled = true } }
+    private var camera: some View { CameraView(model: model).onAppear { UIApplication.shared.isIdleTimerDisabled = true } }
 }

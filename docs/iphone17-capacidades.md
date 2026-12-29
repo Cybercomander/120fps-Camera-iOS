@@ -48,6 +48,8 @@ Medido con `AVCaptureMultiCamSession`, dos salidas de video y dos de foto. En to
 
 Se usa la frontal con binning: va en el recuadro pequeño y la trasera conserva su calidad. Conectar las salidas de foto no cambia el costo.
 
+**Fotos en dual:** disparar ambas cámaras al mismo tiempo cierra el servicio de cámara de iOS 27.3 (`cameracaptured`, error -11819) tras unas 15 fotos. Una tras otra: 84 fotos seguidas mientras se graba, sin caídas y con 0 fotogramas perdidos.
+
 ## Cinemático
 
 | Cámara | Resolución | fps | Zoom del dispositivo | Apertura |

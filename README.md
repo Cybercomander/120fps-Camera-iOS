@@ -31,15 +31,26 @@ La aplicación utilizará las API públicas de Apple, sin modificaciones del sis
 - [x] Lentes .5× y 1×, zoom hasta 6× con botones, pellizco y dial, y cámara frontal.
 - [x] Enfoque y exposición por toque, con bloqueo y ajuste al arrastrar.
 - [x] Flash, modo Acción, pausa y foto mientras se graba.
-- [x] Botón Control de Cámara: grabar, zoom, exposición y FPS.
+- [x] Captura dual: cámara trasera y frontal a la vez en un solo video 1080p a 60 FPS, estabilizado y con audio estéreo. El recuadro se arrastra a cualquier esquina, también al grabar.
+- [x] Modo FOTO, y fotos en captura dual con ambas cámaras.
+- [x] Modo CINE a 24, 25 y 30 FPS, con apertura de f/2 a f/16 y enfoque por toque.
+- [x] Botón Control de Cámara: abre la app, también con el iPhone bloqueado, y controla grabación, zoom, exposición y FPS.
 - [x] Medición de FPS reales y fotogramas perdidos de cada video.
 - [x] Conservación del video ante llamadas, bloqueo, calor, poco espacio o cierre de la app.
 
 A 120 FPS el iPhone 17 no admite 4K, HDR ni Acción: la app los atenúa o baja a 60 FPS y lo avisa. Las mediciones están en [docs/iphone17-capacidades.md](docs/iphone17-capacidades.md).
 
+### Abrir la app con el botón Control de Cámara
+
+1. Instala la app y ábrela una vez.
+2. Entra a **Ajustes > Cámara > Control de Cámara** y elige **120 FPS**.
+
+Con el iPhone bloqueado, los videos se guardan en Fotos. Si iOS cierra la cámara antes de guardarlos, la app los recupera al abrirla.
+
 ### Características futuras
 
-- Modos Cinemático, Cámara lenta, Time-lapse y Captura dual.
+- Modos Cámara lenta y Time-lapse.
+- CINE, 4K y HDR en captura dual.
 - Control manual de ISO, velocidad de obturación, enfoque y balance de blancos.
 - Pruebas en otros modelos de iPhone.
 
@@ -98,7 +109,10 @@ La aplicación no asumirá que todos los dispositivos admiten esta configuració
 | AVFoundation Capture | Gestión de sesiones y dispositivos |
 | AVCaptureSession | Administración del flujo de captura |
 | AVCaptureDevice | Configuración de formatos y FPS |
-| AVCaptureMovieFileOutput | Grabación de video |
+| AVCaptureMovieFileOutput | Grabación de video con una cámara |
+| AVCaptureMultiCamSession y AVAssetWriter | Captura dual |
+| Core Image y Metal | Unión de ambas cámaras |
+| LockedCameraCapture y WidgetKit | Cámara con el iPhone bloqueado y su control |
 | H.264 | Codificación de video |
 | CoreMedia | Gestión de tiempos y formatos multimedia |
 | Observation | Estado observable de la interfaz |
@@ -112,16 +126,20 @@ Fotos y QuickTime reproducen en cámara lenta los videos de alta frecuencia. Los
 
 ## 5. Arquitectura del proyecto
 
-SwiftUI → `CameraModel` (estado observable) → `CaptureService` (el único que controla la cámara).
+SwiftUI → `CameraModel` (estado observable) → `CameraEngine`, con un motor activo a la vez: `CaptureService` (una cámara) o `DualCaptureService` (dos). La app y la extensión de pantalla bloqueada usan el mismo código de `CameraCore`.
 
 ```text
 120fps-Camera-iOS/
 ├── 120fps-Camera-iOS/
-│   ├── _20fps_Camera_iOSApp.swift   Punto de entrada
+│   └── _20fps_Camera_iOSApp.swift   Punto de entrada
+├── CameraCore/
 │   ├── CameraModel.swift            Estado de la interfaz y ciclo de grabación
 │   ├── Models/                      Ajustes, estados, selección de formato y zoom
 │   ├── Services/                    Captura, medición y guardado de clips
 │   └── Views/                       Pantalla principal, paneles, dial y revisión
+├── CaptureIntent/                   Intent y ajustes compartidos con la extensión
+├── CameraControlWidget/             Control para el botón
+├── LockedCapture/                   Cámara con el iPhone bloqueado
 └── 120fps-Camera-iOSTests/          Pruebas y formatos reales de un iPhone 17
 docs/                                Mediciones y plan de desarrollo
 scripts/verify-clip.sh               Verificación independiente de un video
@@ -155,9 +173,9 @@ brew install ffmpeg
 
 ## 7. Pruebas
 
-En Xcode, `⌘U` sobre el simulador o el iPhone. Las pruebas de la cámara real solo corren en un iPhone desbloqueado y tardan poco más de un minuto.
+En Xcode, `⌘U` sobre el simulador o el iPhone. Las pruebas de la cámara real solo corren en un iPhone desbloqueado y tardan unos dos minutos.
 
-El plan completo está en [docs/superpowers/plans/2026-12-29-camara-120fps.md](docs/superpowers/plans/2026-12-29-camara-120fps.md).
+El plan completo está en [docs/superpowers/plans/2026-12-29-camara-120fps.md](docs/superpowers/plans/2026-12-29-camara-120fps.md) y el de captura dual, FOTO y CINE en [docs/superpowers/plans/2026-12-29-captura-dual.md](docs/superpowers/plans/2026-12-29-captura-dual.md).
 
 ## 8. Validación de grabaciones
 
@@ -165,6 +183,7 @@ El script comprueba códec, resolución, FPS efectivos, fotogramas perdidos y du
 
 ```bash
 scripts/verify-clip.sh Video120FPS.mov
+scripts/verify-clip.sh CapturaDual.mov 60
 ```
 
 La detección de duplicados necesita una escena en movimiento.

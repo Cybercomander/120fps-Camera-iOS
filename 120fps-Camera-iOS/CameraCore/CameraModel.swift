@@ -1,4 +1,6 @@
+import AppIntents
 import AVFoundation
+import LockedCameraCapture
 import SwiftUI
 
 /// Estado observable de la interfaz. Patrón Observador sobre `CaptureService`.
@@ -20,7 +22,14 @@ final class CameraModel {
     var notice: String?
 
     let service = CaptureService()
-    private let recorder: any ClipRecorder
+    /// Capa de la cámara principal en pantalla: la de una cámara o la trasera de captura dual.
+    @ObservationIgnored private lazy var singleLayer = AVCaptureVideoPreviewLayer(session: service.session)
+    var previewLayer: AVCaptureVideoPreviewLayer { Self.usesDual(configuration) ? dualService.backLayer : singleLayer }
+    @ObservationIgnored private(set) lazy var dualService = DualCaptureService(eventSink: service.eventSink)
+    private let injectedRecorder: (any ClipRecorder)?
+    private(set) var isTakingPhoto = false
+    /// Última foto, mientras sea más reciente que el último video.
+    private(set) var lastPhoto: UIImage?
     private let store: ClipStore
     private let defaults: UserDefaults
     private(set) var isSaving = false
@@ -35,10 +44,17 @@ final class CameraModel {
     private static let configurationKey = "configuration"
 
     var isRecording: Bool { state == .recording || state == .paused }
+    /// Motor activo. Solo uno usa las cámaras a la vez.
+    private var engine: any CameraEngine { Self.usesDual(configuration) ? dualService : service }
+    private var recorder: any ClipRecorder { injectedRecorder ?? engine }
+    private static func usesDual(_ configuration: CameraConfiguration) -> Bool { configuration.isDual && DualCaptureService.isSupported }
+    var isCine: Bool { configuration.mode == .cine }
+    var zoomRange: ClosedRange<Double> { ZoomPlan.range(isFront: configuration.effective.isFront, isCine: isCine) }
+    var canTakePhoto: Bool { !isTakingPhoto && (isRecording || (state == .ready && !isApplying && (configuration.mode == .photo || configuration.isDual))) }
 
     init(recorder: (any ClipRecorder)? = nil, store: ClipStore = .photos, state: CaptureState = .requestingPermission,
          defaults: UserDefaults = .standard) {
-        self.recorder = recorder ?? service
+        injectedRecorder = recorder
         self.store = store
         self.state = state
         self.defaults = defaults
@@ -54,13 +70,17 @@ final class CameraModel {
     /// Enciende la cámara al abrir la app y la recupera al volver o tras un error.
     func start() async {
         guard !isApplying else { return }
+        #if targetEnvironment(simulator)
+        if state == .ready { return } // Sin cámara, encender la sesión tarda y bloquea los controles.
+        #endif
         isApplying = true
         defer { isApplying = false }
         switch state {
         case .requestingPermission, .denied, .error: break
-        case .ready: return await service.start()
+        case .ready: return await engine.start()
         default: return
         }
+        await readSharedSettings()
         #if targetEnvironment(simulator)
         move(.ready)
         #else
@@ -68,8 +88,13 @@ final class CameraModel {
         if await !AVCaptureDevice.requestAccess(for: .audio) { notice = "Sin micrófono: se graba sin audio." }
         formats = await service.formats()
         do {
-            try await apply(configuration)
-            await service.start()
+            do { try await apply(configuration) } catch where configuration.isDual {
+                // Sin esto, una captura dual guardada que ya no funciona impediría abrir la cámara.
+                configuration.dual = false
+                notice = error.localizedDescription
+                try await apply(configuration)
+            }
+            await engine.start()
             move(.ready)
             if eventsTask == nil { eventsTask = Task { for await event in service.events { handle(event) } } }
         } catch {
@@ -87,7 +112,87 @@ final class CameraModel {
     func isAvailable(_ change: (inout CameraConfiguration) -> Void) -> Bool {
         var candidate = configuration
         change(&candidate)
-        return formats.isEmpty || FormatSelector.best(for: candidate, in: formats) != nil
+        guard !candidate.isDual else { return candidate.effective == configuration.effective }
+        return formats.isEmpty || FormatSelector.best(for: candidate.effective, in: formats) != nil
+    }
+
+    /// Una resolución está disponible si la admite algún fps: al elegirla, los fps se ajustan con aviso.
+    func isAvailable(_ resolution: CameraConfiguration.Resolution) -> Bool {
+        if configuration.isDual { return resolution == .hd1080 }
+        if isCine { return resolution != .hd720 && isAvailable { $0.resolution = resolution } }
+        return isAvailable { $0.resolution = resolution; $0.fps = 30; $0.action = false }
+    }
+
+    var isDualAvailable: Bool {
+        formats.isEmpty || (DualCaptureService.isSupported && FormatSelector.dualPair(for: configuration, in: formats) != nil)
+    }
+
+    /// Los fps de CINE se guardan aparte para no cambiar los de VIDEO.
+    func setFrameRate(_ fps: Int) { update { if $0.mode == .cine { $0.cineFPS = fps } else { $0.fps = fps } } }
+
+    func setMode(_ mode: CaptureMode) {
+        guard state == .ready, !isApplying, mode != configuration.mode else { return }
+        if mode == .cine, configuration.fps > 30 { notice = "CINE graba hasta 30 fps." }
+        zoom = 1
+        update { $0.mode = mode; $0.ultraWide = false }
+    }
+
+    func toggleDual() {
+        guard state == .ready, !isApplying else { return }
+        guard configuration.mode == .video else {
+            notice = "Captura dual está en el modo VIDEO."
+            return
+        }
+        guard isDualAvailable else {
+            notice = "Este iPhone no puede usar dos cámaras a la vez."
+            return
+        }
+        if !configuration.dual { notice = "Captura dual graba en 1080p a 60 fps." }
+        zoom = 1
+        update { $0.dual.toggle(); $0.isFront = false; $0.ultraWide = false }
+    }
+
+    /// Se puede mover también mientras se graba.
+    func setCorner(_ corner: PiPCorner) {
+        configuration.pipCorner = corner
+        save()
+        if Self.usesDual(configuration) { Task { await dualService.setCorner(corner) } }
+    }
+
+    func setAperture(_ aperture: Float) {
+        guard state == .ready else { return }
+        configuration.aperture = aperture
+        save()
+        Task { await service.setAperture(aperture) }
+    }
+
+    /// La app comparte cada cambio con la extensión, que no puede leer `UserDefaults`.
+    private func save() {
+        defaults.set(try? JSONEncoder().encode(configuration), forKey: Self.configurationKey)
+        #if !CAPTURE_EXTENSION
+        guard injectedRecorder == nil else { return }
+        let shared = configuration
+        Task { try? await OpenCameraIntent.updateAppContext(shared) }
+        #endif
+    }
+
+    private func readSharedSettings() async {
+        #if CAPTURE_EXTENSION
+        guard state == .requestingPermission, var shared = try? await OpenCameraIntent.appContext else { return }
+        shared.mode = .video
+        shared.ultraWide = false
+        configuration = shared
+        #endif
+    }
+
+    /// Recupera los videos grabados con el iPhone bloqueado que no llegaron a Fotos.
+    func adoptLockedClips() async {
+        #if !CAPTURE_EXTENSION && !targetEnvironment(simulator)
+        let manager = LockedCameraCaptureManager.shared
+        guard await store.adopt(manager.sessionContentURLs, release: { try await manager.invalidateSessionContent(at: $0) }) > 0 else { return }
+        pendingCount = store.pending().count
+        await retryPending()
+        #endif
     }
 
     func update(_ change: (inout CameraConfiguration) -> Void) {
@@ -102,7 +207,7 @@ final class CameraModel {
                 setZoom(zoom) // El zoom pudo cruzar a otro lente mientras se aplicaba el cambio.
             } catch {
                 isApplying = false
-                if !configuration.ultraWide { zoom = max(zoom, 1) }
+                zoom = configuration.ultraWide ? zoom : max(zoom, 1)
                 notice = error.localizedDescription
             }
         }
@@ -114,20 +219,46 @@ final class CameraModel {
         #if targetEnvironment(simulator)
         configuration = requested
         #else
-        let result = try await service.apply(requested)
-        configuration = result.configuration
-        if let message = result.notice { notice = message }
-        await service.setZoom(ZoomPlan(display: zoom, isRecording: false, ultraWide: configuration.ultraWide, isFront: configuration.isFront).factor)
+        let previous = engine
+        let next: any CameraEngine = Self.usesDual(requested) ? dualService : service
+        let isSwitching = Self.usesDual(requested) != Self.usesDual(configuration)
+        if isSwitching { await previous.stop() }
+        do {
+            let result = try await next.apply(requested.effective)
+            // En los demás modos se guarda lo que pidió el usuario, no los valores fijos del modo.
+            configuration = requested == requested.effective ? result.configuration : requested
+            if let message = result.notice { notice = message }
+        } catch {
+            // La cámara vuelve a como estaba.
+            if state == .ready {
+                _ = try? await previous.apply(configuration.effective)
+                if isSwitching { await previous.start() }
+                await previous.setZoom(plan(zoom).factor)
+            }
+            throw error
+        }
+        if isSwitching, state == .ready { await next.start() }
+        await next.setZoom(plan(zoom).factor)
         isFocusLocked = false
         focusBias = 0
-        await service.focus(at: CGPoint(x: 0.5, y: 0.5), locked: false)
-        await service.setExposureBias(exposureBias)
-        await service.setTorch(torch)
+        // En CINE el enfoque automático ya sigue a los sujetos.
+        if !isCine { await next.focus(at: CGPoint(x: 0.5, y: 0.5), locked: false) }
+        await next.setExposureBias(exposureBias)
+        await next.setTorch(torch)
         #endif
-        defaults.set(try? JSONEncoder().encode(configuration), forKey: Self.configurationKey)
+        save()
+    }
+
+    private func plan(_ display: Double) -> ZoomPlan {
+        ZoomPlan(display: display, isRecording: isRecording, ultraWide: configuration.ultraWide,
+                 isFront: configuration.effective.isFront, isCine: isCine)
     }
 
     func toggleAction() {
+        guard configuration.mode == .video, !configuration.isDual else {
+            notice = "Acción no está disponible en \(configuration.isDual ? "captura dual" : configuration.mode.title)."
+            return
+        }
         let enable = !configuration.action
         guard !enable || isAvailable({ $0.action = true }) else {
             notice = "Acción no admite \(configuration.fps) fps. Cambia a 60 fps."
@@ -137,17 +268,21 @@ final class CameraModel {
     }
 
     func flipCamera() {
+        guard !configuration.isDual else {
+            notice = "Captura dual ya usa ambas cámaras."
+            return
+        }
         zoom = 1
         update { $0.isFront.toggle(); $0.ultraWide = false }
     }
 
     func setZoom(_ display: Double) {
-        let plan = ZoomPlan(display: display, isRecording: isRecording, ultraWide: configuration.ultraWide, isFront: configuration.isFront)
+        let plan = plan(display)
         zoom = plan.display
         if plan.ultraWide != configuration.ultraWide {
             update { $0.ultraWide = plan.ultraWide }
         } else {
-            Task { await service.setZoom(plan.factor) }
+            Task { await engine.setZoom(plan.factor) }
         }
     }
 
@@ -157,7 +292,7 @@ final class CameraModel {
             return
         }
         torch = switch torch { case .off: .auto case .auto: .on default: .off }
-        Task { await service.setTorch(torch) }
+        Task { await engine.setTorch(torch) }
     }
 
     func setExposureBias(_ bias: Float) {
@@ -172,16 +307,21 @@ final class CameraModel {
 
     private func applyExposureBias() {
         let total = exposureBias + focusBias
-        Task { await service.setExposureBias(total) }
+        Task { await engine.setExposureBias(total) }
     }
 
     func focus(at point: CGPoint, locked: Bool = false) {
         isFocusLocked = locked
         setFocusBias(0)
-        Task { await service.focus(at: point, locked: locked) }
+        Task { await engine.focus(at: point, locked: locked) }
     }
 
     // MARK: - Grabación
+
+    /// Botón principal, en pantalla y físico.
+    func pressShutter() {
+        if configuration.mode == .photo { takePhoto() } else { toggleRecording() }
+    }
 
     func toggleRecording() {
         switch state {
@@ -219,31 +359,36 @@ final class CameraModel {
         case .pressure(.stop): finish(because: "El iPhone está muy caliente: la grabación se detuvo.")
         case .pressure(.normal): break
         case .sessionStopped: move(.error("La cámara se detuvo."))
-        case .sessionFailed: Task { await service.start() }
-        case .zoomed(let factor): zoom = ZoomPlan.display(factor: factor, ultraWide: configuration.ultraWide)
+        case .sessionFailed: Task { await engine.start() }
+        case .zoomed(let factor): zoom = ZoomPlan.display(factor: factor, ultraWide: configuration.ultraWide || (isCine && !configuration.isFront))
         case .exposed(let bias):
             exposureBias = bias
             focusBias = 0
-        case .frameRate(let fps): update { $0.fps = fps }
-        case .subjectChanged: if !isFocusLocked { focus(at: CGPoint(x: 0.5, y: 0.5)) }
+        case .frameRate(let fps): setFrameRate(fps)
+        case .subjectChanged: if !isFocusLocked, !isCine { focus(at: CGPoint(x: 0.5, y: 0.5)) }
         }
     }
 
     func togglePause() {
         if state == .recording {
             move(.paused)
-            Task { await service.pause() }
+            Task { await engine.pause() }
         } else if state == .paused {
             move(.recording)
-            Task { await service.resume() }
+            Task { await engine.resume() }
         }
     }
 
     func takePhoto() {
-        guard isRecording else { return }
+        guard canTakePhoto else { return }
+        isTakingPhoto = true
         Task {
+            defer { isTakingPhoto = false }
             do {
-                try await store.photoSaver(try await recorder.takePhoto())
+                let data = try await recorder.takePhoto()
+                try await store.photoSaver(data)
+                lastPhoto = UIImage(data: data)
+                if !isRecording, let small = await lastPhoto?.byPreparingThumbnail(ofSize: CGSize(width: 200, height: 200)) { thumbnail = small }
                 notice = "Foto guardada."
             } catch {
                 notice = "No se pudo guardar la foto."
@@ -263,7 +408,7 @@ final class CameraModel {
         measureTask?.cancel()
         let url = store.newClipURL()
         var hasClip = false
-        let fps = configuration.fps
+        let fps = configuration.effective.fps
         move(.recording)
         beginBackgroundTask()
         defer { endBackgroundTask() }
@@ -280,6 +425,7 @@ final class CameraModel {
             hasClip = true
             report = nil
             lastClip = url
+            lastPhoto = nil
             thumbnail = await Self.thumbnail(of: url)
             lastClip = try await store.save(url)
             if let reason = end.notice ?? stopReason { notice = reason }

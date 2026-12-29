@@ -77,6 +77,7 @@ actor DualCaptureService: CameraEngine {
         let newBack = try add(backDevice, format: formats.back, layer: backLayer, frames)
         let newFront = try add(frontDevice, format: formats.front, layer: frontLayer, frames)
         addMicrophone(frames)
+        compositor.warmUp(size: Self.canvas)
         (back, front) = (newBack, newFront)
 
         rotation = AVCaptureDevice.RotationCoordinator(device: backDevice, previewLayer: nil)
@@ -117,6 +118,8 @@ actor DualCaptureService: CameraEngine {
 
         let video = AVCaptureVideoDataOutput(), photo = AVCapturePhotoOutput()
         video.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange]
+        // Un retraso breve se recupera; descartar el fotograma dejaría un hueco en el video.
+        video.alwaysDiscardsLateVideoFrames = false
         video.setSampleBufferDelegate(frames, queue: queue)
         for output in [video, photo] as [AVCaptureOutput] {
             guard session.canAddOutput(output) else { throw failure }
@@ -152,6 +155,7 @@ actor DualCaptureService: CameraEngine {
               let microphone = AVCaptureDevice.default(for: .audio),
               let input = try? AVCaptureDeviceInput(device: microphone), session.canAddInput(input), session.canAddOutput(audioOutput) else { return }
         session.addInput(input)
+        if input.isMultichannelAudioModeSupported(.stereo) { input.multichannelAudioMode = .stereo }
         audioOutput.setSampleBufferDelegate(frames, queue: queue)
         session.addOutput(audioOutput)
     }
@@ -159,9 +163,12 @@ actor DualCaptureService: CameraEngine {
     func start() {
         if observers.isEmpty {
             observers = session.observeProblems(eventSink)
-            observers.append(NotificationCenter.default.addObserver(
-                forName: AVCaptureSession.wasInterruptedNotification, object: session, queue: nil
-            ) { [weak self] _ in Task { await self?.end(notice: "La grabación se interrumpió.") } })
+            // Sin cámara no llegan más fotogramas: el video se cierra con lo que ya tiene.
+            for name in [AVCaptureSession.wasInterruptedNotification, AVCaptureSession.runtimeErrorNotification] {
+                observers.append(NotificationCenter.default.addObserver(forName: name, object: session, queue: nil) { [weak self] _ in
+                    Task { await self?.end(notice: "La grabación se interrumpió.") }
+                })
+            }
         }
         if !session.isRunning { session.startRunning() }
     }
@@ -254,9 +261,9 @@ actor DualCaptureService: CameraEngine {
         guard photoDelegates.isEmpty, session.isRunning, let back, let front else { throw CaptureError("La foto no está disponible.") }
         defer { photoDelegates = [] }
         let orientation: CGImagePropertyOrientation = switch captureAngle { case 0: .left case 180: .right case 270: .down default: .up }
-        async let backData = capture(back.photo)
-        async let frontData = capture(front.photo)
-        let (first, second) = try await (backData, frontData)
+        // Una tras otra: dispararlas a la vez cierra el servicio de cámara de iOS 27.3 tras unas 15 fotos.
+        let first = try await capture(back.photo)
+        let second = try await capture(front.photo)
         // Fuera de la cola de captura, para no retrasar los fotogramas del video.
         let corner = corner
         return try await Task.detached { try PiPCompositor().photo(back: first, front: second, corner: corner, orientation: orientation) }.value

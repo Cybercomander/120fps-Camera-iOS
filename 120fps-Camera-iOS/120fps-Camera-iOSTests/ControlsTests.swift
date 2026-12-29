@@ -133,7 +133,8 @@ struct CameraControlButtonTests {
         let recording = Task { try await dual.record(to: url, fps: 60) }
         for _ in 0..<3 {
             try await Task.sleep(for: .seconds(4))
-            let photo = try #require(CIImage(data: try await dual.takePhoto()))
+            let data = try await dual.takePhoto()
+            let photo = try #require(CIImage(data: data))
             print("DUAL-REAL foto \(photo.extent.size)")
             #expect(min(photo.extent.width, photo.extent.height) > 1_080, "Más detalle que un fotograma del video")
         }
@@ -147,7 +148,10 @@ struct CameraControlButtonTests {
         #expect(cost.0 <= 1 && cost.1 <= 1)
         let asset = AVURLAsset(url: url)
         #expect(try await asset.loadTracks(withMediaType: .video).count == 1)
-        #expect(try await asset.loadTracks(withMediaType: .audio).count == 1)
+        let audio = try await asset.loadTracks(withMediaType: .audio)
+        #expect(audio.count == 1)
+        let format = try #require(try await audio.first?.load(.formatDescriptions).first)
+        #expect(format.audioStreamBasicDescription?.mChannelsPerFrame == 2)
         await dual.stop()
 
         _ = try await service.apply(CameraConfiguration())
@@ -160,6 +164,50 @@ struct CameraControlButtonTests {
         await service.finishRecording()
         _ = try await second.value
         #expect(try await ClipValidator.validate(url: single, nominalFPS: 120).effectiveFPS > 119.9)
+    }
+
+    /// Enfocar y cambiar la apertura en CINE no debe lanzar excepciones; al grabar no se pierden fotogramas.
+    @Test(arguments: [false, true]) func cineRecordsAndFocuses(isFront: Bool) async throws {
+        _ = try await service.apply(CameraConfiguration(isFront: isFront, mode: .cine).effective)
+        await service.start()
+        await service.setZoom(isFront ? 1 : 2)
+        await service.setAperture(2)
+        try await Task.sleep(for: .seconds(1))
+        await service.focus(at: CGPoint(x: 0.5, y: 0.5), locked: false)
+        let url = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).mov")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let recording = Task { try await service.record(to: url, fps: 30) }
+        try await Task.sleep(for: .seconds(3))
+        await service.focus(at: CGPoint(x: 0.3, y: 0.3), locked: true)
+        let photo = try? await service.takePhoto()
+        try await Task.sleep(for: .seconds(5))
+        await service.finishRecording()
+        _ = try await recording.value
+        let report = try await ClipValidator.validate(url: url, nominalFPS: 30)
+        let tracks = try await AVURLAsset(url: url).load(.tracks).map(\.mediaType.rawValue)
+        print("CINE-REAL frontal=\(isFront) \(report) pistas=\(tracks) foto=\(photo?.count ?? 0)")
+        #expect(report.droppedFrames == 0 && report.effectiveFPS > 29.9)
+        #expect(tracks.count > 2, "Sin la pista de profundidad, Fotos no puede cambiar el enfoque")
+    }
+
+    @Test func photoModeTakesLargePhotosAndReturnsToVideo() async throws {
+        for configuration in [CameraConfiguration(mode: .photo), CameraConfiguration(isFront: true, mode: .photo), CameraConfiguration(ultraWide: true, mode: .photo)] {
+            _ = try await service.apply(configuration)
+            await service.start()
+            try await Task.sleep(for: .seconds(1))
+            let photo = try #require(CIImage(data: try await service.takePhoto()))
+            print("MODOFOTO-REAL \(photo.extent.size) frontal=\(configuration.isFront) .5=\(configuration.ultraWide) admite=\(service.session.inputs.compactMap { ($0 as? AVCaptureDeviceInput)?.device.activeFormat.supportedMaxPhotoDimensions.map(\.width) })")
+            #expect(photo.extent.width * photo.extent.height > 10_000_000)
+        }
+        _ = try await service.apply(CameraConfiguration())
+        try await Task.sleep(for: .seconds(1))
+        let url = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).mov")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let recording = Task { try await service.record(to: url, fps: 120) }
+        try await Task.sleep(for: .seconds(3))
+        await service.finishRecording()
+        _ = try await recording.value
+        #expect(try await ClipValidator.validate(url: url, nominalFPS: 120).effectiveFPS > 119.9)
     }
 }
 #endif

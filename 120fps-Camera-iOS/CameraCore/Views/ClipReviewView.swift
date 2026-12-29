@@ -12,12 +12,14 @@ struct ClipReviewView: View {
     var body: some View {
         NavigationStack {
             VStack(spacing: 16) {
-                if let player {
+                if let photo = model.lastPhoto {
+                    Image(uiImage: photo).resizable().scaledToFit().frame(maxHeight: .infinity).accessibilityLabel("Última foto")
+                } else if let player {
                     VideoPlayer(player: player)
                 } else {
                     ContentUnavailableView("Aún no hay videos", systemImage: "video", description: Text("Graba con el botón rojo."))
                 }
-                if let report = model.report {
+                if model.lastPhoto == nil, let report = model.report {
                     Text("\(report.width) × \(report.height) · \(report.codec) · \(report.effectiveFPS, specifier: "%.2f") fps · \(report.droppedFrames) perdidos")
                         .font(.footnote).monospacedDigit()
                 }

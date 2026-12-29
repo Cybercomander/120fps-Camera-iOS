@@ -25,6 +25,11 @@ actor CaptureService: CameraEngine {
     nonisolated(unsafe) let session = AVCaptureSession()
     private let movieOutput = AVCaptureMovieFileOutput()
     private let photoOutput = AVCapturePhotoOutput()
+    /// CINE exige esta salida para detectar y seguir a los sujetos.
+    private let metadataOutput = AVCaptureMetadataOutput()
+    private var videoInput: AVCaptureDeviceInput?
+    private var mode = CaptureMode.video
+    private var flash = AVCaptureDevice.FlashMode.off
     private var photoDelegate: PhotoDelegate?
     private var device: AVCaptureDevice?
     private var rotation: AVCaptureDevice.RotationCoordinator?
@@ -46,7 +51,7 @@ actor CaptureService: CameraEngine {
     }
 
     private lazy var cameras: [Camera] = AVCaptureDevice.DiscoverySession(
-        deviceTypes: [.builtInWideAngleCamera, .builtInUltraWideCamera], mediaType: .video, position: .unspecified
+        deviceTypes: [.builtInWideAngleCamera, .builtInUltraWideCamera, .builtInDualWideCamera], mediaType: .video, position: .unspecified
     ).devices.flatMap { device in
         device.formats.map {
             Camera(device: device, format: $0,
@@ -60,6 +65,10 @@ actor CaptureService: CameraEngine {
 
     /// Orden obligatorio: entradas y salida, formato, color, duración de fotograma, códec y estabilización.
     func apply(_ requested: CameraConfiguration) throws -> (configuration: CameraConfiguration, notice: String?) {
+        if requested.mode == .photo {
+            try configurePhoto(requested)
+            return (requested, nil)
+        }
         let descriptors = formats()
         let (configuration, notice) = FormatSelector.resolve(requested, in: descriptors)
         guard let wanted = FormatSelector.best(for: configuration, in: descriptors),
@@ -74,27 +83,75 @@ actor CaptureService: CameraEngine {
             if movieOutput.availableVideoCodecTypes.contains(codec) {
                 movieOutput.setOutputSettings([AVVideoCodecKey: codec], for: connection)
             }
-            let mode: AVCaptureVideoStabilizationMode = configuration.action ? .cinematicExtendedEnhanced : .standard
-            connection.preferredVideoStabilizationMode = camera.format.isVideoStabilizationModeSupported(mode) ? mode : .off
+            let stabilization: AVCaptureVideoStabilizationMode =
+                configuration.action || configuration.mode == .cine ? .cinematicExtendedEnhanced : .standard
+            connection.preferredVideoStabilizationMode = camera.format.isVideoStabilizationModeSupported(stabilization) ? stabilization : .off
         }
-        device = camera.device
-        rotation = AVCaptureDevice.RotationCoordinator(device: camera.device, previewLayer: nil)
-        pressureObservation = camera.device.observe(\.systemPressureState, options: [.initial, .new]) { [eventSink] device, _ in
+        use(camera.device, mode: configuration.mode)
+        return (configuration, notice)
+    }
+
+    private func use(_ device: AVCaptureDevice, mode: CaptureMode) {
+        self.device = device
+        self.mode = mode
+        rotation = AVCaptureDevice.RotationCoordinator(device: device, previewLayer: nil)
+        pressureObservation = device.observe(\.systemPressureState, options: [.initial, .new]) { [eventSink] device, _ in
             eventSink.yield(.pressure(ThermalPolicy(device.systemPressureState.level)))
         }
-        return (configuration, notice)
+    }
+
+    /// Modo FOTO: sin micrófono ni salida de video, con el formato de fotos que elige iOS.
+    private func configurePhoto(_ configuration: CameraConfiguration) throws {
+        let lens: AVCaptureDevice.DeviceType = configuration.ultraWide && !configuration.isFront ? .builtInUltraWideCamera : .builtInWideAngleCamera
+        guard let device = AVCaptureDevice.default(lens, for: .video, position: configuration.isFront ? .front : .back) else {
+            throw CaptureError("No se puede usar la cámara.")
+        }
+        try replaceInputs(with: device)
+        // iOS elige el formato de fotos al confirmar la configuración; antes solo se ven los tamaños del anterior.
+        // 24 megapixeles, como la app Cámara; 48 haría cada foto mucho más lenta y pesada.
+        if let size = device.activeFormat.supportedMaxPhotoDimensions
+            .filter({ Int($0.width) * Int($0.height) <= 25_000_000 }).max(by: { $0.width < $1.width }) {
+            photoOutput.maxPhotoDimensions = size
+        }
+        session.installControls(for: device, delegate: controlsDelegate, queue: queue, sink: eventSink)
+        use(device, mode: .photo)
+    }
+
+    private func replaceInputs(with device: AVCaptureDevice) throws {
+        session.beginConfiguration()
+        defer { session.commitConfiguration() }
+        session.inputs.forEach(session.removeInput)
+        session.removeOutput(movieOutput)
+        session.removeOutput(metadataOutput)
+        let input = try AVCaptureDeviceInput(device: device)
+        guard session.canAddInput(input) else { throw CaptureError("No se puede usar la cámara.") }
+        session.addInput(input)
+        videoInput = input
+        session.automaticallyConfiguresCaptureDeviceForWideColor = true
+        session.sessionPreset = .photo
+        try addPhotoOutput(quality: .quality)
+    }
+
+    private func addPhotoOutput(quality: AVCapturePhotoOutput.QualityPrioritization) throws {
+        if !session.outputs.contains(photoOutput) {
+            guard session.canAddOutput(photoOutput) else { throw CaptureError("La foto no está disponible.") }
+            session.addOutput(photoOutput)
+        }
+        photoOutput.maxPhotoQualityPrioritization = quality
     }
 
     private func configure(_ camera: Camera, _ configuration: CameraConfiguration) throws {
         session.beginConfiguration()
         defer { session.commitConfiguration() }
         session.inputs.forEach(session.removeInput)
+        session.removeOutput(metadataOutput)
         session.sessionPreset = .inputPriority
         session.automaticallyConfiguresCaptureDeviceForWideColor = false
 
         let video = try AVCaptureDeviceInput(device: camera.device)
         guard session.canAddInput(video) else { throw CaptureError("No se puede usar la cámara.") }
         session.addInput(video)
+        videoInput = video
         addMicrophone()
         if !session.outputs.contains(movieOutput) {
             guard session.canAddOutput(movieOutput) else { throw CaptureError("No se puede grabar video.") }
@@ -103,13 +160,30 @@ actor CaptureService: CameraEngine {
             // Fragmentos cortos: si la app se cierra, solo se pierden los últimos segundos.
             movieOutput.movieFragmentInterval = CMTime(value: 2, timescale: 1)
         }
-        if !session.outputs.contains(photoOutput), session.canAddOutput(photoOutput) {
-            session.addOutput(photoOutput)
-            photoOutput.maxPhotoQualityPrioritization = .speed
-        }
+        try? addPhotoOutput(quality: .speed) // Sin salida de foto, el video se graba igual.
 
         try camera.device.setFormat(camera.format, colorSpace: configuration.hdr ? .HLG_BT2020 : .sRGB, fps: configuration.fps)
+        if configuration.mode == .cine { try enableCinematic(video, aperture: configuration.aperture) }
     }
+
+    /// Requiere el formato ya asignado. El efecto se activa dentro de la configuración para no interrumpir la vista previa.
+    private func enableCinematic(_ input: AVCaptureDeviceInput, aperture: Float?) throws {
+        guard input.isCinematicVideoCaptureSupported, session.canAddOutput(metadataOutput) else {
+            throw CaptureError("CINE no está disponible en este iPhone.")
+        }
+        input.isCinematicVideoCaptureEnabled = true
+        session.addOutput(metadataOutput)
+        metadataOutput.metadataObjectTypes = metadataOutput.requiredMetadataObjectTypesForCinematicVideoCapture
+        if let aperture { apply(aperture: aperture, to: input) }
+    }
+
+    private func apply(aperture: Float, to input: AVCaptureDeviceInput) {
+        let format = input.device.activeFormat
+        guard input.isCinematicVideoCaptureEnabled, format.minSimulatedAperture > 0, !movieOutput.isRecording else { return }
+        input.simulatedAperture = min(max(aperture, format.minSimulatedAperture), format.maxSimulatedAperture)
+    }
+
+    func setAperture(_ aperture: Float) { if let videoInput { apply(aperture: aperture, to: videoInput) } }
 
     /// Agrega los fps a los controles del botón Control de Cámara.
     private func installControls(for device: AVCaptureDevice, _ configuration: CameraConfiguration, _ descriptors: [FormatDescriptor]) {
@@ -169,14 +243,22 @@ actor CaptureService: CameraEngine {
         }
     }
 
-    /// Foto sin sonido de obturador, para que no quede grabado en el video.
+    /// Al grabar video va sin sonido de obturador, para que no quede en el audio.
     func takePhoto() async throws -> Data {
         guard photoDelegate == nil, let connection = photoOutput.connection(with: .video), connection.isActive else {
             throw CaptureError("La foto no está disponible.")
         }
-        let settings = AVCapturePhotoSettings()
-        settings.photoQualityPrioritization = .speed
-        if photoOutput.isShutterSoundSuppressionSupported { settings.isShutterSoundSuppressionEnabled = true }
+        let isPhotoMode = mode == .photo
+        let settings = isPhotoMode && photoOutput.availablePhotoCodecTypes.contains(.hevc)
+            ? AVCapturePhotoSettings(format: [AVVideoCodecKey: AVVideoCodecType.hevc]) : AVCapturePhotoSettings()
+        settings.photoQualityPrioritization = photoOutput.maxPhotoQualityPrioritization
+        if isPhotoMode {
+            settings.maxPhotoDimensions = photoOutput.maxPhotoDimensions
+            if photoOutput.supportedFlashModes.contains(flash) { settings.flashMode = flash }
+            if let angle = rotation?.videoRotationAngleForHorizonLevelCapture, connection.isVideoRotationAngleSupported(angle) {
+                connection.videoRotationAngle = angle
+            }
+        } else if photoOutput.isShutterSoundSuppressionSupported { settings.isShutterSoundSuppressionEnabled = true }
         defer { photoDelegate = nil }
         return try await withCheckedThrowingContinuation { continuation in
             let delegate = PhotoDelegate(continuation)
@@ -196,7 +278,22 @@ actor CaptureService: CameraEngine {
     // MARK: - Controles del dispositivo
 
     func setZoom(_ factor: Double) { device?.applyZoom(factor) }
-    func setTorch(_ mode: AVCaptureDevice.TorchMode) { device?.applyTorch(mode) }
+    /// En FOTO el flash se dispara con cada toma; en los demás modos la luz queda encendida.
+    func setTorch(_ mode: AVCaptureDevice.TorchMode) {
+        flash = switch mode { case .on: .on case .auto: .auto default: .off }
+        device?.applyTorch(self.mode == .photo ? .off : mode)
+    }
+
     func setExposureBias(_ bias: Float) { device?.applyExposureBias(bias) }
-    func focus(at point: CGPoint, locked: Bool) { device?.applyFocus(at: point, locked: locked) }
+    /// En CINE, cambiar `focusMode` lanza una excepción que cierra la app: se pide seguir al sujeto del punto.
+    func focus(at point: CGPoint, locked: Bool) {
+        guard mode == .cine else {
+            device?.applyFocus(at: point, locked: locked)
+            return
+        }
+        device?.withLock {
+            $0.setCinematicVideoTrackingFocus(at: point, focusMode: locked ? .strong : .weak)
+            $0.setExposurePoint(point, locked: false)
+        }
+    }
 }

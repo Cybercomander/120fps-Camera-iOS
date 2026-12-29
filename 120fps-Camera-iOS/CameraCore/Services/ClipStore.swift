@@ -23,6 +23,11 @@ nonisolated struct ClipStore: Sendable {
             }
         })
 
+    /// Clips de la extensión: la carpeta de la sesión pasa a la app cuando iOS cierra la extensión.
+    static func locked(_ folder: URL) -> ClipStore {
+        ClipStore(pendingFolder: folder, lastClip: .cachesDirectory.appending(path: "last.mov"), saver: photos.saver)
+    }
+
     private static func requirePhotosPermission() async throws {
         guard await PHPhotoLibrary.requestAuthorization(for: .addOnly) == .authorized else {
             throw CocoaError(.fileWriteNoPermission)
@@ -38,6 +43,21 @@ nonisolated struct ClipStore: Sendable {
     func pending() -> [URL] {
         (try? FileManager.default.contentsOfDirectory(at: pendingFolder, includingPropertiesForKeys: nil))?
             .filter { $0.pathExtension == "mov" } ?? []
+    }
+
+    /// Pasa a pendientes los clips que la extensión de pantalla bloqueada no alcanzó a guardar.
+    /// Una carpeta solo se libera si todos sus clips se movieron. Devuelve cuántos llegaron.
+    func adopt(_ folders: [URL], release: (URL) async throws -> Void) async -> Int {
+        var adopted = 0
+        for folder in folders {
+            // Si no se puede leer, no se sabe si hay clips: se conserva para el siguiente intento.
+            guard let files = try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil) else { continue }
+            let clips = files.filter { $0.pathExtension == "mov" }
+            let moved = clips.filter { (try? FileManager.default.moveItem(at: $0, to: newClipURL())) != nil }.count
+            adopted += moved
+            if moved == clips.count { try? await release(folder) }
+        }
+        return adopted
     }
 
     /// Guarda en Fotos y conserva una sola copia local para la revisión.

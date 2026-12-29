@@ -51,6 +51,18 @@ nonisolated final class PiPCompositor {
         context.render(image, to: output, bounds: image.extent, colorSpace: nil)
     }
 
+    /// Compila los programas de la GPU antes de grabar; hacerlo en el primer fotograma retrasaría los siguientes.
+    func warmUp(size: CGSize) {
+        let buffers = (0..<3).compactMap { _ in
+            var buffer: CVPixelBuffer?
+            CVPixelBufferCreate(nil, Int(size.width), Int(size.height), kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange,
+                                [kCVPixelBufferIOSurfacePropertiesKey: [:] as [String: Any]] as CFDictionary, &buffer)
+            return buffer
+        }
+        guard buffers.count == 3 else { return }
+        render(back: buffers[0], front: buffers[1], corner: .topLeading, isLandscape: false, into: buffers[2])
+    }
+
     /// Foto combinada, girada según cómo se sostiene el iPhone.
     func photo(back: Data, front: Data, corner: PiPCorner, orientation: CGImagePropertyOrientation) throws -> Data {
         let options: [CIImageOption: Any] = [.applyOrientationProperty: true]

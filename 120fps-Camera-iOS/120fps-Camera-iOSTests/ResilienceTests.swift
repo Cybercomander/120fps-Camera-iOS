@@ -241,3 +241,67 @@ struct CameraModelResilienceTests {
         #expect(store.pending().count == 1 && model.pendingCount == 1)
     }
 }
+
+/// Cambios de modo sobre el modelo, sin cámara.
+@MainActor
+struct CaptureModeTests {
+    private func model(_ recorder: FakeRecorder, _ store: ClipStore? = nil) throws -> CameraModel {
+        let name = UUID().uuidString
+        let root = URL.temporaryDirectory.appending(path: name)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let store = store ?? ClipStore(pendingFolder: root.appending(path: "pending"), lastClip: root.appending(path: "last.mov"), saver: { _ in }, photoSaver: { _ in })
+        return CameraModel(recorder: recorder, store: store, state: .ready, defaults: try #require(UserDefaults(suiteName: name)))
+    }
+
+    /// Los ajustes se aplican en una tarea; se espera a que terminen.
+    private func settle(_ done: () -> Bool) async throws {
+        for _ in 0..<200 where !done() { try await Task.sleep(for: .milliseconds(5)) }
+        #expect(done())
+    }
+
+    #if targetEnvironment(simulator)
+    @Test func turningDualOffRestoresTheFrameRate() async throws {
+        let model = try model(FakeRecorder())
+        model.toggleDual()
+        try await settle { model.configuration.isDual }
+        #expect(model.configuration.effective.fps == 60)
+        try await Task.sleep(for: .milliseconds(20))
+        model.toggleDual()
+        try await settle { !model.configuration.isDual }
+        #expect(model.configuration.effective.fps == 120)
+    }
+
+    @Test func leavingVideoTurnsDualOff() async throws {
+        let model = try model(FakeRecorder())
+        model.toggleDual()
+        try await settle { model.configuration.isDual }
+        try await Task.sleep(for: .milliseconds(20))
+        model.setMode(.photo)
+        try await settle { model.configuration.mode == .photo }
+        #expect(!model.configuration.isDual)
+    }
+
+    @Test func shutterTakesAPhotoInPhotoMode() async throws {
+        let recorder = FakeRecorder()
+        let model = try model(recorder)
+        model.setMode(.photo)
+        try await settle { model.configuration.mode == .photo && model.canTakePhoto }
+        model.pressShutter()
+        try await settle { model.notice == "Foto guardada." }
+        #expect(model.state == .ready && model.recordingTask == nil)
+    }
+    #endif
+
+    @Test func dualAndModesAreIgnoredWhileRecording() async throws {
+        let recorder = FakeRecorder()
+        let model = try model(recorder)
+        model.toggleRecording()
+        while model.state != .recording { await Task.yield() }
+        model.toggleDual()
+        model.setMode(.photo)
+        try await Task.sleep(for: .milliseconds(20))
+        #expect(!model.configuration.dual && model.configuration.mode == .video)
+        model.toggleRecording()
+        await model.recordingTask?.value
+    }
+}
