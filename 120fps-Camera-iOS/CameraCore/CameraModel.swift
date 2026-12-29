@@ -45,6 +45,7 @@ final class CameraModel {
         configuration = defaults.data(forKey: Self.configurationKey)
             .flatMap { try? JSONDecoder().decode(CameraConfiguration.self, from: $0) } ?? CameraConfiguration()
         configuration.ultraWide = false // El zoom siempre inicia en 1×, que usa el lente principal.
+        configuration.mode = .video
         if FileManager.default.fileExists(atPath: store.lastClip.path) { lastClip = store.lastClip }
     }
 
