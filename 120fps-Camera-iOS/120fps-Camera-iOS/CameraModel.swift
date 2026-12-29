@@ -17,14 +17,22 @@ final class CameraModel {
     var notice: String?
 
     let service = CaptureService()
-    private let store = ClipStore.photos
+    private let recorder: any ClipRecorder
+    private let store: ClipStore
+    private(set) var recordingTask: Task<Void, Never>?
+    private var stopReason: String?
+    private var pressure = ThermalPolicy.normal
+    private var backgroundTask = UIBackgroundTaskIdentifier.invalid
     private var formats: [FormatDescriptor] = []
     private var isApplying = false
     private static let configurationKey = "configuration"
 
     var isRecording: Bool { state == .recording || state == .paused }
 
-    init() {
+    init(recorder: (any ClipRecorder)? = nil, store: ClipStore = .photos, state: CaptureState = .requestingPermission) {
+        self.recorder = recorder ?? service
+        self.store = store
+        self.state = state
         configuration = UserDefaults.standard.data(forKey: Self.configurationKey)
             .flatMap { try? JSONDecoder().decode(CameraConfiguration.self, from: $0) } ?? CameraConfiguration()
     }
@@ -32,7 +40,9 @@ final class CameraModel {
     // MARK: - Arranque
 
     func start() async {
-        guard state == .requestingPermission || state == .denied else { return }
+        guard state == .requestingPermission || state == .denied, !isApplying else { return }
+        isApplying = true
+        defer { isApplying = false }
         #if targetEnvironment(simulator)
         move(.ready)
         #else
@@ -43,6 +53,7 @@ final class CameraModel {
             try await apply(configuration)
             await service.start()
             move(.ready)
+            Task { for await event in service.events { handle(event) } }
         } catch {
             move(.error(error.localizedDescription))
         }
@@ -134,13 +145,37 @@ final class CameraModel {
     func toggleRecording() {
         switch state {
         case .ready:
+            guard pressure != .stop else {
+                notice = "El iPhone está muy caliente. Espera a que se enfríe para grabar."
+                return
+            }
             move(.starting)
-            Task { await record() }
+            stopReason = nil
+            recordingTask = Task { await record() }
         case .recording, .paused:
-            move(.finishing)
-            Task { await service.finishRecording() }
+            finish(because: nil)
         default:
             break
+        }
+    }
+
+    private func finish(because reason: String?) {
+        guard isRecording else { return }
+        stopReason = reason
+        move(.finishing)
+        Task { await recorder.finishRecording() }
+    }
+
+    /// iOS quita la cámara en segundo plano: se cierra el archivo antes para no perderlo.
+    func appDidEnterBackground() { finish(because: "La grabación se detuvo al salir de la app.") }
+
+    func handle(_ event: CaptureEvent) {
+        if case .pressure(let policy) = event { pressure = policy }
+        switch event {
+        case .pressure(.warn): notice = "El iPhone está caliente."
+        case .pressure(.stop): finish(because: "El iPhone está muy caliente: la grabación se detuvo.")
+        case .pressure(.normal): break
+        case .sessionFailed: Task { await service.start() }
         }
     }
 
@@ -158,20 +193,23 @@ final class CameraModel {
         let url = store.newClipURL()
         let fps = configuration.fps
         move(.recording)
+        beginBackgroundTask()
+        defer { endBackgroundTask() }
         let timer = Task {
             while !Task.isCancelled {
-                seconds = await service.recordedSeconds()
+                seconds = await recorder.recordedSeconds()
                 try? await Task.sleep(for: .milliseconds(200))
             }
         }
         do {
-            _ = try await service.record(to: url, fps: fps)
+            let end = try await recorder.record(to: url, fps: fps)
             timer.cancel()
             move(.finishing)
             report = try? await ClipValidator.validate(url: url, nominalFPS: Double(fps))
             thumbnail = await Self.thumbnail(of: url)
             lastClip = url
             lastClip = try await store.save(url)
+            if let reason = end.notice ?? stopReason { notice = reason }
         } catch {
             timer.cancel()
             move(.finishing)
@@ -185,13 +223,24 @@ final class CameraModel {
     }
 
     func retryPending() async {
+        guard state == .ready else { return }
         for url in store.pending() {
             do { lastClip = try await store.save(url) } catch {
                 notice = "No se pudo guardar. Revisa el permiso de Fotos en Ajustes."
-                break
             }
         }
         pendingCount = store.pending().count
+    }
+
+    /// Tiempo extra para guardar el clip si la app pasa a segundo plano.
+    private func beginBackgroundTask() {
+        backgroundTask = UIApplication.shared.beginBackgroundTask { [weak self] in self?.endBackgroundTask() }
+    }
+
+    private func endBackgroundTask() {
+        guard backgroundTask != .invalid else { return }
+        UIApplication.shared.endBackgroundTask(backgroundTask)
+        backgroundTask = .invalid
     }
 
     private static func thumbnail(of url: URL) async -> UIImage? {

@@ -18,7 +18,7 @@ nonisolated enum RecordingMetadata {
 }
 
 /// Patrón Fachada: único punto de la app que opera AVFoundation, en su propia cola serial.
-actor CaptureService {
+actor CaptureService: ClipRecorder {
     private let queue = DispatchSerialQueue(label: "camera.capture")
     nonisolated var unownedExecutor: UnownedSerialExecutor { queue.asUnownedSerialExecutor() }
 
@@ -27,6 +27,12 @@ actor CaptureService {
     private var device: AVCaptureDevice?
     private var rotation: AVCaptureDevice.RotationCoordinator?
     private var delegate: RecordingDelegate?
+    private var pressureObservation: NSKeyValueObservation?
+    private var runtimeErrorObserver: (any NSObjectProtocol)?
+    nonisolated let events: AsyncStream<CaptureEvent>
+    private let eventSink: AsyncStream<CaptureEvent>.Continuation
+
+    init() { (events, eventSink) = AsyncStream.makeStream() }
 
     private struct Camera {
         let device: AVCaptureDevice
@@ -67,6 +73,9 @@ actor CaptureService {
         }
         device = camera.device
         rotation = AVCaptureDevice.RotationCoordinator(device: camera.device, previewLayer: nil)
+        pressureObservation = camera.device.observe(\.systemPressureState, options: [.initial, .new]) { [eventSink] device, _ in
+            eventSink.yield(.pressure(ThermalPolicy(device.systemPressureState.level)))
+        }
         return (configuration, notice)
     }
 
@@ -85,6 +94,8 @@ actor CaptureService {
             guard session.canAddOutput(movieOutput) else { throw CaptureError("No se puede grabar video.") }
             session.addOutput(movieOutput)
             movieOutput.minFreeDiskSpaceLimit = 500_000_000
+            // Fragmentos cortos: si la app se cierra, solo se pierden los últimos segundos.
+            movieOutput.movieFragmentInterval = CMTime(value: 2, timescale: 1)
         }
 
         let device = camera.device
@@ -114,12 +125,23 @@ actor CaptureService {
         }
     }
 
-    func start() { if !session.isRunning { session.startRunning() } }
+    func start() {
+        if runtimeErrorObserver == nil {
+            runtimeErrorObserver = NotificationCenter.default.addObserver(
+                forName: AVCaptureSession.runtimeErrorNotification, object: session, queue: nil
+            ) { [eventSink] note in
+                // Solo se reinicia si iOS reinició sus servicios; otro error se repetiría sin fin.
+                let error = note.userInfo?[AVCaptureSessionErrorKey] as? AVError
+                if error?.code == .mediaServicesWereReset { eventSink.yield(.sessionFailed) }
+            }
+        }
+        if !session.isRunning { session.startRunning() }
+    }
 
     // MARK: - Grabación
 
     /// Devuelve el archivo cuando la grabación termina, sea por el usuario o por el sistema.
-    func record(to url: URL, fps: Int) async throws -> URL {
+    func record(to url: URL, fps: Int) async throws -> RecordingEnd {
         guard session.isRunning, let connection = movieOutput.connection(with: .video), connection.isActive else {
             throw CaptureError("La cámara no está lista.")
         }

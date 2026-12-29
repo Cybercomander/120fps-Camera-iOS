@@ -37,10 +37,14 @@ struct CameraView: View {
             UIDevice.current.beginGeneratingDeviceOrientationNotifications()
             await model.start()
         }
-        .onChange(of: scenePhase) { if scenePhase == .active { Task { await model.start() } } }
+        .onChange(of: scenePhase) {
+            if scenePhase == .active { Task { await model.start() } }
+            if scenePhase == .background { model.appDidEnterBackground() }
+        }
         .onReceive(NotificationCenter.default.publisher(for: UIDevice.orientationDidChangeNotification)) { _ in rotateIcons() }
-        .task(id: model.notice) {
-            guard model.notice != nil else { return }
+        // El aviso solo caduca con la app a la vista, para que se lea al volver.
+        .task(id: "\(scenePhase) \(model.notice ?? "")") {
+            guard model.notice != nil, scenePhase == .active else { return }
             try? await Task.sleep(for: .seconds(3))
             if !Task.isCancelled { model.notice = nil }
         }
