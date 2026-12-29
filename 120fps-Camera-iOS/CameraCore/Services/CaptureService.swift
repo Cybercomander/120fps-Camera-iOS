@@ -17,8 +17,8 @@ nonisolated enum RecordingMetadata {
     }
 }
 
-/// Patrón Fachada: único punto de la app que opera AVFoundation, en su propia cola serial.
-actor CaptureService: ClipRecorder {
+/// Motor de una cámara, en su propia cola serial.
+actor CaptureService: CameraEngine {
     private let queue = DispatchSerialQueue(label: "camera.capture")
     nonisolated var unownedExecutor: UnownedSerialExecutor { queue.asUnownedSerialExecutor() }
 
@@ -30,12 +30,12 @@ actor CaptureService: ClipRecorder {
     private var rotation: AVCaptureDevice.RotationCoordinator?
     private var delegate: RecordingDelegate?
     private var pressureObservation: NSKeyValueObservation?
-    private var runtimeErrorObserver: (any NSObjectProtocol)?
-    private var subjectObserver: (any NSObjectProtocol)?
+    private var observers: [any NSObjectProtocol] = []
     private var frameRatePicker: AVCaptureIndexPicker?
     private let controlsDelegate = ControlsDelegate()
     nonisolated let events: AsyncStream<CaptureEvent>
-    private let eventSink: AsyncStream<CaptureEvent>.Continuation
+    /// Los motores comparten un solo canal de avisos.
+    nonisolated let eventSink: AsyncStream<CaptureEvent>.Continuation
 
     init() { (events, eventSink) = AsyncStream.makeStream() }
 
@@ -108,29 +108,11 @@ actor CaptureService: ClipRecorder {
             photoOutput.maxPhotoQualityPrioritization = .speed
         }
 
-        let device = camera.device
-        try device.lockForConfiguration()
-        defer { device.unlockForConfiguration() }
-        device.activeFormat = camera.format
-        if camera.format.isVideoHDRSupported {
-            device.automaticallyAdjustsVideoHDREnabled = false
-            device.isVideoHDREnabled = false
-        }
-        let colorSpace: AVCaptureColorSpace = configuration.hdr ? .HLG_BT2020 : .sRGB
-        if camera.format.supportedColorSpaces.contains(colorSpace) { device.activeColorSpace = colorSpace }
-        let duration = CMTime(value: 1, timescale: CMTimeScale(configuration.fps))
-        device.activeVideoMinFrameDuration = duration
-        device.activeVideoMaxFrameDuration = duration
+        try camera.device.setFormat(camera.format, colorSpace: configuration.hdr ? .HLG_BT2020 : .sRGB, fps: configuration.fps)
     }
 
-    /// Zoom, exposición y fps en el botón Control de Cámara. Se rehacen porque cada control pertenece a una cámara.
+    /// Agrega los fps a los controles del botón Control de Cámara.
     private func installControls(for device: AVCaptureDevice, _ configuration: CameraConfiguration, _ descriptors: [FormatDescriptor]) {
-        guard session.supportsControls else { return }
-        session.beginConfiguration()
-        defer { session.commitConfiguration() }
-        session.setControlsDelegate(controlsDelegate, queue: queue)
-        session.controls.forEach(session.removeControl)
-
         let rates = CameraConfiguration.frameRates.filter { fps in
             var candidate = configuration
             candidate.fps = fps
@@ -141,12 +123,7 @@ actor CaptureService: ClipRecorder {
         picker.setActionQueue(queue) { [eventSink] index in eventSink.yield(.frameRate(rates[index])) }
         frameRatePicker = picker
 
-        let controls: [AVCaptureControl] = [
-            AVCaptureSystemZoomSlider(device: device) { [eventSink] in eventSink.yield(.zoomed(Double($0))) },
-            AVCaptureSystemExposureBiasSlider(device: device) { [eventSink] in eventSink.yield(.exposed($0)) },
-            picker,
-        ]
-        for control in controls where session.canAddControl(control) { session.addControl(control) }
+        session.installControls(for: device, extra: [picker], delegate: controlsDelegate, queue: queue, sink: eventSink)
     }
 
     /// Audio espacial y reducción de viento cuando el micrófono los admite.
@@ -162,20 +139,11 @@ actor CaptureService: ClipRecorder {
     }
 
     func start() {
-        if runtimeErrorObserver == nil {
-            runtimeErrorObserver = NotificationCenter.default.addObserver(
-                forName: AVCaptureSession.runtimeErrorNotification, object: session, queue: nil
-            ) { [eventSink] note in
-                // Solo se reinicia sola si iOS reinició sus servicios; otro error se repetiría sin fin.
-                let error = note.userInfo?[AVCaptureSessionErrorKey] as? AVError
-                eventSink.yield(error?.code == .mediaServicesWereReset ? .sessionFailed : .sessionStopped)
-            }
-            subjectObserver = NotificationCenter.default.addObserver(
-                forName: AVCaptureDevice.subjectAreaDidChangeNotification, object: nil, queue: nil
-            ) { [eventSink] _ in eventSink.yield(.subjectChanged) }
-        }
+        if observers.isEmpty { observers = session.observeProblems(eventSink) }
         if !session.isRunning { session.startRunning() }
     }
+
+    func stop() { if session.isRunning { session.stopRunning() } }
 
     // MARK: - Grabación
 
@@ -227,46 +195,8 @@ actor CaptureService: ClipRecorder {
 
     // MARK: - Controles del dispositivo
 
-    func setZoom(_ factor: Double) {
-        withLock { $0.videoZoomFactor = min(max(factor, $0.minAvailableVideoZoomFactor), $0.maxAvailableVideoZoomFactor) }
-    }
-
-    func setTorch(_ mode: AVCaptureDevice.TorchMode) {
-        withLock { if $0.hasTorch, $0.isTorchModeSupported(mode) { $0.torchMode = mode } }
-    }
-
-    func setExposureBias(_ bias: Float) {
-        withLock { $0.setExposureTargetBias(min(max(bias, $0.minExposureTargetBias), $0.maxExposureTargetBias), completionHandler: nil) }
-    }
-
-    /// Enfoca y expone en un punto en coordenadas del dispositivo (0 a 1). Con `locked` mide una vez y conserva el valor.
-    func focus(at point: CGPoint, locked: Bool) {
-        withLock {
-            let focusMode: AVCaptureDevice.FocusMode = locked ? .autoFocus : .continuousAutoFocus
-            let exposureMode: AVCaptureDevice.ExposureMode = locked ? .autoExpose : .continuousAutoExposure
-            if $0.isFocusPointOfInterestSupported { $0.focusPointOfInterest = point }
-            if $0.isFocusModeSupported(focusMode) { $0.focusMode = focusMode }
-            if $0.isExposurePointOfInterestSupported { $0.exposurePointOfInterest = point }
-            if $0.isExposureModeSupported(exposureMode) {
-                $0.exposureMode = exposureMode
-            } else if locked, $0.isExposureModeSupported(.locked) {
-                $0.exposureMode = .locked
-            }
-            $0.isSubjectAreaChangeMonitoringEnabled = !locked
-        }
-    }
-
-    private func withLock(_ change: (AVCaptureDevice) -> Void) {
-        guard let device, (try? device.lockForConfiguration()) != nil else { return }
-        change(device)
-        device.unlockForConfiguration()
-    }
-}
-
-/// iOS solo activa los controles de la sesión si existe un delegado.
-private nonisolated final class ControlsDelegate: NSObject, AVCaptureSessionControlsDelegate, Sendable {
-    func sessionControlsDidBecomeActive(_ session: AVCaptureSession) {}
-    func sessionControlsWillEnterFullscreenAppearance(_ session: AVCaptureSession) {}
-    func sessionControlsWillExitFullscreenAppearance(_ session: AVCaptureSession) {}
-    func sessionControlsDidBecomeInactive(_ session: AVCaptureSession) {}
+    func setZoom(_ factor: Double) { device?.applyZoom(factor) }
+    func setTorch(_ mode: AVCaptureDevice.TorchMode) { device?.applyTorch(mode) }
+    func setExposureBias(_ bias: Float) { device?.applyExposureBias(bias) }
+    func focus(at point: CGPoint, locked: Bool) { device?.applyFocus(at: point, locked: locked) }
 }

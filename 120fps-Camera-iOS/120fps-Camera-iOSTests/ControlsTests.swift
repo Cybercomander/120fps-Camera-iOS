@@ -1,4 +1,5 @@
 import AVFoundation
+import CoreImage
 import Foundation
 import Testing
 import UIKit
@@ -118,6 +119,47 @@ struct CameraControlButtonTests {
         print("MINUTO-REAL \(report) motivo: \(end.notice ?? "ninguno")")
         #expect(end.notice == nil)
         #expect(report.frameCount > 7_100 && report.droppedFrames == 0 && report.effectiveFPS > 119.9)
+    }
+
+    /// Dos cámaras, tres fotos y vuelta a una cámara: todo comparte el mismo hardware.
+    @Test func dualKeepsSixtyFramesAndReturnsTheCamera() async throws {
+        await service.stop()
+        let dual = DualCaptureService(eventSink: service.eventSink)
+        _ = try await dual.apply(CameraConfiguration(dual: true).effective)
+        await dual.start()
+        try await Task.sleep(for: .seconds(1))
+        let url = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).mov")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let recording = Task { try await dual.record(to: url, fps: 60) }
+        for _ in 0..<3 {
+            try await Task.sleep(for: .seconds(4))
+            let photo = try #require(CIImage(data: try await dual.takePhoto()))
+            print("DUAL-REAL foto \(photo.extent.size)")
+            #expect(min(photo.extent.width, photo.extent.height) > 1_080, "Más detalle que un fotograma del video")
+        }
+        try await Task.sleep(for: .seconds(4))
+        let cost = (dual.session.hardwareCost, dual.session.systemPressureCost)
+        await dual.finishRecording()
+        let end = try await recording.value
+        let report = try await ClipValidator.validate(url: url, nominalFPS: 60)
+        print("DUAL-REAL \(report) costos \(cost) motivo \(end.notice ?? "ninguno")")
+        #expect(report.droppedFrames == 0 && report.effectiveFPS > 59.9 && report.frameCount > 900)
+        #expect(cost.0 <= 1 && cost.1 <= 1)
+        let asset = AVURLAsset(url: url)
+        #expect(try await asset.loadTracks(withMediaType: .video).count == 1)
+        #expect(try await asset.loadTracks(withMediaType: .audio).count == 1)
+        await dual.stop()
+
+        _ = try await service.apply(CameraConfiguration())
+        await service.start()
+        try await Task.sleep(for: .seconds(1))
+        let single = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).mov")
+        defer { try? FileManager.default.removeItem(at: single) }
+        let second = Task { try await service.record(to: single, fps: 120) }
+        try await Task.sleep(for: .seconds(3))
+        await service.finishRecording()
+        _ = try await second.value
+        #expect(try await ClipValidator.validate(url: single, nominalFPS: 120).effectiveFPS > 119.9)
     }
 }
 #endif
