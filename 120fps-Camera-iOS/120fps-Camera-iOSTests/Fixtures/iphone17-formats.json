@@ -1,0 +1,5408 @@
+[
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 144,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 192
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 144,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 192
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 288,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 352
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 288,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 352
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 360,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 480
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 360,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 480
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 480,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 640
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 480,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 640
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 480,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 640
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 480,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 640
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 540,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 960
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 540,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 960
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 768,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1024
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 768,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1024
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 768,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1024
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 768,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1024
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 720,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 720,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 720,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : true,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 720,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 720,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 720,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : true,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 720,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 720,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 720,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 240,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 720,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 240,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 1080,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1440
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 1080,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1440
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 1080,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 1080,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 120,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 120,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 1080,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 240,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 1080,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 240,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 1440,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 1440,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 1440,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 1440,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 1440,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 1944,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 2592
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 1944,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 2592
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 2448,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 3264
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 2448,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 3264
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 2160,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 3840
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 2160,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 3840
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 2160,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : true,
+    "width" : 3840
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 2160,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 3840
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 2160,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 3840
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 2160,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : false,
+    "width" : 3840
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 3024,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 4032
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 3024,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 4032
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 144,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 192
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 144,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 192
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 288,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 352
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 288,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 352
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 360,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 480
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 360,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 480
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 480,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 640
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 480,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 640
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 480,
+    "isBinned" : true,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 640
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 480,
+    "isBinned" : true,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 640
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 540,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 960
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 540,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 960
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 768,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1024
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 768,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1024
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 720,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 720,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 720,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : false,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 720,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 720,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 720,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : false,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 720,
+    "isBinned" : true,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 720,
+    "isBinned" : true,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 720,
+    "isBinned" : true,
+    "isFront" : true,
+    "maxFPS" : 120,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 720,
+    "isBinned" : true,
+    "isFront" : true,
+    "maxFPS" : 120,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 1080,
+    "isBinned" : true,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1440
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 1080,
+    "isBinned" : true,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1440
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 1080,
+    "isBinned" : true,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 1080,
+    "isBinned" : true,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 1080,
+    "isBinned" : true,
+    "isFront" : true,
+    "maxFPS" : 120,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 1080,
+    "isBinned" : true,
+    "isFront" : true,
+    "maxFPS" : 120,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 1440,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 1440,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 1440,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 1440,
+    "isBinned" : true,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 1440,
+    "isBinned" : true,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 2316,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 3088
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 2316,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 3088
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 2316,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : false,
+    "width" : 3088
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 2160,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 3840
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 2160,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 3840
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 2160,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : true,
+    "width" : 3840
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 2160,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 3840
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 2160,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 3840
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 2160,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : false,
+    "width" : 3840
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 3024,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 4032
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInWideAngleCamera",
+    "height" : 3024,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 4032
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 144,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 192
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 144,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 192
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 288,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 352
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 288,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 352
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 360,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 480
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 360,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 480
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 480,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 640
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 480,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 640
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 480,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 640
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 480,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 640
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 540,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 960
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 540,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 960
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 768,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1024
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 768,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1024
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 768,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1024
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 768,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1024
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 720,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 720,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 720,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : true,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 720,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 720,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 720,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : true,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 720,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 720,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 720,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 240,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 720,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 240,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1080,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1440
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1080,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1440
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1080,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1080,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 120,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 120,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1080,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 240,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1080,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 240,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1440,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1440,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1440,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1440,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1440,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1944,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 2592
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1944,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 2592
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 2448,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 3264
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 2448,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 3264
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 2160,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 3840
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 2160,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 3840
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 2160,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : true,
+    "width" : 3840
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 2160,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 3840
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 2160,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 3840
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 2160,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : false,
+    "width" : 3840
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 3024,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 4032
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 3024,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 4032
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 480,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 640
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 480,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 640
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 540,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 960
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 540,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 960
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 768,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1024
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 768,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1024
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 720,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 720,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 720,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : false,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1280,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1280,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1280,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : false,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1280,
+    "isBinned" : true,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1280,
+    "isBinned" : true,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1280,
+    "isBinned" : true,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : true,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1080,
+    "isBinned" : true,
+    "isFront" : true,
+    "maxFPS" : 120,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1080,
+    "isBinned" : true,
+    "isFront" : true,
+    "maxFPS" : 120,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1920,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1080
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1920,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1080
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1920,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : true,
+    "width" : 1080
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1920,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1080
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1920,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1080
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1920,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : true,
+    "width" : 1080
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1920,
+    "isBinned" : true,
+    "isFront" : true,
+    "maxFPS" : 120,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1080
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1920,
+    "isBinned" : true,
+    "isFront" : true,
+    "maxFPS" : 120,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1080
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1440,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1440,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1440,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      6
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1920,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1920,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1920,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1920,
+    "isBinned" : true,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 1920,
+    "isBinned" : true,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 2160,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 3840
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 2160,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 3840
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 2160,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : true,
+    "width" : 3840
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 2160,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 3840
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 2160,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 3840
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 2160,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : false,
+    "width" : 3840
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 3840,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 2160
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 3840,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 2160
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 3840,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : true,
+    "width" : 2160
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 3840,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 2160
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 3840,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 2160
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 3840,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : false,
+    "width" : 2160
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 3840,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 3840
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 3840,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 3840
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 3840,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5,
+      6
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : false,
+    "width" : 3840
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 4032,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 4032
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
+    "height" : 4032,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 4032
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 144,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 192
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 144,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 192
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 288,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 352
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 288,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 352
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 360,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 480
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 360,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 480
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 480,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 640
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 480,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 640
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 480,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 640
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 480,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 640
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 540,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 960
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 540,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 960
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 768,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1024
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 768,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1024
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 768,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1024
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 768,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1024
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 720,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 720,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 720,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : true,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 720,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 720,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 720,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : true,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 720,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 720,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 1080,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1440
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 1080,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1440
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 1080,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 1080,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 1440,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 1440,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 1440,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 1440,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 1440,
+    "isBinned" : true,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 1944,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 2592
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 1944,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 2592
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 2448,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 3264
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 2448,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 3264
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 2160,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 3840
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 2160,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 3840
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 2160,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : true,
+    "width" : 3840
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 2160,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 3840
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 2160,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 3840
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 2160,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3,
+      5
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : false,
+    "width" : 3840
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 3024,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 4032
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
+    "height" : 3024,
+    "isBinned" : false,
+    "isFront" : false,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 4032
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 144,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 192
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 144,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 192
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 288,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 352
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 288,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 352
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 360,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 480
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 360,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 480
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 480,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 3,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 640
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 480,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 3,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 640
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 480,
+    "isBinned" : true,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 3,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 640
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 480,
+    "isBinned" : true,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 3,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 640
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 540,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 960
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 540,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 960
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 768,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1024
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 768,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1024
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 720,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 3,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 720,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 3,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 720,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 3,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : false,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 720,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 3,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 720,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 3,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 720,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 3,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : false,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 720,
+    "isBinned" : true,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 3,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 720,
+    "isBinned" : true,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 3,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 720,
+    "isBinned" : true,
+    "isFront" : true,
+    "maxFPS" : 120,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 720,
+    "isBinned" : true,
+    "isFront" : true,
+    "maxFPS" : 120,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1280
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 1080,
+    "isBinned" : true,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 3,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1440
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 1080,
+    "isBinned" : true,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 3,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1440
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 3,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 3,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 3,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 3,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 3,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 1080,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 3,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 1080,
+    "isBinned" : true,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 3,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 1080,
+    "isBinned" : true,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 3,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 1080,
+    "isBinned" : true,
+    "isFront" : true,
+    "maxFPS" : 120,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 1080,
+    "isBinned" : true,
+    "isFront" : true,
+    "maxFPS" : 120,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 1440,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 3,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 1440,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 3,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 1440,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 3,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 1440,
+    "isBinned" : true,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 3,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 1440,
+    "isBinned" : true,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 3,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 1920
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 2316,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 3,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 3088
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 2316,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 3,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 3088
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 2316,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 3,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : false,
+    "width" : 3088
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 2160,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 3,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 3840
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 2160,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 3,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : true,
+    "width" : 3840
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 2160,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 3,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : true,
+    "width" : 3840
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 2160,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 3840
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 2160,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 3840
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 2160,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 60,
+    "minFPS" : 1,
+    "pixelFormat" : "x420",
+    "stabilizationModes" : [
+      1,
+      2,
+      3
+    ],
+    "supportsHLG" : true,
+    "supportsMultiCam" : false,
+    "width" : 3840
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 3024,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 3,
+    "pixelFormat" : "420v",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 4032
+  },
+  {
+    "deviceType" : "AVCaptureDeviceTypeBuiltInTrueDepthCamera",
+    "height" : 3024,
+    "isBinned" : false,
+    "isFront" : true,
+    "maxFPS" : 30,
+    "minFPS" : 3,
+    "pixelFormat" : "420f",
+    "stabilizationModes" : [
+
+    ],
+    "supportsHLG" : false,
+    "supportsMultiCam" : false,
+    "width" : 4032
+  }
+]
