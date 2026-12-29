@@ -2969,6 +2969,7 @@
     "width" : 1280
   },
   {
+    "cinematicMaxFPS" : 30,
     "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
     "height" : 1080,
     "isBinned" : false,
@@ -2988,6 +2989,7 @@
     "width" : 1920
   },
   {
+    "cinematicMaxFPS" : 30,
     "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
     "height" : 1080,
     "isBinned" : false,
@@ -3007,6 +3009,7 @@
     "width" : 1920
   },
   {
+    "cinematicMaxFPS" : 30,
     "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
     "height" : 1080,
     "isBinned" : false,
@@ -3117,6 +3120,7 @@
     "width" : 1920
   },
   {
+    "cinematicMaxFPS" : 30,
     "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
     "height" : 1920,
     "isBinned" : false,
@@ -3136,6 +3140,7 @@
     "width" : 1080
   },
   {
+    "cinematicMaxFPS" : 30,
     "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
     "height" : 1920,
     "isBinned" : false,
@@ -3155,6 +3160,7 @@
     "width" : 1080
   },
   {
+    "cinematicMaxFPS" : 30,
     "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
     "height" : 1920,
     "isBinned" : false,
@@ -3414,6 +3420,7 @@
     "width" : 1920
   },
   {
+    "cinematicMaxFPS" : 30,
     "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
     "height" : 2160,
     "isBinned" : false,
@@ -3433,6 +3440,7 @@
     "width" : 3840
   },
   {
+    "cinematicMaxFPS" : 30,
     "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
     "height" : 2160,
     "isBinned" : false,
@@ -3452,6 +3460,7 @@
     "width" : 3840
   },
   {
+    "cinematicMaxFPS" : 30,
     "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
     "height" : 2160,
     "isBinned" : false,
@@ -3528,6 +3537,7 @@
     "width" : 3840
   },
   {
+    "cinematicMaxFPS" : 30,
     "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
     "height" : 3840,
     "isBinned" : false,
@@ -3547,6 +3557,7 @@
     "width" : 2160
   },
   {
+    "cinematicMaxFPS" : 30,
     "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
     "height" : 3840,
     "isBinned" : false,
@@ -3566,6 +3577,7 @@
     "width" : 2160
   },
   {
+    "cinematicMaxFPS" : 30,
     "deviceType" : "AVCaptureDeviceTypeBuiltInUltraWideCamera",
     "height" : 3840,
     "isBinned" : false,
@@ -4147,6 +4159,7 @@
     "width" : 1440
   },
   {
+    "cinematicMaxFPS" : 30,
     "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
     "height" : 1080,
     "isBinned" : false,
@@ -4165,6 +4178,7 @@
     "width" : 1920
   },
   {
+    "cinematicMaxFPS" : 30,
     "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
     "height" : 1080,
     "isBinned" : false,
@@ -4183,6 +4197,7 @@
     "width" : 1920
   },
   {
+    "cinematicMaxFPS" : 30,
     "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
     "height" : 1080,
     "isBinned" : false,
@@ -4430,6 +4445,7 @@
     "width" : 3264
   },
   {
+    "cinematicMaxFPS" : 30,
     "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
     "height" : 2160,
     "isBinned" : false,
@@ -4448,6 +4464,7 @@
     "width" : 3840
   },
   {
+    "cinematicMaxFPS" : 30,
     "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
     "height" : 2160,
     "isBinned" : false,
@@ -4466,6 +4483,7 @@
     "width" : 3840
   },
   {
+    "cinematicMaxFPS" : 30,
     "deviceType" : "AVCaptureDeviceTypeBuiltInDualWideCamera",
     "height" : 2160,
     "isBinned" : false,
