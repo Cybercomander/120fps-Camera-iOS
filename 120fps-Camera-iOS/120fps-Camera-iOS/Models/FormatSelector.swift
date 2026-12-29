@@ -7,9 +7,10 @@ nonisolated enum FormatSelector {
     static func best(for configuration: CameraConfiguration, in formats: [FormatDescriptor]) -> FormatDescriptor? {
         let pixelFormats = configuration.hdr ? ["x420"] : ["420v", "420f"]
         let fps = Double(configuration.fps)
+        let lens = "AVCaptureDeviceTypeBuiltIn" + (configuration.ultraWide && !configuration.isFront ? "UltraWideCamera" : "WideAngleCamera")
         return formats
             .filter {
-                $0.deviceType == "AVCaptureDeviceTypeBuiltInWideAngleCamera" && $0.isFront == configuration.isFront
+                $0.deviceType == lens && $0.isFront == configuration.isFront
                     && $0.width == configuration.resolution.width && $0.height == configuration.resolution.height
                     && $0.minFPS <= fps && fps <= $0.maxFPS
                     && pixelFormats.contains($0.pixelFormat) && (!configuration.hdr || $0.supportsHLG)

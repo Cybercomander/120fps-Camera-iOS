@@ -20,4 +20,5 @@ nonisolated struct CameraConfiguration: Codable, Equatable, Sendable {
     var hdr = false
     var action = false
     var isFront = false
+    var ultraWide = false
 }

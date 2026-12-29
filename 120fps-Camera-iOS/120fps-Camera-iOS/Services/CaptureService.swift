@@ -1,0 +1,178 @@
+import AVFoundation
+
+nonisolated struct CaptureError: LocalizedError {
+    let errorDescription: String?
+    init(_ description: String) { errorDescription = description }
+}
+
+/// Marca QuickTime que pide reproducir a velocidad normal un video de alta frecuencia.
+nonisolated enum RecordingMetadata {
+    static func items(fps: Int) -> [AVMetadataItem] {
+        guard fps > 60 else { return [] }
+        let item = AVMutableMetadataItem()
+        item.identifier = .quickTimeMetadataFullFrameRatePlaybackIntent
+        item.value = NSNumber(value: UInt8(1))
+        item.dataType = kCMMetadataBaseDataType_UInt8 as String
+        return [item]
+    }
+}
+
+/// Patrón Fachada: único punto de la app que opera AVFoundation, en su propia cola serial.
+actor CaptureService {
+    private let queue = DispatchSerialQueue(label: "camera.capture")
+    nonisolated var unownedExecutor: UnownedSerialExecutor { queue.asUnownedSerialExecutor() }
+
+    nonisolated(unsafe) let session = AVCaptureSession()
+    private let movieOutput = AVCaptureMovieFileOutput()
+    private var device: AVCaptureDevice?
+    private var rotation: AVCaptureDevice.RotationCoordinator?
+    private var delegate: RecordingDelegate?
+
+    private struct Camera {
+        let device: AVCaptureDevice
+        let format: AVCaptureDevice.Format
+        let descriptor: FormatDescriptor
+    }
+
+    private lazy var cameras: [Camera] = AVCaptureDevice.DiscoverySession(
+        deviceTypes: [.builtInWideAngleCamera, .builtInUltraWideCamera], mediaType: .video, position: .unspecified
+    ).devices.flatMap { device in
+        device.formats.map {
+            Camera(device: device, format: $0,
+                   descriptor: FormatDescriptor($0, deviceType: device.deviceType, isFront: device.position == .front))
+        }
+    }
+
+    func formats() -> [FormatDescriptor] { cameras.map(\.descriptor) }
+
+    // MARK: - Configuración
+
+    /// Orden obligatorio: entradas y salida, formato, color, duración de fotograma, códec y estabilización.
+    func apply(_ requested: CameraConfiguration) throws -> (configuration: CameraConfiguration, notice: String?) {
+        let descriptors = formats()
+        let (configuration, notice) = FormatSelector.resolve(requested, in: descriptors)
+        guard let wanted = FormatSelector.best(for: configuration, in: descriptors),
+              let camera = cameras.first(where: { $0.descriptor == wanted }) else {
+            throw CaptureError(notice ?? "Este ajuste no está disponible en este iPhone.")
+        }
+        try configure(camera, configuration)
+
+        if let connection = movieOutput.connection(with: .video) {
+            let codec: AVVideoCodecType = configuration.codec == .h264 ? .h264 : .hevc
+            if movieOutput.availableVideoCodecTypes.contains(codec) {
+                movieOutput.setOutputSettings([AVVideoCodecKey: codec], for: connection)
+            }
+            let mode: AVCaptureVideoStabilizationMode = configuration.action ? .cinematicExtendedEnhanced : .standard
+            connection.preferredVideoStabilizationMode = camera.format.isVideoStabilizationModeSupported(mode) ? mode : .off
+        }
+        device = camera.device
+        rotation = AVCaptureDevice.RotationCoordinator(device: camera.device, previewLayer: nil)
+        return (configuration, notice)
+    }
+
+    private func configure(_ camera: Camera, _ configuration: CameraConfiguration) throws {
+        session.beginConfiguration()
+        defer { session.commitConfiguration() }
+        session.inputs.forEach(session.removeInput)
+        session.sessionPreset = .inputPriority
+        session.automaticallyConfiguresCaptureDeviceForWideColor = false
+
+        let video = try AVCaptureDeviceInput(device: camera.device)
+        guard session.canAddInput(video) else { throw CaptureError("No se puede usar la cámara.") }
+        session.addInput(video)
+        addMicrophone()
+        if !session.outputs.contains(movieOutput) {
+            guard session.canAddOutput(movieOutput) else { throw CaptureError("No se puede grabar video.") }
+            session.addOutput(movieOutput)
+            movieOutput.minFreeDiskSpaceLimit = 500_000_000
+        }
+
+        let device = camera.device
+        try device.lockForConfiguration()
+        defer { device.unlockForConfiguration() }
+        device.activeFormat = camera.format
+        if camera.format.isVideoHDRSupported {
+            device.automaticallyAdjustsVideoHDREnabled = false
+            device.isVideoHDREnabled = false
+        }
+        let colorSpace: AVCaptureColorSpace = configuration.hdr ? .HLG_BT2020 : .sRGB
+        if camera.format.supportedColorSpaces.contains(colorSpace) { device.activeColorSpace = colorSpace }
+        let duration = CMTime(value: 1, timescale: CMTimeScale(configuration.fps))
+        device.activeVideoMinFrameDuration = duration
+        device.activeVideoMaxFrameDuration = duration
+    }
+
+    /// Audio espacial y reducción de viento cuando el micrófono los admite.
+    private func addMicrophone() {
+        guard AVCaptureDevice.authorizationStatus(for: .audio) == .authorized,
+              let microphone = AVCaptureDevice.default(for: .audio),
+              let audio = try? AVCaptureDeviceInput(device: microphone), session.canAddInput(audio) else { return }
+        session.addInput(audio)
+        if audio.isMultichannelAudioModeSupported(.firstOrderAmbisonics) {
+            audio.multichannelAudioMode = .firstOrderAmbisonics
+            if audio.isWindNoiseRemovalSupported { audio.isWindNoiseRemovalEnabled = true }
+        }
+    }
+
+    func start() { if !session.isRunning { session.startRunning() } }
+
+    // MARK: - Grabación
+
+    /// Devuelve el archivo cuando la grabación termina, sea por el usuario o por el sistema.
+    func record(to url: URL, fps: Int) async throws -> URL {
+        guard session.isRunning, let connection = movieOutput.connection(with: .video), connection.isActive else {
+            throw CaptureError("La cámara no está lista.")
+        }
+        if let angle = rotation?.videoRotationAngleForHorizonLevelCapture, connection.isVideoRotationAngleSupported(angle) {
+            connection.videoRotationAngle = angle
+        }
+        movieOutput.metadata = RecordingMetadata.items(fps: fps)
+        return try await withCheckedThrowingContinuation { continuation in
+            let delegate = RecordingDelegate(continuation)
+            self.delegate = delegate
+            movieOutput.startRecording(to: url, recordingDelegate: delegate)
+        }
+    }
+
+    func finishRecording() { movieOutput.stopRecording() }
+    func pause() { movieOutput.pauseRecording() }
+    func resume() { movieOutput.resumeRecording() }
+    func recordedSeconds() -> Double {
+        let seconds = movieOutput.recordedDuration.seconds
+        return seconds.isFinite ? seconds : 0
+    }
+
+    // MARK: - Controles del dispositivo
+
+    func setZoom(_ factor: Double) {
+        withLock { $0.videoZoomFactor = min(max(factor, $0.minAvailableVideoZoomFactor), $0.maxAvailableVideoZoomFactor) }
+    }
+
+    func setTorch(_ mode: AVCaptureDevice.TorchMode) {
+        withLock { if $0.hasTorch, $0.isTorchModeSupported(mode) { $0.torchMode = mode } }
+    }
+
+    func setExposureBias(_ bias: Float) {
+        withLock { $0.setExposureTargetBias(min(max(bias, $0.minExposureTargetBias), $0.maxExposureTargetBias), completionHandler: nil) }
+    }
+
+    /// Enfoca y expone en un punto en coordenadas del dispositivo (0 a 1).
+    func focus(at point: CGPoint) {
+        withLock {
+            if $0.isFocusPointOfInterestSupported, $0.isFocusModeSupported(.continuousAutoFocus) {
+                $0.focusPointOfInterest = point
+                $0.focusMode = .continuousAutoFocus
+            }
+            if $0.isExposurePointOfInterestSupported, $0.isExposureModeSupported(.continuousAutoExposure) {
+                $0.exposurePointOfInterest = point
+                $0.exposureMode = .continuousAutoExposure
+            }
+        }
+    }
+
+    private func withLock(_ change: (AVCaptureDevice) -> Void) {
+        guard let device, (try? device.lockForConfiguration()) != nil else { return }
+        change(device)
+        device.unlockForConfiguration()
+    }
+}

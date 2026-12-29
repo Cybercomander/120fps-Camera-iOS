@@ -27,6 +27,11 @@ struct FormatSelectorTests {
         #expect(format.deviceType.hasSuffix("WideAngleCamera") && !format.deviceType.hasSuffix("UltraWideCamera"))
     }
 
+    @Test func ultraWideReaches120() throws {
+        let format = try #require(FormatSelector.best(for: CameraConfiguration(ultraWide: true), in: iphone17()))
+        #expect(format.deviceType.hasSuffix("UltraWideCamera") && format.maxFPS == 120)
+    }
+
     @Test func defaultNeedsNoChanges() throws {
         let result = FormatSelector.resolve(CameraConfiguration(), in: try iphone17())
         #expect(result.configuration == CameraConfiguration())

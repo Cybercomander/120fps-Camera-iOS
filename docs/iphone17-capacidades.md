@@ -33,7 +33,10 @@ Medido el 29/12/2026 con `-probe`: clips de 4 a 10 s, escenas en movimiento, tem
 - Intervalos: casi todos de 8.33 ms, con algunos aislados de 8.75 ms. No son pérdidas; por eso el promedio es 119.94.
 - Existen formatos 1080p a 240 fps (fuera del alcance de esta versión).
 
+## Velocidad de reproducción (confirmado en Fotos)
+
+Con `full-frame-rate-playback-intent=1` el clip se ve a velocidad normal; sin la marca, en cámara lenta.
+
 ## Pendiente
 
-- Confirmar en Fotos que el clip con `full-frame-rate-playback-intent=1` se reproduce a velocidad normal.
 - Clips largos (60 s y 5 min) y temperatura: verificación final.
