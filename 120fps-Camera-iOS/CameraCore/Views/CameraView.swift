@@ -35,7 +35,6 @@ struct CameraView: View {
         .onCameraCaptureEvent { if $0.phase == .ended { model.toggleRecording() } }
         .sheet(isPresented: $showsReview) { ClipReviewView(model: model) }
         .task {
-            UIApplication.shared.isIdleTimerDisabled = true
             UIDevice.current.beginGeneratingDeviceOrientationNotifications()
             await model.start()
         }

@@ -316,13 +316,17 @@ final class CameraModel {
 
     /// Tiempo extra para guardar el clip si la app pasa a segundo plano.
     private func beginBackgroundTask() {
+        #if !CAPTURE_EXTENSION // Las extensiones no tienen `UIApplication.shared`.
         backgroundTask = UIApplication.shared.beginBackgroundTask { [weak self] in self?.endBackgroundTask() }
+        #endif
     }
 
     private func endBackgroundTask() {
+        #if !CAPTURE_EXTENSION
         guard backgroundTask != .invalid else { return }
         UIApplication.shared.endBackgroundTask(backgroundTask)
         backgroundTask = .invalid
+        #endif
     }
 
     private static func thumbnail(of url: URL) async -> UIImage? {

@@ -15,10 +15,13 @@ struct _20fps_Camera_iOSApp: App {
             if ProcessInfo.processInfo.environment["XCTestConfigurationFilePath"] != nil {
                 // Las pruebas usan la cámara directamente y fallan si la app deja la pantalla.
                 Text("Prueba en curso.\nNo toques ni bloquees el iPhone.").font(.title).multilineTextAlignment(.center)
-            } else { CameraView() }
+            } else { camera }
             #else
-            CameraView()
+            camera
             #endif
         }
     }
+
+    /// La pantalla no se apaga mientras se usa la cámara.
+    private var camera: some View { CameraView().onAppear { UIApplication.shared.isIdleTimerDisabled = true } }
 }
