@@ -38,19 +38,19 @@ nonisolated enum ClipValidator {
         }
         let descriptions = try await track.load(.formatDescriptions)
         let reader = try AVAssetReader(asset: asset)
-        let output = AVAssetReaderTrackOutput(track: track, outputSettings: nil)
-        reader.add(output)
-        guard reader.startReading() else { throw reader.error ?? CocoaError(.fileReadUnknown) }
+        let provider = reader.outputProvider(for: AVAssetReaderTrackOutput(track: track, outputSettings: nil))
+        try reader.start()
 
         var timestamps: [Double] = []
-        while let buffer = output.copyNextSampleBuffer() {
-            for index in 0..<CMSampleBufferGetNumSamples(buffer) {
-                var timing = CMSampleTimingInfo()
-                guard CMSampleBufferGetSampleTimingInfo(buffer, at: index, timingInfoOut: &timing) == noErr else { continue }
-                timestamps.append(timing.presentationTimeStamp.seconds)
+        while let sample = try await provider.next() {
+            sample.withUnsafeSampleBuffer { buffer in
+                for index in 0..<CMSampleBufferGetNumSamples(buffer) {
+                    var timing = CMSampleTimingInfo()
+                    guard CMSampleBufferGetSampleTimingInfo(buffer, at: index, timingInfoOut: &timing) == noErr else { continue }
+                    timestamps.append(timing.presentationTimeStamp.seconds)
+                }
             }
         }
-        if reader.status == .failed { throw reader.error ?? CocoaError(.fileReadUnknown) }
 
         var report = analyze(timestamps: timestamps, nominalFPS: nominalFPS)
         if let description = descriptions.first {
