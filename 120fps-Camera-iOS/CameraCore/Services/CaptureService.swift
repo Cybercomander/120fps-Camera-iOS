@@ -244,7 +244,7 @@ actor CaptureService: CameraEngine {
     }
 
     /// Al grabar video va sin sonido de obturador, para que no quede en el audio.
-    func takePhoto() async throws -> Data {
+    func takePhoto() async throws -> PhotoCapture {
         let turn = await Horizon.shared.turn
         guard photoDelegate == nil, let connection = photoOutput.connection(with: .video), connection.isActive else {
             throw CaptureError("La foto no está disponible.")

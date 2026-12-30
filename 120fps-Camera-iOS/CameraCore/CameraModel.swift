@@ -39,7 +39,7 @@ final class CameraModel {
     private var eventsTask: Task<Void, Never>?
     private var stopReason: String?
     private var pressure = ThermalPolicy.normal
-    private var photoTask: Task<Data, Error>?
+    private var photoTask: Task<PhotoCapture, Error>?
     private var formats: [FormatDescriptor] = []
     private var isApplying = false
     private static let configurationKey = "configuration"
@@ -417,13 +417,13 @@ final class CameraModel {
             let endBackgroundTime = backgroundTime()
             defer { endBackgroundTime() }
             defer { isTakingPhoto = false }
-            guard let data = try? await capture.value else {
+            guard let photo = try? await capture.value else {
                 notice = "No se pudo tomar la foto."
                 return
             }
             do {
-                try await store.savePhoto(data)
-                lastPhoto = UIImage(data: data)
+                try await store.savePhoto(photo)
+                lastPhoto = UIImage(data: photo.data)
                 if !isRecording, let small = await lastPhoto?.byPreparingThumbnail(ofSize: CGSize(width: 200, height: 200)) { thumbnail = small }
                 notice = "Foto guardada."
             } catch {
@@ -496,7 +496,7 @@ final class CameraModel {
     /// Borra los videos y fotos que no se pudieron guardar. La interfaz pide confirmación antes.
     func discardPending() {
         guard state == .ready, !isSaving, !isTakingPhoto else { return }
-        store.pending().forEach { try? FileManager.default.removeItem(at: $0) }
+        store.pending().forEach(store.remove)
         pendingCount = store.pending().count
     }
 

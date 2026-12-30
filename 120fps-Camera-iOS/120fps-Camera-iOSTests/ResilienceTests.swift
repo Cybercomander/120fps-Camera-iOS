@@ -69,9 +69,9 @@ private actor FakeRecorder: ClipRecorder {
     }
 
     func recordedSeconds() -> Double { 0 }
-    func takePhoto() async throws -> Data {
+    func takePhoto() async throws -> PhotoCapture {
         try await Task.sleep(for: photoDelay)
-        return Data("foto".utf8)
+        return PhotoCapture(data: Data("foto".utf8))
     }
 }
 
@@ -159,7 +159,7 @@ struct CameraModelResilienceTests {
         let recorder = FakeRecorder()
         let saved = AsyncStream<Data>.makeStream()
         var store = try store()
-        store.photoSaver = { saved.continuation.yield($0) }
+        store.photoSaver = { saved.continuation.yield($0.data) }
         let model = CameraModel(recorder: recorder, store: store, state: .ready)
         await startRecording(model)
         model.takePhoto()

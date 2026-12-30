@@ -1,15 +1,22 @@
 import Foundation
 import Photos
+import UniformTypeIdentifiers
 
 /// Carpeta de videos y fotos. Un archivo solo sale de `pendingFolder` cuando Fotos confirma que lo guardó.
 nonisolated struct ClipStore: Sendable {
     let pendingFolder: URL
     let lastClip: URL
     let saver: @Sendable (URL) async throws -> Void
-    var photoSaver: @Sendable (Data) async throws -> Void = { data in
+    var photoSaver: @Sendable (PhotoCapture) async throws -> Void = { photo in
         try await requirePhotosPermission()
         try await PHPhotoLibrary.shared().performChanges {
-            PHAssetCreationRequest.forAsset().addResource(with: .photo, data: data, options: nil)
+            let request = PHAssetCreationRequest.forAsset()
+            request.addResource(with: photo.isProxy ? .photoProxy : .photo, data: photo.data, options: nil)
+            guard let movie = photo.livePhoto else { return }
+            // La extensión propia no dice que es un video: se declara el tipo.
+            let options = PHAssetResourceCreationOptions()
+            options.uniformTypeIdentifier = UTType.quickTimeMovie.identifier
+            request.addResource(with: .pairedVideo, fileURL: movie, options: options)
         }
     }
 
@@ -41,8 +48,10 @@ nonisolated struct ClipStore: Sendable {
         return pendingFolder.appending(path: "\(UUID().uuidString).\(type)")
     }
 
-    private static let photoType = "heic"
-    static func isPhoto(_ url: URL) -> Bool { url.pathExtension == photoType }
+    private static let photoType = "heic", proxyType = "proxy", liveType = "live"
+    static func isPhoto(_ url: URL) -> Bool { url.pathExtension == photoType || url.pathExtension == proxyType }
+    /// El video Live comparte el nombre de su foto. Su extensión evita confundirlo con un clip.
+    private static func companion(of url: URL) -> URL { url.deletingPathExtension().appendingPathExtension(liveType) }
     private static func isCapture(_ url: URL) -> Bool { url.pathExtension == "mov" || isPhoto(url) }
 
     /// Videos y fotos sin guardar, incluidos los que dejó un cierre inesperado de la app.
@@ -59,11 +68,32 @@ nonisolated struct ClipStore: Sendable {
             // Si no se puede leer, no se sabe si hay clips: se conserva para el siguiente intento.
             guard let files = try? FileManager.default.contentsOfDirectory(at: folder, includingPropertiesForKeys: nil) else { continue }
             let clips = files.filter(Self.isCapture)
-            let moved = clips.filter { (try? FileManager.default.moveItem(at: $0, to: newURL(extension: $0.pathExtension))) != nil }.count
+            let moved = clips.filter(adopt).count
             adopted += moved
             if moved == clips.count { try? await release(folder) }
         }
         return adopted
+    }
+
+    /// Mueve primero el video Live: si la foto falla, el par regresa completo a su carpeta.
+    private func adopt(_ clip: URL) -> Bool {
+        let files = FileManager.default
+        let target = newURL(extension: clip.pathExtension)
+        let (movie, movieTarget) = (Self.companion(of: clip), Self.companion(of: target))
+        do {
+            if files.fileExists(atPath: movie.path) { try files.moveItem(at: movie, to: movieTarget) }
+            try files.moveItem(at: clip, to: target)
+            return true
+        } catch {
+            try? files.moveItem(at: movieTarget, to: movie)
+            return false
+        }
+    }
+
+    /// Borra una captura con su video Live. La foto va primero, para que un cierre a la mitad no la guarde dos veces.
+    func remove(_ url: URL) {
+        try? FileManager.default.removeItem(at: url)
+        if Self.isPhoto(url) { try? FileManager.default.removeItem(at: Self.companion(of: url)) }
     }
 
     /// Guarda en Fotos y conserva una sola copia local para la revisión.
@@ -81,14 +111,21 @@ nonisolated struct ClipStore: Sendable {
     }
 
     /// La foto se escribe antes de enviarla: si Fotos falla o la app se cierra, queda pendiente.
-    func savePhoto(_ data: Data) async throws {
-        let url = newURL(extension: Self.photoType)
-        try data.write(to: url)
-        try await savePhoto(at: url)
+    func savePhoto(_ photo: PhotoCapture) async throws { try await savePhoto(at: store(photo)) }
+
+    /// Deja la foto en pendientes, sin enviarla a Fotos.
+    func store(_ photo: PhotoCapture) throws -> URL {
+        let url = newURL(extension: photo.isProxy ? Self.proxyType : Self.photoType)
+        // Sin su video, la foto se guarda igual.
+        if let movie = photo.livePhoto { try? FileManager.default.moveItem(at: movie, to: Self.companion(of: url)) }
+        try photo.data.write(to: url)
+        return url
     }
 
     func savePhoto(at url: URL) async throws {
-        try await photoSaver(Data(contentsOf: url))
-        try? FileManager.default.removeItem(at: url)
+        let movie = Self.companion(of: url)
+        try await photoSaver(PhotoCapture(data: Data(contentsOf: url), isProxy: url.pathExtension == Self.proxyType,
+                                          livePhoto: FileManager.default.fileExists(atPath: movie.path) ? movie : nil))
+        remove(url)
     }
 }

@@ -260,7 +260,7 @@ actor DualCaptureService: CameraEngine {
     // MARK: - Foto
 
     /// Toma ambas cámaras y las une. Sin sonido de obturador al grabar, para que no quede en el video.
-    func takePhoto() async throws -> Data {
+    func takePhoto() async throws -> PhotoCapture {
         let position = await Horizon.shared.turn
         guard photoDelegates.isEmpty, session.isRunning, let back, let front else { throw CaptureError("La foto no está disponible.") }
         defer { photoDelegates = [] }
@@ -271,7 +271,8 @@ actor DualCaptureService: CameraEngine {
         let second = try await capture(front.photo)
         // Fuera de la cola de captura, para no retrasar los fotogramas del video.
         let corner = corner
-        return try await Task.detached { try PiPCompositor().photo(back: first, front: second, corner: corner, orientation: orientation) }.value
+        let photo = try await Task.detached { try PiPCompositor().photo(back: first, front: second, corner: corner, orientation: orientation) }.value
+        return PhotoCapture(data: photo)
     }
 
     private func capture(_ output: AVCapturePhotoOutput) async throws -> Data {
@@ -283,7 +284,7 @@ actor DualCaptureService: CameraEngine {
             let delegate = PhotoDelegate(continuation)
             photoDelegates.append(delegate)
             output.capturePhoto(with: settings, delegate: delegate)
-        }
+        }.data
     }
 
     // MARK: - Controles: actúan sobre la cámara trasera

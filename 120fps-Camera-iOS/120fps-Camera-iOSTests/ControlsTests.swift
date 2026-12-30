@@ -90,7 +90,7 @@ struct CameraControlButtonTests {
         let recording = Task { try await service.record(to: url, fps: 120) }
         for _ in 0..<3 {
             try await Task.sleep(for: .seconds(2))
-            #expect(try await service.takePhoto().count > 10_000)
+            #expect(try await service.takePhoto().data.count > 10_000)
         }
         try await Task.sleep(for: .seconds(2))
         await service.finishRecording()
@@ -152,7 +152,7 @@ struct CameraControlButtonTests {
         let recording = Task { try await dual.record(to: url, fps: 60) }
         for _ in 0..<3 {
             try await Task.sleep(for: .seconds(4))
-            let data = try await dual.takePhoto()
+            let data = try await dual.takePhoto().data
             let photo = try #require(CIImage(data: data))
             print("DUAL-REAL foto \(photo.extent.size)")
             #expect(min(photo.extent.width, photo.extent.height) > 1_080, "Más detalle que un fotograma del video")
@@ -223,7 +223,7 @@ struct CameraControlButtonTests {
         _ = try await recording.value
         let report = try await ClipValidator.validate(url: url, nominalFPS: 30)
         let tracks = try await AVURLAsset(url: url).load(.tracks).map(\.mediaType.rawValue)
-        print("CINE-REAL frontal=\(isFront) \(report) pistas=\(tracks) foto=\(photo?.count ?? 0)")
+        print("CINE-REAL frontal=\(isFront) \(report) pistas=\(tracks) foto=\(photo?.data.count ?? 0)")
         #expect(report.droppedFrames == 0 && report.effectiveFPS > 29.9)
         #expect(tracks.count > 2, "Sin la pista de profundidad, Fotos no puede cambiar el enfoque")
     }
@@ -233,7 +233,7 @@ struct CameraControlButtonTests {
             _ = try await service.apply(configuration)
             await service.start()
             try await Task.sleep(for: .seconds(1))
-            let photo = try #require(CIImage(data: try await service.takePhoto()))
+            let photo = try #require(CIImage(data: try await service.takePhoto().data))
             print("MODOFOTO-REAL \(photo.extent.size) frontal=\(configuration.isFront) .5=\(configuration.ultraWide) admite=\(service.session.inputs.compactMap { ($0 as? AVCaptureDeviceInput)?.device.activeFormat.supportedMaxPhotoDimensions.map(\.width) })")
             #expect(photo.extent.width * photo.extent.height > 10_000_000)
         }
