@@ -15,6 +15,11 @@ nonisolated struct FormatDescriptor: Codable, Equatable, Sendable {
     var supportsMultiCam: Bool
     /// Sin valor si el formato no admite video cinemático.
     var cinematicMaxFPS: Double?
+    /// Sin valor en mediciones anteriores a estos campos.
+    var supportsSpatial: Bool?
+    var supportsAutoFPS: Bool?
+    var supportsFocusTracking: Bool?
+    var supportsSmartFraming: Bool?
 }
 
 nonisolated extension FormatDescriptor {
@@ -34,6 +39,10 @@ nonisolated extension FormatDescriptor {
                   supportsHLG: format.supportedColorSpaces.contains(.HLG_BT2020),
                   stabilizationModes: modes.filter(format.isVideoStabilizationModeSupported).map(\.rawValue),
                   supportsMultiCam: format.isMultiCamSupported,
-                  cinematicMaxFPS: format.isCinematicVideoCaptureSupported ? format.videoFrameRateRangeForCinematicVideo?.maxFrameRate : nil)
+                  cinematicMaxFPS: format.isCinematicVideoCaptureSupported ? format.videoFrameRateRangeForCinematicVideo?.maxFrameRate : nil,
+                  supportsSpatial: format.isSpatialVideoCaptureSupported,
+                  supportsAutoFPS: format.isAutoVideoFrameRateSupported,
+                  supportsFocusTracking: format.isContinuousAutoFocusTrackingSupported,
+                  supportsSmartFraming: format.isSmartFramingSupported)
     }
 }

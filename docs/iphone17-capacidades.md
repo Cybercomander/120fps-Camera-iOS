@@ -31,7 +31,6 @@ Medido el 29/12/2026 con una herramienta temporal (`FormatProbe`, en el historia
 - A 120 fps cada lente se usa por separado: ".5" solo cambia cuando no se graba.
 - HDR, 4K y Acción se ven atenuados a 120 fps, con el motivo.
 - Intervalos: casi todos de 8.33 ms, con algunos aislados de 8.75 ms. No son pérdidas; por eso el promedio es 119.94.
-- Existen formatos 1080p a 240 fps (fuera del alcance de esta versión).
 
 ## Dos cámaras a la vez, 1080p a 60 fps
 
@@ -70,6 +69,32 @@ Las cámaras gran angular y ultra gran angular traseras por separado no lo admit
 ## Velocidad de reproducción (confirmado en Fotos)
 
 Con `full-frame-rate-playback-intent=1` el clip se ve a velocidad normal; sin la marca, en cámara lenta.
+
+## Fotos
+
+Medido con el preajuste `.photo` y calidad máxima.
+
+| Cámara | Tamaños que entrega | Profundidad | Zoom con profundidad |
+|---|---|---|---|
+| Trasera dual virtual | 12 MP; 24 MP en diferido | Sí | 2 a 6 (1× a 3× en pantalla) |
+| Gran angular y ultra gran angular traseras | 12 y 48 MP | No | |
+| Frontal ultra gran angular | 12 MP; 18 MP en diferido; proporción 3:4 o 4:3 | Sí | 1 a 1.58 |
+| TrueDepth | 12 MP | Sí | 1 a 1.3 |
+
+- **24 y 18 MP** solo salen con `isAutoDeferredPhotoDeliveryEnabled`: la app recibe una foto provisional de 12 MP y Fotos termina la grande. Sin esa opción, iOS entrega 12 MP aunque se pidan 24.
+- **Tiempo por foto:** 12 MP en 0.9 a 1.9 s con calidad máxima; 48 MP en 1.2 a 1.4 s.
+- **Ráfaga** con prioridad de velocidad: casi todas en 0.14 s; una tardó 2.25 s.
+- **Retrato:** Fotos rechaza (error 3300) guardar original, desenfocada y ajuste en un solo elemento. Se guarda la imagen ya desenfocada.
+- **Seguimiento de enfoque de iOS 27:** ninguno de los 325 formatos lo admite.
+
+## Cámara lenta y video espacial
+
+| Clip | FPS efectivos | Perdidos | Nota |
+|---|---|---|---|
+| 1080p 240, sin estabilizar | 239.48 | 0 | iOS solo ofrece HEVC |
+| 1080p 240, estabilización estándar | 239.49 | 0 | La cinemática no existe a 240 |
+| Espacial 1080p 30 | 30.00 | 0 | Cámara dual virtual, estabilización cinemática |
+| 1080p 120 con salida de metadatos | 119.95 | 0 | |
 
 ## Pendiente
 
