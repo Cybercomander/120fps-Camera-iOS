@@ -13,6 +13,8 @@ final class CameraModel {
     private(set) var torch = AVCaptureDevice.TorchMode.off
     private(set) var seconds = 0.0
     private(set) var lastClip: URL?
+    /// Velocidad de reproducción del último clip: menor que 1 en cámara lenta.
+    private(set) var lastClipRate: Float = 1
     private(set) var report: ClipReport?
     private(set) var thumbnail: UIImage?
     private(set) var pendingCount = 0
@@ -167,9 +169,27 @@ final class CameraModel {
             notice = "Este iPhone no puede usar dos cámaras a la vez."
             return
         }
-        if !configuration.dual { notice = "Captura dual graba en 1080p a 60 fps." }
+        if !configuration.isDual { notice = "Captura dual graba en 1080p a 60 fps." }
         zoom = 1
-        update { $0.dual.toggle(); $0.isFront = false; $0.ultraWide = false }
+        update { $0.dual = !$0.isDual; $0.kind = .normal; $0.isFront = false; $0.ultraWide = false }
+    }
+
+    /// Motivo por el que FORMATO no se puede cambiar; sin valor si se puede.
+    var fixedFormat: String? {
+        guard configuration.mode == .video else { return nil }
+        return switch configuration.kind {
+        case .slow: "Cámara lenta graba en 1080p. Los fps se eligen en TIPO."
+        case .spatial: "El video espacial graba en 1080p a 30 fps."
+        default: nil
+        }
+    }
+
+    func setKind(_ kind: VideoKind) {
+        guard state == .ready, !isApplying, configuration.mode == .video, kind != configuration.kind else { return }
+        if kind != .normal, configuration.dual { notice = "Captura dual se apagó: solo graba video normal." }
+        if kind == .spatial { notice = "Gira el iPhone en horizontal para grabar en espacial." }
+        zoom = 1
+        update { $0.kind = kind; $0.dual = false; $0.ultraWide = false }
     }
 
     /// Se puede mover también mientras se graba.
@@ -324,8 +344,8 @@ final class CameraModel {
     }
 
     func toggleAction() {
-        guard configuration.mode == .video, !configuration.isDual else {
-            notice = "Acción no está disponible en \(configuration.isDual ? "captura dual" : configuration.mode.title)."
+        guard configuration.mode == .video, !configuration.isDual, configuration.kind == .normal else {
+            notice = "Acción no está disponible en \(configuration.isDual ? "captura dual" : configuration.kind.title)."
             return
         }
         let enable = !configuration.action
@@ -339,6 +359,10 @@ final class CameraModel {
     func flipCamera() {
         guard !configuration.isDual else {
             notice = "Captura dual ya usa ambas cámaras."
+            return
+        }
+        guard !configuration.isSpatial else {
+            notice = "El video espacial usa los dos lentes traseros."
             return
         }
         zoom = 1
@@ -401,6 +425,10 @@ final class CameraModel {
                 notice = "El iPhone está muy caliente. Espera a que se enfríe para grabar."
                 return
             }
+            guard !configuration.isSpatial || ![.portrait, .upsideDown].contains(Horizon.shared.turn) else {
+                notice = "Gira el iPhone en horizontal."
+                return
+            }
             move(.starting)
             stopReason = nil
             recordingTask = Task { await record() }
@@ -438,6 +466,7 @@ final class CameraModel {
             exposureBias = bias
             focusBias = 0
         case .frameRate(let fps): setFrameRate(fps)
+        case .hint(let text): if notice == nil { notice = text }
         case .framed(let isLandscape, let zoom):
             guard configuration.framing == .auto else { return }
             suggestsLandscape = isLandscape
@@ -568,6 +597,7 @@ final class CameraModel {
         let url = store.newClipURL()
         var hasClip = false
         let fps = configuration.effective.fps
+        let clipRate: Float = configuration.mode == .video && configuration.kind == .slow ? 30 / Float(fps) : 1
         move(.recording)
         let endBackgroundTime = backgroundTime()
         defer { endBackgroundTime() }
@@ -584,6 +614,7 @@ final class CameraModel {
             hasClip = true
             report = nil
             lastClip = url
+            lastClipRate = clipRate
             lastPhoto = nil
             thumbnail = await Self.thumbnail(of: url)
             lastClip = try await store.save(url)

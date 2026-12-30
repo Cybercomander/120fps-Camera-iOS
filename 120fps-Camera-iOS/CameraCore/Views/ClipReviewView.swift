@@ -36,7 +36,10 @@ struct ClipReviewView: View {
                 }
             }
             .padding(.bottom)
-            .task(id: model.lastClip) { player = model.lastClip.map { AVPlayer(url: $0) } }
+            .task(id: model.lastClip) { 
+                player = model.lastClip.map { AVPlayer(url: $0) }
+                player?.defaultRate = model.lastClipRate
+            }
             .toolbar { Button("Listo") { dismiss() } }
         }
     }

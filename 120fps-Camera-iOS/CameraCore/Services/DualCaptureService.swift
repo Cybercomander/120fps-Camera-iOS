@@ -5,7 +5,6 @@ import CoreImage
 actor DualCaptureService: CameraEngine {
     private static let canvas = CGSize(width: 1080, height: 1920)
     private static let fps = 60
-    private static let minimumFreeSpace = 500_000_000
 
     private let queue = DispatchSerialQueue(label: "camera.dual", qos: .userInteractive)
     nonisolated var unownedExecutor: UnownedSerialExecutor { queue.asUnownedSerialExecutor() }
@@ -189,14 +188,7 @@ actor DualCaptureService: CameraEngine {
         framesUntilSpaceCheck -= 1
         guard framesUntilSpaceCheck <= 0 else { return }
         framesUntilSpaceCheck = Self.fps
-        if !Self.hasSpace(for: writer.url) { end(notice: "Poco espacio: la grabación se detuvo.") }
-    }
-
-    private static func hasSpace(for url: URL) -> Bool {
-        // Una URL nueva evita el valor que conserva la anterior.
-        let folder = URL(fileURLWithPath: url.deletingLastPathComponent().path)
-        guard let free = try? folder.resourceValues(forKeys: [.volumeAvailableCapacityKey]).volumeAvailableCapacity else { return true }
-        return free >= minimumFreeSpace
+        if !writer.url.hasSpaceToRecord { end(notice: "Poco espacio: la grabación se detuvo.") }
     }
 
     /// Reloj de las marcas de tiempo de ambas cámaras y del micrófono.
@@ -207,7 +199,7 @@ actor DualCaptureService: CameraEngine {
     func record(to url: URL, fps: Int) async throws -> RecordingEnd {
         let position = await Horizon.shared.turn
         guard session.isRunning, let back, ending == nil else { throw CaptureError("La cámara no está lista.") }
-        guard Self.hasSpace(for: url) else { throw CaptureError("No hay espacio suficiente para grabar.") }
+        guard url.hasSpaceToRecord else { throw CaptureError("No hay espacio suficiente para grabar.") }
         guard let settings = back.video.recommendedVideoSettings(forVideoCodecType: codec, assetWriterOutputFileType: .mov) else {
             throw CaptureError("No se puede grabar video.")
         }

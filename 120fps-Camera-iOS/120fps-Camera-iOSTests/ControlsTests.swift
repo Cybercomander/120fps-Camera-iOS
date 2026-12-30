@@ -255,6 +255,50 @@ struct CameraControlButtonTests {
         #expect(ultraWide.photo.data.starts(with: [0xFF, 0xD8]), "JPEG")
     }
 
+    /// Graba con los ajustes dados y mide el archivo.
+    private func record(seconds: Double, _ change: (inout CameraConfiguration) -> Void, check: (URL) async throws -> Void = { _ in }) async throws -> ClipReport {
+        var configuration = CameraConfiguration()
+        change(&configuration)
+        configuration = configuration.effective
+        _ = try await service.apply(configuration)
+        await service.start()
+        await service.setZoom(ZoomPlan(display: 1, isRecording: false, configuration).factor)
+        try await Task.sleep(for: .seconds(1))
+        let url = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).mov")
+        defer { try? FileManager.default.removeItem(at: url) }
+        let recording = Task { try await service.record(to: url, fps: configuration.fps) }
+        try await Task.sleep(for: .seconds(seconds))
+        await service.finishRecording()
+        _ = try await recording.value
+        let report = try await ClipValidator.validate(url: url, nominalFPS: Double(configuration.fps))
+        print("TIPO-REAL \(configuration.kind) frontal=\(configuration.isFront) \(report)")
+        try await check(url)
+        return report
+    }
+
+    @Test func slowMotionKeepsEveryFrame() async throws {
+        let back = try await record(seconds: 5) { $0.kind = .slow }
+        #expect(back.effectiveFPS > 239 && back.droppedFrames == 0)
+        let front = try await record(seconds: 3) { $0.kind = .slow; $0.isFront = true }
+        #expect(front.effectiveFPS > 119.5 && front.droppedFrames == 0)
+    }
+
+    @Test func spatialVideoHasTwoViews() async throws {
+        let report = try await record(seconds: 4, { $0.kind = .spatial }) { url in
+            let stereo = try await AVURLAsset(url: url).loadTracks(withMediaCharacteristic: .containsStereoMultiviewVideo)
+            #expect(!stereo.isEmpty)
+        }
+        #expect(report.droppedFrames == 0 && report.effectiveFPS > 29.9)
+    }
+
+    @Test func timelapseIsShortAndReturnsToNormal() async throws {
+        let report = try await record(seconds: 20.3) { $0.kind = .timelapse }
+        #expect((38...42).contains(report.frameCount) && report.droppedFrames == 0)
+        #expect(report.height > report.width || report.width > report.height)
+        let normal = try await record(seconds: 3) { $0.kind = .normal }
+        #expect(normal.effectiveFPS > 119.9 && normal.droppedFrames == 0)
+    }
+
     @Test func burstKeepsEveryPhoto() async throws {
         _ = try await shoot({ $0.live = true })
         let start = Date()

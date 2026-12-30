@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Pantalla principal: réplica de la app Cámara con los modos CINE, VIDEO y FOTO.
 struct CameraView: View {
-    private enum Panel { case none, controls, format, exposure, aperture, aspect, timer, size, framing }
+    private enum Panel { case none, controls, format, exposure, aperture, kind, aspect, timer, size, framing }
 
     @State private var model: CameraModel
     /// Con el iPhone bloqueado, pide desbloquear y abre la app.
@@ -111,6 +111,7 @@ struct CameraView: View {
             case .format: FormatPanel(model: model, close: close)
             case .exposure: ExposurePanel(model: model, close: close)
             case .aperture: AperturePanel(model: model, close: close)
+            case .kind: KindPanel(model: model, close: close)
             case .aspect:
                 OptionsPanel(model: model, title: "RELACIÓN DE ASPECTO", options: PhotoAspect.allCases.map { aspect in
                     PanelOption(title: aspect.rawValue, selected: model.configuration.aspect == aspect) { model.update { $0.aspect = aspect } }
@@ -350,7 +351,7 @@ struct CameraView: View {
             .position(x: 201, y: CameraTheme.bottomY)
 
             circleButton("arrow.triangle.2.circlepath", label: "Cambiar de cámara") { model.flipCamera() }
-                .opacity(model.configuration.isDual ? 0.4 : 1)
+                .opacity(model.configuration.isDual || model.configuration.isSpatial ? 0.4 : 1)
                 .position(x: 344, y: CameraTheme.bottomY)
         }
     }
@@ -401,7 +402,8 @@ struct CameraView: View {
         case .exposure: panel = .exposure
         case .action: model.toggleAction()
         case .dualCapture: model.toggleDual()
-        case .format: panel = .format
+        case .format: if let reason = model.fixedFormat { model.notice = reason } else { panel = .format }
+        case .kind: panel = .kind
         case .aperture: panel = .aperture
         case .portrait: model.update { $0.portrait.toggle() }
         case .live: model.update { $0.live.toggle() }

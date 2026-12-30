@@ -13,7 +13,12 @@ nonisolated enum PiPCorner: String, Codable, CaseIterable, Sendable {
 }
 
 /// Tipo de video del modo VIDEO.
-nonisolated enum VideoKind: String, Codable, CaseIterable, Sendable { case normal, slow, timelapse, spatial }
+nonisolated enum VideoKind: String, Codable, CaseIterable, Sendable {
+    case normal, slow, timelapse, spatial
+
+    var title: String { switch self { case .normal: "NORMAL" case .slow: "LENTA" case .timelapse: "TIME-LAPSE" case .spatial: "ESPACIAL" } }
+    var symbol: String { switch self { case .normal: "video" case .slow: "slowmo" case .timelapse: "timelapse" case .spatial: "view.3d" } }
+}
 
 /// Proporción de la foto. El valor es el texto de la interfaz.
 nonisolated enum PhotoAspect: String, Codable, CaseIterable, Sendable { case fourThree = "4:3", sixteenNine = "16:9", square = "1:1" }
@@ -164,8 +169,11 @@ nonisolated extension CameraConfiguration {
 
     var isDual: Bool { mode == .video && dual && kind == .normal }
 
+    var isSpatial: Bool { mode == .video && kind == .spatial }
+    var isTimelapse: Bool { mode == .video && kind == .timelapse }
+
     /// Cámara trasera dual virtual, que cambia de lente sola. Los 48 MP solo existen en cada lente por separado.
-    var usesDualLens: Bool { !effective.isFront && (mode == .cine || (mode == .photo && photoSize != .mp48)) }
+    var usesDualLens: Bool { !effective.isFront && (mode == .cine || isSpatial || (mode == .photo && photoSize != .mp48)) }
 
     /// Solo lo que obliga a rehacer la sesión de captura. Lo demás se aplica sin apagar la vista previa.
     var session: CameraConfiguration {
@@ -176,6 +184,7 @@ nonisolated extension CameraConfiguration {
             (result.macro, result.lensCorrection, result.fastShooting) = (macro, lensCorrection, fastShooting)
         } else {
             (result.resolution, result.fps, result.codec, result.hdr, result.action) = (resolution, fps, codec, hdr, action)
+            result.kind = kind
         }
         return result
     }
@@ -189,6 +198,16 @@ nonisolated extension CameraConfiguration {
             result.hdr = false
             result.action = false
             result.isFront = false
+        } else if mode == .video, kind != .normal {
+            (result.hdr, result.action, result.codec) = (false, false, .hevc)
+            switch kind {
+            case .slow:
+                result.resolution = .hd1080
+                result.fps = isFront ? 120 : slowFPS
+            case .spatial:
+                (result.resolution, result.fps, result.isFront, result.ultraWide) = (.hd1080, 30, false, false)
+            default: result.fps = 30
+            }
         } else if mode == .cine {
             result.resolution = cineResolution
             result.fps = cineFPS

@@ -4,7 +4,7 @@ import SwiftUI
 /// Controles de la cámara. Cada uno puede fijarse en la barra superior.
 enum CameraControl: String, CaseIterable, Identifiable {
     case flash, exposure, action, dualCapture, format, aperture
-    case portrait, live, aspect, timer, size, macro, framing, settings
+    case kind, portrait, live, aspect, timer, size, macro, framing, settings
 
     var id: String { rawValue }
     var title: String {
@@ -15,6 +15,7 @@ enum CameraControl: String, CaseIterable, Identifiable {
         case .dualCapture: "CAPTURA DUAL"
         case .format: "FORMATO"
         case .aperture: "APERTURA"
+        case .kind: "TIPO"
         case .portrait: "RETRATO"
         case .live: "LIVE"
         case .aspect: "RELACIÓN"
@@ -30,14 +31,14 @@ enum CameraControl: String, CaseIterable, Identifiable {
     static func controls(for mode: CaptureMode, isFront: Bool, isPortrait: Bool) -> [CameraControl] {
         switch mode {
         case .cine: [.flash, .exposure, .format, .aperture, .settings]
-        case .video: [.flash, .exposure, .action, .dualCapture, .format, .settings]
+        case .video: [.flash, .exposure, .action, .dualCapture, .kind, .format, .settings]
         case .photo: [.flash, .exposure, .portrait] + (isPortrait ? [.aperture] : []) + [.live, .aspect, .timer, .size]
             + (isFront ? (isPortrait ? [] : [.framing]) : [.macro]) + [.settings]
         }
     }
 
     /// Orden guardado de la barra superior.
-    static let defaultTopBar = "flash,action,dualCapture,format,live,portrait,aspect,timer"
+    static let defaultTopBar = "flash,action,dualCapture,format,kind,live,portrait,aspect,timer"
     static func decode(_ stored: String) -> [CameraControl] {
         stored.split(separator: ",").compactMap { CameraControl(rawValue: String($0)) }
     }
@@ -76,7 +77,7 @@ struct ControlIcon: View {
             Image(systemName: "figure.run")
                 .overlay { if !model.configuration.effective.action { Capsule().frame(width: 2, height: 30).rotationEffect(.degrees(-45)) } }
                 .foregroundStyle(model.configuration.effective.action ? CameraTheme.accent : .white)
-                .opacity(!model.configuration.isDual && model.isAvailable { $0.action = true } ? 1 : 0.4)
+                .opacity(!model.configuration.isDual && model.configuration.kind == .normal && model.isAvailable { $0.action = true } ? 1 : 0.4)
         case .dualCapture:
             Image(systemName: "pip")
                 .foregroundStyle(model.configuration.isDual ? CameraTheme.accent : .white)
@@ -87,8 +88,12 @@ struct ControlIcon: View {
                     .font(.system(size: 16, weight: .medium))
                 Text("\(model.configuration.effective.fps)").font(.system(size: 12, weight: .medium))
             }
+            .opacity(model.fixedFormat == nil ? 1 : 0.4)
         case .aperture:
             Image(systemName: "f.cursive")
+        case .kind:
+            Image(systemName: model.configuration.kind.symbol)
+                .foregroundStyle(tint(model.configuration.kind != .normal))
         case .portrait:
             Image(systemName: "person.and.background.dotted").foregroundStyle(tint(model.configuration.portrait))
         case .live:
@@ -216,19 +221,19 @@ struct FormatPanel: View {
             })
             row("CUADROS", y: 127, options: CameraConfiguration.frameRates.map { fps in
                 PanelOption(title: "\(fps)", selected: model.configuration.effective.fps == fps,
-                       available: model.configuration.isDual ? fps == 60 : model.isAvailable { $0.setFPS(fps) }) {
+                       available: model.configuration.isDual ? fps == 60 : isTimelapse ? fps == 30 : model.isAvailable { $0.setFPS(fps) }) {
                     model.setFrameRate(fps)
                 }
             })
             row("CÓDEC", y: 171, options: [(CameraConfiguration.Codec.h264, "H.264"), (.hevc, "HEVC")].map { codec, title in
                 PanelOption(title: title, selected: model.configuration.effective.codec == codec,
-                       available: codec == .hevc || !model.configuration.effective.hdr) {
+                       available: codec == .hevc || !(model.configuration.effective.hdr || isTimelapse)) {
                     model.update { $0.codec = codec }
                 }
             })
             row("HDR", y: 215, options: [false, true].map { hdr in
                 PanelOption(title: hdr ? "SÍ" : "NO", selected: model.configuration.effective.hdr == hdr,
-                       available: model.configuration.isDual ? !hdr : model.isAvailable { $0.setHDR(hdr) }) {
+                       available: model.configuration.isDual || isTimelapse ? !hdr : model.isAvailable { $0.setHDR(hdr) }) {
                     model.update { $0.setHDR(hdr) }
                 }
             })
@@ -236,10 +241,13 @@ struct FormatPanel: View {
         .modifier(PanelBackground(rect: rect))
     }
 
+    private var isTimelapse: Bool { model.configuration.isTimelapse }
+
     private func row(_ title: String, y: CGFloat, options: [PanelOption]) -> some View {
         PanelRow(model: model, title: title, options: options.map { option in
             var option = option
             option.reason = model.configuration.isDual ? "Captura dual graba en 1080p a 60 fps, sin HDR."
+                : isTimelapse ? "Time-lapse graba a 30 fps en HEVC, sin HDR."
                 : model.isCine ? "CINE graba en HD o 4K, hasta 30 fps."
                 : "\(option.title) no está disponible con \(model.configuration.fps) fps en este iPhone."
             return option
@@ -291,6 +299,8 @@ struct OptionsPanel: View {
     let model: CameraModel
     let title: String
     let options: [PanelOption]
+    /// Segunda fila, para los valores de la opción elegida.
+    var values: [PanelOption] = []
     var note = ""
     let close: () -> Void
 
@@ -298,10 +308,11 @@ struct OptionsPanel: View {
         VStack(spacing: 4) {
             PanelHeader(title: title, close: close)
             PanelRow(model: model, title: "", options: options)
+            if !values.isEmpty { PanelRow(model: model, title: "", options: values) }
             if !note.isEmpty { Text(note).font(.system(size: 13)).foregroundStyle(.white.opacity(0.7)) }
         }
         .padding(.horizontal, 24)
-        .modifier(PanelBackground(rect: CGRect(x: 8, y: 714, width: 386, height: 150)))
+        .modifier(PanelBackground(rect: CGRect(x: 8, y: values.isEmpty ? 714 : 664, width: 386, height: values.isEmpty ? 150 : 200)))
     }
 }
 
@@ -362,5 +373,41 @@ struct AperturePanel: View {
         OptionsPanel(model: model, title: "APERTURA", options: Self.stops.map { stop in
             PanelOption(title: stop.formatted(.number.precision(.fractionLength(0...1))), selected: model.aperture == stop) { model.setAperture(stop) }
         }, note: model.isCine ? "" : "El desenfoque se aplica al guardar.", close: close)
+    }
+}
+
+/// Tipo de video del modo VIDEO, con los valores del tipo elegido.
+struct KindPanel: View {
+    let model: CameraModel
+    let close: () -> Void
+
+    var body: some View {
+        let configuration = model.configuration
+        OptionsPanel(model: model, title: "TIPO DE VIDEO", options: VideoKind.allCases.map { kind in
+            PanelOption(title: kind.title, selected: configuration.kind == kind) { model.setKind(kind) }
+        }, values: values, note: note, close: close)
+    }
+
+    private var values: [PanelOption] {
+        let configuration = model.configuration
+        return switch configuration.kind {
+        case .slow: [120, 240].map { fps in
+            PanelOption(title: "\(fps) fps", selected: configuration.effective.fps == fps, available: fps == 120 || !configuration.isFront,
+                        reason: "La cámara frontal graba hasta 120 fps.") { model.update { $0.slowFPS = fps } }
+        }
+        case .timelapse: [15, 30, 60, 120].map { speed in
+            PanelOption(title: "\(speed)×", selected: configuration.timelapseSpeed == speed) { model.update { $0.timelapseSpeed = speed } }
+        }
+        default: []
+        }
+    }
+
+    private var note: String {
+        switch model.configuration.kind {
+        case .normal: "Reproduce a la misma velocidad."
+        case .slow: "\(model.configuration.effective.fps) fps: 1 segundo dura \(model.configuration.effective.fps / 30) s."
+        case .timelapse: "\(model.configuration.timelapseSpeed)×: 1 minuto dura \((60 / Double(model.configuration.timelapseSpeed)).formatted()) s."
+        case .spatial: "Se graba en horizontal y se ve en 3D en Apple Vision Pro."
+        }
     }
 }

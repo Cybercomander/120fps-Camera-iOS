@@ -16,6 +16,7 @@ nonisolated extension ZoomPlan {
         case .cine: 1...(isFront ? 1 : 3)
         case .photo where configuration.portrait: 1...(isFront ? 1 : 3)
         case .photo: isFront ? 1...6 : 0.5...10
+        case .video where configuration.isSpatial: 1...1
         case .video: (isFront ? 1 : 0.5)...6
         }
     }

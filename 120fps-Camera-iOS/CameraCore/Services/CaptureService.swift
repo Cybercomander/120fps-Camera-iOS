@@ -7,8 +7,8 @@ nonisolated struct CaptureError: LocalizedError {
 
 /// Marca QuickTime que pide reproducir a velocidad normal un video de alta frecuencia.
 nonisolated enum RecordingMetadata {
-    static func items(fps: Int) -> [AVMetadataItem] {
-        guard fps > 60 else { return [] }
+    static func items(fps: Int, isSlow: Bool = false) -> [AVMetadataItem] {
+        guard fps > 60, !isSlow else { return [] }
         let item = AVMutableMetadataItem()
         item.identifier = .quickTimeMetadataFullFrameRatePlaybackIntent
         item.value = NSNumber(value: UInt8(1))
@@ -24,6 +24,8 @@ actor CaptureService: CameraEngine {
 
     nonisolated(unsafe) let session = AVCaptureSession()
     private let movieOutput = AVCaptureMovieFileOutput()
+    private let timelapse = TimelapseRecorder()
+    private var comfortObservation: NSKeyValueObservation?
     /// Se crea de nuevo en cada configuración: sus opciones de FOTO no deben llegar a VIDEO.
     private var photoOutput = AVCapturePhotoOutput()
     /// CINE exige esta salida para detectar y seguir a los sujetos.
@@ -75,6 +77,9 @@ actor CaptureService: CameraEngine {
         }
         applied = nil
         stopFraming()
+        comfortObservation = nil
+        // El video espacial impide cambiar la duración de fotograma mientras está activo.
+        if movieOutput.isSpatialVideoCaptureEnabled { movieOutput.isSpatialVideoCaptureEnabled = false }
         if requested.mode == .photo {
             try configurePhoto(requested)
             return (requested, nil)
@@ -88,17 +93,37 @@ actor CaptureService: CameraEngine {
         try configure(camera, configuration)
         installControls(for: camera.device, configuration, descriptors)
 
-        if let connection = movieOutput.connection(with: .video) {
+        if configuration.isTimelapse {
+            if let connection = timelapse.output.connection(with: .video) { stabilize(connection, camera.format, configuration) }
+        } else if let connection = movieOutput.connection(with: .video) {
             let codec: AVVideoCodecType = configuration.codec == .h264 ? .h264 : .hevc
-            if movieOutput.availableVideoCodecTypes.contains(codec) {
+            if !configuration.isSpatial, movieOutput.availableVideoCodecTypes.contains(codec) {
                 movieOutput.setOutputSettings([AVVideoCodecKey: codec], for: connection)
             }
-            let stabilization: AVCaptureVideoStabilizationMode =
-                configuration.action || configuration.mode == .cine ? .cinematicExtendedEnhanced : .standard
-            connection.preferredVideoStabilizationMode = camera.format.isVideoStabilizationModeSupported(stabilization) ? stabilization : .off
+            stabilize(connection, camera.format, configuration)
         }
+        if configuration.isSpatial { try enableSpatial(camera.device) }
         use(camera.device, configuration)
         return (configuration, notice)
+    }
+
+    /// Usa la primera estabilización que admite el formato.
+    private func stabilize(_ connection: AVCaptureConnection, _ format: AVCaptureDevice.Format, _ configuration: CameraConfiguration) {
+        let wanted: AVCaptureVideoStabilizationMode = configuration.isSpatial ? .cinematic
+            : configuration.action || configuration.mode == .cine ? .cinematicExtendedEnhanced : .standard
+        connection.preferredVideoStabilizationMode = [wanted, .standard].first(where: format.isVideoStabilizationModeSupported) ?? .off
+    }
+
+    /// Requiere el formato, los fps y la estabilización ya asignados. Después no se tocan el zoom ni los fps: iOS los controla.
+    private func enableSpatial(_ device: AVCaptureDevice) throws {
+        guard movieOutput.isSpatialVideoCaptureSupported else { throw CaptureError("El video espacial no está disponible en este iPhone.") }
+        movieOutput.isSpatialVideoCaptureEnabled = true
+        comfortObservation = device.observe(\.spatialCaptureDiscomfortReasons, options: [.initial, .new]) { [eventSink] device, _ in
+            let reasons = device.spatialCaptureDiscomfortReasons
+            if reasons.contains(.subjectTooClose) { eventSink.yield(.hint("Aléjate del sujeto.")) } else if reasons.contains(.notEnoughLight) {
+                eventSink.yield(.hint("Hay poca luz para video espacial."))
+            }
+        }
     }
 
     private func use(_ device: AVCaptureDevice, _ configuration: CameraConfiguration) {
@@ -148,8 +173,7 @@ actor CaptureService: CameraEngine {
         session.beginConfiguration()
         defer { session.commitConfiguration() }
         session.inputs.forEach(session.removeInput)
-        session.removeOutput(movieOutput)
-        session.removeOutput(metadataOutput)
+        session.outputs.forEach(session.removeOutput)
         let input = try AVCaptureDeviceInput(device: device)
         guard session.canAddInput(input) else { throw CaptureError("No se puede usar la cámara.") }
         session.addInput(input)
@@ -206,8 +230,13 @@ actor CaptureService: CameraEngine {
         guard session.canAddInput(video) else { throw CaptureError("No se puede usar la cámara.") }
         session.addInput(video)
         videoInput = video
-        addMicrophone()
-        if !session.outputs.contains(movieOutput) {
+        if configuration.isTimelapse {
+            try addTimelapseOutput()
+        } else {
+            session.removeOutput(timelapse.output)
+            addMicrophone()
+        }
+        if !configuration.isTimelapse, !session.outputs.contains(movieOutput) {
             guard session.canAddOutput(movieOutput) else { throw CaptureError("No se puede grabar video.") }
             session.addOutput(movieOutput)
             movieOutput.minFreeDiskSpaceLimit = 500_000_000
@@ -218,6 +247,15 @@ actor CaptureService: CameraEngine {
 
         try camera.device.setFormat(camera.format, colorSpace: configuration.hdr ? .HLG_BT2020 : .sRGB, fps: configuration.fps)
         if configuration.mode == .cine { try enableCinematic(video, aperture: configuration.aperture) }
+    }
+
+    private func addTimelapseOutput() throws {
+        session.removeOutput(movieOutput)
+        guard !session.outputs.contains(timelapse.output) else { return }
+        guard session.canAddOutput(timelapse.output) else { throw CaptureError("No se puede grabar video.") }
+        timelapse.output.videoSettings = [kCVPixelBufferPixelFormatTypeKey as String: kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange]
+        timelapse.output.setSampleBufferDelegate(timelapse, queue: queue)
+        session.addOutput(timelapse.output)
     }
 
     /// Requiere el formato ya asignado. El efecto se activa dentro de la configuración para no interrumpir la vista previa.
@@ -241,10 +279,16 @@ actor CaptureService: CameraEngine {
 
     /// Agrega los fps a los controles del botón Control de Cámara.
     private func installControls(for device: AVCaptureDevice, _ configuration: CameraConfiguration, _ descriptors: [FormatDescriptor]) {
-        let rates = CameraConfiguration.frameRates.filter { fps in
+        // Los demás tipos de video tienen fps fijos.
+        let isFixed = configuration.mode == .video && configuration.kind != .normal
+        let rates = isFixed ? [] : CameraConfiguration.frameRates.filter { fps in
             var candidate = configuration
             candidate.fps = fps
             return FormatSelector.best(for: candidate, in: descriptors) != nil
+        }
+        guard !rates.isEmpty else {
+            frameRatePicker = nil
+            return session.installControls(for: device, delegate: controlsDelegate, queue: queue, sink: eventSink)
         }
         let picker = AVCaptureIndexPicker("Cuadros por segundo", symbolName: "film", localizedIndexTitles: rates.map { "\($0) fps" })
         picker.selectedIndex = rates.firstIndex(of: configuration.fps) ?? 0
@@ -267,7 +311,15 @@ actor CaptureService: CameraEngine {
     }
 
     func start() {
-        if observers.isEmpty { observers = session.observeProblems(eventSink) }
+        if observers.isEmpty {
+            observers = session.observeProblems(eventSink)
+            // El time-lapse no usa la salida de video de iOS, que cierra sola el archivo al interrumpirse.
+            for name in [AVCaptureSession.wasInterruptedNotification, AVCaptureSession.runtimeErrorNotification] {
+                observers.append(NotificationCenter.default.addObserver(forName: name, object: session, queue: nil) { [weak self] _ in
+                    Task { await self?.endTimelapse(notice: "La grabación se interrumpió.") }
+                })
+            }
+        }
         if !session.isRunning { session.startRunning() }
     }
 
@@ -278,12 +330,13 @@ actor CaptureService: CameraEngine {
     /// Devuelve el archivo cuando la grabación termina, sea por el usuario o por el sistema.
     func record(to url: URL, fps: Int) async throws -> RecordingEnd {
         let turn = await Horizon.shared.turn
+        if applied?.isTimelapse == true { return try await recordTimelapse(to: url, turn) }
         guard session.isRunning, let connection = movieOutput.connection(with: .video), connection.isActive else {
             throw CaptureError("La cámara no está lista.")
         }
         orient(connection, turn)
         if let photo = photoOutput.connection(with: .video) { orient(photo, turn) }
-        movieOutput.metadata = RecordingMetadata.items(fps: fps)
+        movieOutput.metadata = RecordingMetadata.items(fps: fps, isSlow: applied?.kind == .slow)
         // Los fps no cambian durante una grabación.
         frameRatePicker?.isEnabled = false
         defer { frameRatePicker?.isEnabled = true }
@@ -293,6 +346,26 @@ actor CaptureService: CameraEngine {
             movieOutput.startRecording(to: url, recordingDelegate: delegate)
         }
     }
+
+    private func recordTimelapse(to url: URL, _ turn: DeviceTurn) async throws -> RecordingEnd {
+        guard session.isRunning, !timelapse.isRecording, let applied, let connection = timelapse.output.connection(with: .video), connection.isActive else {
+            throw CaptureError("La cámara no está lista.")
+        }
+        guard url.hasSpaceToRecord else { throw CaptureError("No hay espacio suficiente para grabar.") }
+        orient(connection, turn)
+        if let photo = photoOutput.connection(with: .video) { orient(photo, turn) }
+        // Los fotogramas ya en camino conservan el giro anterior.
+        try? await Task.sleep(for: .milliseconds(300))
+        guard let settings = timelapse.output.recommendedVideoSettings(forVideoCodecType: .hevc, assetWriterOutputFileType: .mov) else {
+            throw CaptureError("No se puede grabar video.")
+        }
+        return try await withCheckedThrowingContinuation {
+            timelapse.start(url: url, speed: applied.timelapseSpeed, settings: settings, $0)
+        }
+    }
+
+    private func endTimelapse(notice: String?) { timelapse.end(notice: notice) }
+    private var now: CMTime { (session.synchronizationClock ?? CMClockGetHostTimeClock()).time }
 
     private func orient(_ connection: AVCaptureConnection, _ turn: DeviceTurn) {
         guard let device else { return }
@@ -329,17 +402,19 @@ actor CaptureService: CameraEngine {
         return await Task.detached { [applied] in PhotoProcessor.finish(photo, applied) }.value
     }
 
-    func finishRecording() { movieOutput.stopRecording() }
-    func pause() { movieOutput.pauseRecording() }
-    func resume() { movieOutput.resumeRecording() }
+    func finishRecording() { if applied?.isTimelapse == true { endTimelapse(notice: nil) } else { movieOutput.stopRecording() } }
+    func pause() { if timelapse.isRecording { timelapse.pause(at: now) } else { movieOutput.pauseRecording() } }
+    func resume() { if timelapse.isRecording { timelapse.resume(at: now) } else { movieOutput.resumeRecording() } }
     func recordedSeconds() -> Double {
+        if applied?.isTimelapse == true { return timelapse.isRecording ? timelapse.seconds : 0 }
         let seconds = movieOutput.recordedDuration.seconds
         return seconds.isFinite ? seconds : 0
     }
 
     // MARK: - Controles del dispositivo
 
-    func setZoom(_ factor: Double) { device?.applyZoom(factor) }
+    /// El video espacial fija su propio zoom.
+    func setZoom(_ factor: Double) { if !movieOutput.isSpatialVideoCaptureEnabled { device?.applyZoom(factor) } }
     /// En FOTO el flash se dispara con cada toma; en los demás modos la luz queda encendida.
     func setTorch(_ mode: AVCaptureDevice.TorchMode) {
         flash = switch mode { case .on: .on case .auto: .auto default: .off }
