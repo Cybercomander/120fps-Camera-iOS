@@ -21,28 +21,41 @@ struct CaptureStateTests {
 
 struct ZoomPlanTests {
     @Test func cineUsesItsOwnRange() {
-        let back = ZoomPlan(display: 6, isRecording: true, ultraWide: false, isFront: false, isCine: true)
+        let back = ZoomPlan(display: 6, isRecording: true, CameraConfiguration(isFront: false, ultraWide: false, mode: .cine))
         #expect(back.display == 3 && back.factor == 6 && !back.ultraWide)
-        #expect(ZoomPlan(display: 0.5, isRecording: false, ultraWide: false, isFront: false, isCine: true).factor == 2)
-        #expect(ZoomPlan(display: 2, isRecording: false, ultraWide: false, isFront: true, isCine: true).factor == 1)
+        #expect(ZoomPlan(display: 0.5, isRecording: false, CameraConfiguration(isFront: false, ultraWide: false, mode: .cine)).factor == 2)
+        #expect(ZoomPlan(display: 2, isRecording: false, CameraConfiguration(isFront: true, ultraWide: false, mode: .cine)).factor == 1)
+    }
+
+    /// La cámara dual virtual cambia de lente sola: el factor es el doble del zoom mostrado.
+    @Test func photosZoomWithoutChangingCamera() {
+        var photo = CameraConfiguration(mode: .photo)
+        #expect(ZoomPlan.range(for: photo) == 0.5...10)
+        #expect(ZoomPlan(display: 1, isRecording: false, photo) == ZoomPlan(ultraWide: false, factor: 2, display: 1))
+        #expect(ZoomPlan(display: 0.5, isRecording: false, photo) == ZoomPlan(ultraWide: false, factor: 1, display: 0.5))
+        photo.photoSize = .mp48
+        #expect(ZoomPlan(display: 0.5, isRecording: false, photo).ultraWide)
+        photo.photoSize = .mp12
+        photo.portrait = true
+        #expect(ZoomPlan.range(for: photo) == 1...3, "La profundidad existe entre 1× y 3×")
     }
 
     @Test func halfUsesTheUltraWideLens() {
-        #expect(ZoomPlan(display: 0.5, isRecording: false, ultraWide: false, isFront: false) == ZoomPlan(ultraWide: true, factor: 1, display: 0.5))
+        #expect(ZoomPlan(display: 0.5, isRecording: false, CameraConfiguration(isFront: false, ultraWide: false)) == ZoomPlan(ultraWide: true, factor: 1, display: 0.5))
     }
 
     @Test func twoUsesTheMainLens() {
-        #expect(ZoomPlan(display: 2, isRecording: false, ultraWide: true, isFront: false) == ZoomPlan(ultraWide: false, factor: 2, display: 2))
+        #expect(ZoomPlan(display: 2, isRecording: false, CameraConfiguration(isFront: false, ultraWide: true)) == ZoomPlan(ultraWide: false, factor: 2, display: 2))
     }
 
     @Test func lensDoesNotChangeWhileRecording() {
-        #expect(ZoomPlan(display: 0.5, isRecording: true, ultraWide: false, isFront: false) == ZoomPlan(ultraWide: false, factor: 1, display: 1))
-        #expect(ZoomPlan(display: 2, isRecording: true, ultraWide: true, isFront: false) == ZoomPlan(ultraWide: true, factor: 4, display: 2))
+        #expect(ZoomPlan(display: 0.5, isRecording: true, CameraConfiguration(isFront: false, ultraWide: false)) == ZoomPlan(ultraWide: false, factor: 1, display: 1))
+        #expect(ZoomPlan(display: 2, isRecording: true, CameraConfiguration(isFront: false, ultraWide: true)) == ZoomPlan(ultraWide: true, factor: 4, display: 2))
     }
 
     @Test func clampsToTheVideoRange() {
-        #expect(ZoomPlan(display: 20, isRecording: false, ultraWide: false, isFront: false).display == 6)
-        #expect(ZoomPlan(display: 0.5, isRecording: false, ultraWide: false, isFront: true) == ZoomPlan(ultraWide: false, factor: 1, display: 1))
+        #expect(ZoomPlan(display: 20, isRecording: false, CameraConfiguration(isFront: false, ultraWide: false)).display == 6)
+        #expect(ZoomPlan(display: 0.5, isRecording: false, CameraConfiguration(isFront: true, ultraWide: false)) == ZoomPlan(ultraWide: false, factor: 1, display: 1))
     }
 }
 
@@ -104,12 +117,69 @@ struct ClipStoreTests {
     @Test func aFailedPhotoStaysPendingUntilPhotosConfirms() async throws {
         var store = try store { _ in }
         store.photoSaver = { _ in throw CocoaError(.fileWriteNoPermission) }
-        await #expect(throws: CocoaError.self) { try await store.savePhoto(Data("foto".utf8)) }
+        await #expect(throws: CocoaError.self) { try await store.savePhoto(PhotoCapture(data: Data("foto".utf8))) }
         let url = try #require(store.pending().first)
         #expect(ClipStore.isPhoto(url))
         store.photoSaver = { _ in }
         try await store.savePhoto(at: url)
         #expect(store.pending().isEmpty)
+    }
+
+    /// Foto Live con su video en un archivo temporal, como la entrega la cámara.
+    private func livePhoto() throws -> PhotoCapture {
+        let movie = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).mov")
+        try Data("video".utf8).write(to: movie)
+        return PhotoCapture(data: Data("foto".utf8), livePhoto: movie)
+    }
+
+    private func files(_ store: ClipStore) throws -> [String] {
+        try FileManager.default.contentsOfDirectory(atPath: store.pendingFolder.path).sorted()
+    }
+
+    @Test func aFailedLivePhotoKeepsBothFiles() async throws {
+        var store = try store { _ in }
+        store.photoSaver = { _ in throw CocoaError(.fileWriteNoPermission) }
+        let photo = try livePhoto()
+        await #expect(throws: CocoaError.self) { try await store.savePhoto(photo) }
+        #expect(store.pending().count == 1, "El video Live no debe aparecer como clip suelto")
+        let names = try files(store)
+        #expect(names.count == 2 && Set(names.map { ($0 as NSString).deletingPathExtension }).count == 1)
+    }
+
+    @Test func aSavedLivePhotoRemovesBothFiles() async throws {
+        var store = try store { _ in }
+        let saved = AsyncStream<PhotoCapture>.makeStream()
+        store.photoSaver = { saved.continuation.yield($0) }
+        try await store.savePhoto(livePhoto())
+        #expect(await saved.stream.first { _ in true }?.livePhoto != nil)
+        #expect(try files(store).isEmpty)
+    }
+
+    @Test func aProxyIsStillAProxyWhenRetried() async throws {
+        var store = try store { _ in }
+        store.photoSaver = { _ in throw CocoaError(.fileWriteNoPermission) }
+        await #expect(throws: CocoaError.self) { try await store.savePhoto(PhotoCapture(data: Data("foto".utf8), isProxy: true)) }
+        let saved = AsyncStream<PhotoCapture>.makeStream()
+        store.photoSaver = { saved.continuation.yield($0) }
+        try await store.savePhoto(at: #require(store.pending().first))
+        #expect(await saved.stream.first { _ in true }?.isProxy == true)
+    }
+
+    @Test func lockedLivePhotosKeepTheirPair() async throws {
+        let store = try store { _ in }
+        let folder = try lockedSession()
+        for name in ["b.heic", "b.live"] { try Data(name.utf8).write(to: folder.appending(path: name)) }
+        #expect(await store.adopt([folder]) { _ in } == 2)
+        let photo = try #require(store.pending().first(where: ClipStore.isPhoto))
+        #expect(FileManager.default.fileExists(atPath: photo.deletingPathExtension().appendingPathExtension("live").path))
+    }
+
+    @Test func discardRemovesCompanions() async throws {
+        var store = try store { _ in }
+        store.photoSaver = { _ in throw CocoaError(.fileWriteNoPermission) }
+        try? await store.savePhoto(livePhoto())
+        store.pending().forEach(store.remove)
+        #expect(try files(store).isEmpty)
     }
 
     @Test func sharedSettingsFitInTheAppContext() throws {

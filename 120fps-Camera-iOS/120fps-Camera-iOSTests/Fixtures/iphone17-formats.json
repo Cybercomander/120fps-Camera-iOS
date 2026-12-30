@@ -10,8 +10,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 192
   },
   {
@@ -25,8 +29,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 192
   },
   {
@@ -40,8 +48,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 352
   },
   {
@@ -55,8 +67,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 352
   },
   {
@@ -70,8 +86,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 480
   },
   {
@@ -85,8 +105,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 480
   },
   {
@@ -100,8 +124,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 640
   },
   {
@@ -115,8 +143,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 640
   },
   {
@@ -130,8 +162,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 640
   },
   {
@@ -145,8 +181,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 640
   },
   {
@@ -163,8 +203,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 960
   },
   {
@@ -181,8 +225,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 960
   },
   {
@@ -196,8 +244,12 @@
     "stabilizationModes" : [
       1
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1024
   },
   {
@@ -211,8 +263,12 @@
     "stabilizationModes" : [
       1
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1024
   },
   {
@@ -226,8 +282,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1024
   },
   {
@@ -241,8 +301,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1024
   },
   {
@@ -259,8 +323,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -277,8 +345,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -295,8 +367,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -313,8 +389,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -331,8 +411,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -349,8 +433,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -366,8 +454,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -383,8 +475,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -398,8 +494,12 @@
     "stabilizationModes" : [
       1
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -413,8 +513,12 @@
     "stabilizationModes" : [
       1
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -428,8 +532,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1440
   },
   {
@@ -443,8 +551,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1440
   },
   {
@@ -461,8 +573,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : true,
     "width" : 1920
   },
   {
@@ -479,8 +595,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : true,
     "width" : 1920
   },
   {
@@ -497,8 +617,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -515,8 +639,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -533,8 +661,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -551,8 +683,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -568,8 +704,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -585,8 +725,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -601,8 +745,12 @@
       1,
       2
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -617,8 +765,12 @@
       1,
       2
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -632,8 +784,12 @@
     "stabilizationModes" : [
       1
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -647,8 +803,12 @@
     "stabilizationModes" : [
       1
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -664,8 +824,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -681,8 +845,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -698,8 +866,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -713,8 +885,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -728,8 +904,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -743,8 +923,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 2592
   },
   {
@@ -758,8 +942,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 2592
   },
   {
@@ -773,8 +961,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3264
   },
   {
@@ -788,8 +980,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3264
   },
   {
@@ -806,8 +1002,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3840
   },
   {
@@ -824,8 +1024,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3840
   },
   {
@@ -842,8 +1046,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3840
   },
   {
@@ -860,8 +1068,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3840
   },
   {
@@ -878,8 +1090,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3840
   },
   {
@@ -896,8 +1112,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3840
   },
   {
@@ -911,8 +1131,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 4032
   },
   {
@@ -926,8 +1150,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 4032
   },
   {
@@ -941,8 +1169,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 192
   },
   {
@@ -956,8 +1188,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 192
   },
   {
@@ -971,8 +1207,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 352
   },
   {
@@ -986,8 +1226,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 352
   },
   {
@@ -1001,8 +1245,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 480
   },
   {
@@ -1016,8 +1264,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 480
   },
   {
@@ -1031,8 +1283,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 640
   },
   {
@@ -1046,8 +1302,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 640
   },
   {
@@ -1061,8 +1321,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 640
   },
   {
@@ -1076,8 +1340,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 640
   },
   {
@@ -1093,8 +1361,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 960
   },
   {
@@ -1110,8 +1382,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 960
   },
   {
@@ -1125,8 +1401,12 @@
     "stabilizationModes" : [
       1
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1024
   },
   {
@@ -1140,8 +1420,12 @@
     "stabilizationModes" : [
       1
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1024
   },
   {
@@ -1157,8 +1441,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -1174,8 +1462,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -1191,8 +1483,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -1208,8 +1504,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -1225,8 +1525,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -1242,8 +1546,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -1259,8 +1567,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -1276,8 +1588,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -1292,8 +1608,12 @@
       1,
       2
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -1308,8 +1628,12 @@
       1,
       2
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -1323,8 +1647,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1440
   },
   {
@@ -1338,8 +1666,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1440
   },
   {
@@ -1355,8 +1687,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -1372,8 +1708,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -1389,8 +1729,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -1406,8 +1750,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -1423,8 +1771,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -1440,8 +1792,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -1457,8 +1813,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -1474,8 +1834,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -1490,8 +1854,12 @@
       1,
       2
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -1506,8 +1874,12 @@
       1,
       2
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -1523,8 +1895,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -1540,8 +1916,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -1557,8 +1937,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -1572,8 +1956,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -1587,8 +1975,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -1602,8 +1994,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3088
   },
   {
@@ -1617,8 +2013,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3088
   },
   {
@@ -1632,8 +2032,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3088
   },
   {
@@ -1649,8 +2053,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3840
   },
   {
@@ -1666,8 +2074,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3840
   },
   {
@@ -1683,8 +2095,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3840
   },
   {
@@ -1700,8 +2116,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3840
   },
   {
@@ -1717,8 +2137,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3840
   },
   {
@@ -1734,8 +2158,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3840
   },
   {
@@ -1749,8 +2177,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 4032
   },
   {
@@ -1764,8 +2196,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 4032
   },
   {
@@ -1779,8 +2215,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 192
   },
   {
@@ -1794,8 +2234,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 192
   },
   {
@@ -1809,8 +2253,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 352
   },
   {
@@ -1824,8 +2272,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 352
   },
   {
@@ -1839,8 +2291,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 480
   },
   {
@@ -1854,8 +2310,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 480
   },
   {
@@ -1869,8 +2329,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 640
   },
   {
@@ -1884,8 +2348,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 640
   },
   {
@@ -1899,8 +2367,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 640
   },
   {
@@ -1914,8 +2386,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 640
   },
   {
@@ -1932,8 +2408,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 960
   },
   {
@@ -1950,8 +2430,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 960
   },
   {
@@ -1965,8 +2449,12 @@
     "stabilizationModes" : [
       1
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1024
   },
   {
@@ -1980,8 +2468,12 @@
     "stabilizationModes" : [
       1
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1024
   },
   {
@@ -1995,8 +2487,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1024
   },
   {
@@ -2010,8 +2506,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1024
   },
   {
@@ -2028,8 +2528,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -2046,8 +2550,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -2064,8 +2572,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -2082,8 +2594,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -2100,8 +2616,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -2118,8 +2638,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -2135,8 +2659,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -2152,8 +2680,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -2167,8 +2699,12 @@
     "stabilizationModes" : [
       1
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -2182,8 +2718,12 @@
     "stabilizationModes" : [
       1
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -2197,8 +2737,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1440
   },
   {
@@ -2212,8 +2756,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1440
   },
   {
@@ -2230,8 +2778,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : true,
     "width" : 1920
   },
   {
@@ -2248,8 +2800,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : true,
     "width" : 1920
   },
   {
@@ -2266,8 +2822,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -2284,8 +2844,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -2302,8 +2866,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -2320,8 +2888,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -2337,8 +2909,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -2354,8 +2930,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -2370,8 +2950,12 @@
       1,
       2
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -2386,8 +2970,12 @@
       1,
       2
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -2401,8 +2989,12 @@
     "stabilizationModes" : [
       1
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -2416,8 +3008,12 @@
     "stabilizationModes" : [
       1
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -2433,8 +3029,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -2450,8 +3050,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -2467,8 +3071,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -2482,8 +3090,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -2497,8 +3109,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -2512,8 +3128,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 2592
   },
   {
@@ -2527,8 +3147,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 2592
   },
   {
@@ -2542,8 +3166,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3264
   },
   {
@@ -2557,8 +3185,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3264
   },
   {
@@ -2575,8 +3207,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3840
   },
   {
@@ -2593,8 +3229,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3840
   },
   {
@@ -2611,8 +3251,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3840
   },
   {
@@ -2629,8 +3273,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3840
   },
   {
@@ -2647,8 +3295,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3840
   },
   {
@@ -2665,8 +3317,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3840
   },
   {
@@ -2680,8 +3336,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 4032
   },
   {
@@ -2695,8 +3355,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 4032
   },
   {
@@ -2710,8 +3374,12 @@
     "stabilizationModes" : [
       6
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 640
   },
   {
@@ -2725,8 +3393,12 @@
     "stabilizationModes" : [
       6
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 640
   },
   {
@@ -2743,8 +3415,12 @@
       3,
       6
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 960
   },
   {
@@ -2761,8 +3437,12 @@
       3,
       6
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 960
   },
   {
@@ -2777,8 +3457,12 @@
       1,
       6
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1024
   },
   {
@@ -2793,8 +3477,12 @@
       1,
       6
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1024
   },
   {
@@ -2812,8 +3500,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -2831,8 +3523,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -2850,8 +3546,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -2869,8 +3569,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -2888,8 +3592,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -2907,8 +3615,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -2926,8 +3638,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -2945,8 +3661,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -2964,8 +3684,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -2984,8 +3708,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -3004,8 +3732,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -3024,8 +3756,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -3043,8 +3779,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -3062,8 +3802,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -3081,8 +3825,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -3098,8 +3846,12 @@
       2,
       6
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -3115,8 +3867,12 @@
       2,
       6
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -3135,8 +3891,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1080
   },
   {
@@ -3155,8 +3915,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1080
   },
   {
@@ -3175,8 +3939,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1080
   },
   {
@@ -3194,8 +3962,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1080
   },
   {
@@ -3213,8 +3985,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1080
   },
   {
@@ -3232,8 +4008,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1080
   },
   {
@@ -3249,8 +4029,12 @@
       2,
       6
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1080
   },
   {
@@ -3266,8 +4050,12 @@
       2,
       6
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1080
   },
   {
@@ -3284,8 +4072,12 @@
       3,
       6
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -3302,8 +4094,12 @@
       3,
       6
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -3320,8 +4116,12 @@
       3,
       6
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -3339,8 +4139,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -3358,8 +4162,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -3377,8 +4185,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -3396,8 +4208,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -3415,8 +4231,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -3435,8 +4255,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3840
   },
   {
@@ -3455,8 +4279,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3840
   },
   {
@@ -3475,8 +4303,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3840
   },
   {
@@ -3494,8 +4326,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3840
   },
   {
@@ -3513,8 +4349,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3840
   },
   {
@@ -3532,8 +4372,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3840
   },
   {
@@ -3552,8 +4396,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 2160
   },
   {
@@ -3572,8 +4420,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 2160
   },
   {
@@ -3592,8 +4444,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 2160
   },
   {
@@ -3611,8 +4467,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 2160
   },
   {
@@ -3630,8 +4490,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 2160
   },
   {
@@ -3649,8 +4513,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 2160
   },
   {
@@ -3668,8 +4536,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3840
   },
   {
@@ -3687,8 +4559,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3840
   },
   {
@@ -3706,8 +4582,12 @@
       5,
       6
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3840
   },
   {
@@ -3721,8 +4601,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : true,
+    "supportsSpatial" : false,
     "width" : 4032
   },
   {
@@ -3736,8 +4620,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : true,
+    "supportsSpatial" : false,
     "width" : 4032
   },
   {
@@ -3751,8 +4639,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 192
   },
   {
@@ -3766,8 +4658,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 192
   },
   {
@@ -3781,8 +4677,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 352
   },
   {
@@ -3796,8 +4696,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 352
   },
   {
@@ -3811,8 +4715,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 480
   },
   {
@@ -3826,8 +4734,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 480
   },
   {
@@ -3841,8 +4753,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 640
   },
   {
@@ -3856,8 +4772,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 640
   },
   {
@@ -3871,8 +4791,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 640
   },
   {
@@ -3886,8 +4810,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 640
   },
   {
@@ -3904,8 +4832,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 960
   },
   {
@@ -3922,8 +4854,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 960
   },
   {
@@ -3937,8 +4873,12 @@
     "stabilizationModes" : [
       1
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1024
   },
   {
@@ -3952,8 +4892,12 @@
     "stabilizationModes" : [
       1
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1024
   },
   {
@@ -3967,8 +4911,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1024
   },
   {
@@ -3982,8 +4930,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1024
   },
   {
@@ -4000,8 +4952,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -4018,8 +4974,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -4036,8 +4996,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -4054,8 +5018,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -4072,8 +5040,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -4090,8 +5062,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -4107,8 +5083,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -4124,8 +5104,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -4139,8 +5123,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1440
   },
   {
@@ -4154,8 +5142,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1440
   },
   {
@@ -4173,8 +5165,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : true,
     "width" : 1920
   },
   {
@@ -4192,8 +5188,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : true,
     "width" : 1920
   },
   {
@@ -4211,8 +5211,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -4229,8 +5233,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -4247,8 +5255,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -4265,8 +5277,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -4282,8 +5298,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -4299,8 +5319,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -4316,8 +5340,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -4333,8 +5361,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -4350,8 +5382,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -4365,8 +5401,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -4380,8 +5420,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -4395,8 +5439,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 2592
   },
   {
@@ -4410,8 +5458,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 2592
   },
   {
@@ -4425,8 +5477,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3264
   },
   {
@@ -4440,8 +5496,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3264
   },
   {
@@ -4459,8 +5519,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3840
   },
   {
@@ -4478,8 +5542,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3840
   },
   {
@@ -4497,8 +5565,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3840
   },
   {
@@ -4515,8 +5587,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3840
   },
   {
@@ -4533,8 +5609,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3840
   },
   {
@@ -4551,8 +5631,12 @@
       3,
       5
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3840
   },
   {
@@ -4566,8 +5650,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 4032
   },
   {
@@ -4581,8 +5669,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 4032
   },
   {
@@ -4596,8 +5688,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 192
   },
   {
@@ -4611,8 +5707,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 192
   },
   {
@@ -4626,8 +5726,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 352
   },
   {
@@ -4641,8 +5745,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 352
   },
   {
@@ -4656,8 +5764,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 480
   },
   {
@@ -4671,8 +5783,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 480
   },
   {
@@ -4686,8 +5802,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 640
   },
   {
@@ -4701,8 +5821,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 640
   },
   {
@@ -4716,8 +5840,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 640
   },
   {
@@ -4731,8 +5859,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 640
   },
   {
@@ -4748,8 +5880,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 960
   },
   {
@@ -4765,8 +5901,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 960
   },
   {
@@ -4780,8 +5920,12 @@
     "stabilizationModes" : [
       1
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1024
   },
   {
@@ -4795,8 +5939,12 @@
     "stabilizationModes" : [
       1
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1024
   },
   {
@@ -4812,8 +5960,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -4829,8 +5981,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -4846,8 +6002,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -4863,8 +6023,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -4880,8 +6044,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -4897,8 +6065,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -4914,8 +6086,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -4931,8 +6107,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -4947,8 +6127,12 @@
       1,
       2
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -4963,8 +6147,12 @@
       1,
       2
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1280
   },
   {
@@ -4978,8 +6166,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1440
   },
   {
@@ -4993,8 +6185,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1440
   },
   {
@@ -5010,8 +6206,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -5027,8 +6227,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -5044,8 +6248,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -5061,8 +6269,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -5078,8 +6290,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -5095,8 +6311,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -5112,8 +6332,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -5129,8 +6353,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -5145,8 +6373,12 @@
       1,
       2
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -5161,8 +6393,12 @@
       1,
       2
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -5178,8 +6414,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -5195,8 +6435,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -5212,8 +6456,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -5227,8 +6475,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -5242,8 +6494,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 1920
   },
   {
@@ -5257,8 +6513,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3088
   },
   {
@@ -5272,8 +6532,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3088
   },
   {
@@ -5287,8 +6551,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3088
   },
   {
@@ -5304,8 +6572,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3840
   },
   {
@@ -5321,8 +6593,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3840
   },
   {
@@ -5338,8 +6614,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : true,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3840
   },
   {
@@ -5355,8 +6635,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3840
   },
   {
@@ -5372,8 +6656,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3840
   },
   {
@@ -5389,8 +6677,12 @@
       2,
       3
     ],
+    "supportsAutoFPS" : true,
+    "supportsFocusTracking" : false,
     "supportsHLG" : true,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 3840
   },
   {
@@ -5404,8 +6696,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 4032
   },
   {
@@ -5419,8 +6715,12 @@
     "stabilizationModes" : [
 
     ],
+    "supportsAutoFPS" : false,
+    "supportsFocusTracking" : false,
     "supportsHLG" : false,
     "supportsMultiCam" : false,
+    "supportsSmartFraming" : false,
+    "supportsSpatial" : false,
     "width" : 4032
   }
 ]

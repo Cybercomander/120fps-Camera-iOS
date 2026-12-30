@@ -9,7 +9,9 @@ nonisolated enum FormatSelector {
         let fps = Double(configuration.fps)
         let isCine = configuration.mode == .cine
         // Apple solo ofrece CINE en la cámara trasera dual virtual y en la frontal ultra gran angular.
-        let camera = isCine ? (configuration.isFront ? "UltraWideCamera" : "DualWideCamera")
+        // El video espacial usa los dos lentes traseros.
+        let camera = configuration.isSpatial ? "DualWideCamera"
+            : isCine ? (configuration.isFront ? "UltraWideCamera" : "DualWideCamera")
             : configuration.ultraWide && !configuration.isFront ? "UltraWideCamera" : "WideAngleCamera"
         let lens = "AVCaptureDeviceTypeBuiltIn" + camera
         return formats
@@ -20,6 +22,7 @@ nonisolated enum FormatSelector {
                     && pixelFormats.contains($0.pixelFormat) && (!configuration.hdr || $0.supportsHLG)
                     && (!configuration.action || $0.stabilizationModes.contains(actionStabilization))
                     && (!isCine || fps <= $0.cinematicMaxFPS ?? 0)
+                    && (!configuration.isSpatial || $0.supportsSpatial == true)
             }
             .min { rank($0) < rank($1) }
     }
@@ -46,7 +49,7 @@ nonisolated enum FormatSelector {
     static func dualPair(for configuration: CameraConfiguration,
                          in formats: [FormatDescriptor]) -> (back: FormatDescriptor, front: FormatDescriptor)? {
         var back = configuration
-        (back.mode, back.dual) = (.video, true)
+        (back.mode, back.dual, back.kind) = (.video, true, .normal)
         back = back.effective
         var front = back
         front.isFront = true

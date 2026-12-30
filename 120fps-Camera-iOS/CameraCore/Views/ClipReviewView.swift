@@ -36,7 +36,11 @@ struct ClipReviewView: View {
                 }
             }
             .padding(.bottom)
-            .task(id: model.lastClip) { player = model.lastClip.map { AVPlayer(url: $0) } }
+            // Reintentar pendientes reemplaza el clip sin cambiar su dirección.
+            .task(id: "\(model.lastClip?.path ?? "") \(model.pendingCount)") {
+                player = model.lastClip.map { AVPlayer(url: $0) }
+                if let clip = model.lastClip { player?.defaultRate = await RecordingMetadata.playbackRate(of: clip) }
+            }
             .toolbar { Button("Listo") { dismiss() } }
         }
     }

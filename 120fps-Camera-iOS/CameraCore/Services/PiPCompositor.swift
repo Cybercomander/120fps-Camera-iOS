@@ -13,8 +13,14 @@ nonisolated final class PiPCompositor {
         context = MTLCreateSystemDefaultDevice().map { CIContext(mtlDevice: $0, options: options) } ?? CIContext(options: options)
     }
 
-    /// Recibe ambas imágenes en vertical y la frontal en espejo, y las une tal como se ven en pantalla.
-    func compose(back: CIImage, front: CIImage, corner: PiPCorner) -> CIImage {
+    /// Escala que quita el espejo de la frontal. El cuadro completo se gira después, así que en horizontal el eje es el vertical.
+    static func flip(isMirrored: Bool, _ turn: DeviceTurn) -> CGSize {
+        if isMirrored { return CGSize(width: 1, height: 1) }
+        return [.portrait, .upsideDown].contains(turn) ? CGSize(width: -1, height: 1) : CGSize(width: 1, height: -1)
+    }
+
+    /// Recibe ambas imágenes en vertical y la frontal en espejo. Sin `flip`, las une tal como se ven en pantalla.
+    func compose(back: CIImage, front: CIImage, corner: PiPCorner, flip: CGSize = CGSize(width: 1, height: 1)) -> CIImage {
         let canvas = back.extent.size
         let layout = PiPLayout(canvas: canvas, corner: corner)
         let inset = layout.inset
@@ -23,7 +29,7 @@ nonisolated final class PiPCompositor {
         let scale = CGSize(width: target.width / front.extent.width, height: target.height / front.extent.height)
         let small = front
             .transformed(by: CGAffineTransform(translationX: -front.extent.midX, y: -front.extent.midY))
-            .transformed(by: CGAffineTransform(scaleX: scale.width, y: scale.height))
+            .transformed(by: CGAffineTransform(scaleX: scale.width * flip.width, y: scale.height * flip.height))
             .transformed(by: CGAffineTransform(translationX: target.midX, y: target.midY))
 
         if mask?.layout != layout {
@@ -41,11 +47,11 @@ nonisolated final class PiPCompositor {
     }
 
     /// Las marcas de color de la cámara se copian al destino para que la conversión use la misma matriz.
-    func render(back: CVPixelBuffer, front: CVPixelBuffer, corner: PiPCorner, into output: CVPixelBuffer) {
+    func render(back: CVPixelBuffer, front: CVPixelBuffer, corner: PiPCorner, flip: CGSize = CGSize(width: 1, height: 1), into output: CVPixelBuffer) {
         if let attachments = CVBufferCopyAttachments(back, .shouldPropagate) {
             CVBufferSetAttachments(output, attachments, .shouldPropagate)
         }
-        let image = compose(back: CIImage(cvPixelBuffer: back), front: CIImage(cvPixelBuffer: front), corner: corner)
+        let image = compose(back: CIImage(cvPixelBuffer: back), front: CIImage(cvPixelBuffer: front), corner: corner, flip: flip)
         context.render(image, to: output, bounds: image.extent, colorSpace: nil)
     }
 
@@ -62,7 +68,7 @@ nonisolated final class PiPCompositor {
     }
 
     /// Foto combinada, girada según cómo se sostiene el iPhone.
-    func photo(back: Data, front: Data, corner: PiPCorner, orientation: CGImagePropertyOrientation) throws -> Data {
+    func photo(back: Data, front: Data, corner: PiPCorner, flip: CGSize, orientation: CGImagePropertyOrientation) throws -> Data {
         let options: [CIImageOption: Any] = [.applyOrientationProperty: true]
         guard let backImage = CIImage(data: back, options: options), let frontImage = CIImage(data: front, options: options),
               let space = backImage.colorSpace ?? CGColorSpace(name: CGColorSpace.displayP3) else {
@@ -70,7 +76,7 @@ nonisolated final class PiPCompositor {
         }
         var properties = backImage.properties
         properties[kCGImagePropertyOrientation as String] = 1
-        let image = compose(back: backImage, front: frontImage, corner: corner)
+        let image = compose(back: backImage, front: frontImage, corner: corner, flip: flip)
             .oriented(orientation).settingProperties(properties)
         // Contexto propio: las fotos sí necesitan gestión de color.
         return try CIContext().heif10Representation(of: image, colorSpace: space)

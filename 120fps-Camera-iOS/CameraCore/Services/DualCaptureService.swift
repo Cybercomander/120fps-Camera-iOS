@@ -1,11 +1,11 @@
 import AVFoundation
 import CoreImage
+import CoreLocation
 
 /// Motor de captura dual: une la cámara trasera y la frontal en un solo video. Todo ocurre en su propia cola serial.
 actor DualCaptureService: CameraEngine {
     private static let canvas = CGSize(width: 1080, height: 1920)
     private static let fps = 60
-    private static let minimumFreeSpace = 500_000_000
 
     private let queue = DispatchSerialQueue(label: "camera.dual", qos: .userInteractive)
     nonisolated var unownedExecutor: UnownedSerialExecutor { queue.asUnownedSerialExecutor() }
@@ -32,6 +32,10 @@ actor DualCaptureService: CameraEngine {
 
     private var corner = PiPCorner.topLeading
     private var codec = AVVideoCodecType.h264
+    private var mirrorFront = true
+    /// Posición del iPhone al empezar a grabar.
+    private var turn = DeviceTurn.portrait
+    private var tagsLocation = false
     private var latestFront: CVPixelBuffer?
     private var writer: MovieWriter?
     private var framesUntilSpaceCheck = 0
@@ -54,6 +58,7 @@ actor DualCaptureService: CameraEngine {
         codec = requested.codec == .h264 ? .h264 : .hevc
         let lens: AVCaptureDevice.DeviceType = requested.ultraWide ? .builtInUltraWideCamera : .builtInWideAngleCamera
         // Con la sesión detenida, el otro motor pudo cambiar el formato de las cámaras.
+        (mirrorFront, tagsLocation) = (requested.mirrorFront, requested.location)
         if !session.isRunning || back?.device.deviceType != lens { try configure(lens: lens, requested) }
         return (requested, nil)
     }
@@ -125,7 +130,8 @@ actor DualCaptureService: CameraEngine {
             let connection = AVCaptureConnection(inputPorts: [port], output: output)
             guard session.canAddConnection(connection) else { throw failure }
             session.addConnection(connection)
-            connection.orient(device.portraitAngle, for: device)
+            // Siempre en espejo: así la frontal gira igual que la trasera. `PiPCompositor` lo quita si hace falta.
+            connection.orient(device.portraitAngle, for: device, mirrorFront: true)
             // El mismo modo en ambas cámaras, para que tengan el mismo retraso.
             if output === video, connection.isVideoStabilizationSupported { connection.preferredVideoStabilizationMode = .cinematic }
         }
@@ -135,7 +141,7 @@ actor DualCaptureService: CameraEngine {
         let preview = AVCaptureConnection(inputPort: port, videoPreviewLayer: layer)
         guard session.canAddConnection(preview) else { throw failure }
         session.addConnection(preview)
-        preview.orient(device.portraitAngle, for: device)
+        preview.orient(device.portraitAngle, for: device, mirrorFront: true)
         return Source(device: device, video: video, photo: photo)
     }
 
@@ -173,11 +179,10 @@ actor DualCaptureService: CameraEngine {
             writer?.append(audio: sample)
         } else if output === front?.video {
             latestFront = CMSampleBufferGetImageBuffer(sample)
-        } else if output === back?.video, let writer, let image = CMSampleBufferGetImageBuffer(sample), let latestFront, let pool = writer.pool {
-            var composed: CVPixelBuffer?
-            guard CVPixelBufferPoolCreatePixelBuffer(nil, pool, &composed) == kCVReturnSuccess, let composed else { return }
-            compositor.render(back: image, front: latestFront, corner: corner, into: composed)
-            writer.append(composed, at: CMSampleBufferGetPresentationTimeStamp(sample))
+        } else if output === back?.video, let writer, let image = CMSampleBufferGetImageBuffer(sample), let latestFront {
+            writer.append(at: CMSampleBufferGetPresentationTimeStamp(sample)) {
+                compositor.render(back: image, front: latestFront, corner: corner, flip: PiPCompositor.flip(isMirrored: mirrorFront, turn), into: $0)
+            }
             if writer.isComplete(at: CMSampleBufferGetPresentationTimeStamp(sample)) { return end(notice: nil) }
             checkWriter(writer)
         }
@@ -189,14 +194,7 @@ actor DualCaptureService: CameraEngine {
         framesUntilSpaceCheck -= 1
         guard framesUntilSpaceCheck <= 0 else { return }
         framesUntilSpaceCheck = Self.fps
-        if !Self.hasSpace(for: writer.url) { end(notice: "Poco espacio: la grabación se detuvo.") }
-    }
-
-    private static func hasSpace(for url: URL) -> Bool {
-        // Una URL nueva evita el valor que conserva la anterior.
-        let folder = URL(fileURLWithPath: url.deletingLastPathComponent().path)
-        guard let free = try? folder.resourceValues(forKeys: [.volumeAvailableCapacityKey]).volumeAvailableCapacity else { return true }
-        return free >= minimumFreeSpace
+        if !writer.url.hasSpaceToRecord { end(notice: "Poco espacio: la grabación se detuvo.") }
     }
 
     /// Reloj de las marcas de tiempo de ambas cámaras y del micrófono.
@@ -206,17 +204,19 @@ actor DualCaptureService: CameraEngine {
 
     func record(to url: URL, fps: Int) async throws -> RecordingEnd {
         let position = await Horizon.shared.turn
+        let place = tagsLocation ? await LocationProvider.shared.current : nil
         guard session.isRunning, let back, ending == nil else { throw CaptureError("La cámara no está lista.") }
-        guard Self.hasSpace(for: url) else { throw CaptureError("No hay espacio suficiente para grabar.") }
+        guard url.hasSpaceToRecord else { throw CaptureError("No hay espacio suficiente para grabar.") }
         guard let settings = back.video.recommendedVideoSettings(forVideoCodecType: codec, assetWriterOutputFileType: .mov) else {
             throw CaptureError("No se puede grabar video.")
         }
         // El cuadro ya está en vertical; el archivo solo indica cuánto falta girar.
         let hasAudio = session.outputs.contains(audioOutput)
         writer = try MovieWriter(url: url, size: Self.canvas, fps: Self.fps, videoSettings: settings,
-                                 audioSettings: hasAudio ? audioOutput.recommendedAudioSettingsForAssetWriter(writingTo: .mov) as? [String: Any] : nil,
-                                 begin: now, transform: Self.transform(degrees: position.degrees))
+                                 audioSettings: hasAudio ? audioOutput.recommendedAudioSettingsForAssetWriter(writingTo: .mov) : nil,
+                                 begin: now, transform: Self.transform(degrees: position.degrees), metadata: place.map { [$0.movieMetadata] } ?? [])
         framesUntilSpaceCheck = 0
+        turn = position
         return try await withCheckedThrowingContinuation { ending = $0 }
     }
 
@@ -260,22 +260,25 @@ actor DualCaptureService: CameraEngine {
     // MARK: - Foto
 
     /// Toma ambas cámaras y las une. Sin sonido de obturador al grabar, para que no quede en el video.
-    func takePhoto() async throws -> Data {
+    func takePhoto(burst: Bool) async throws -> PhotoCapture {
         let position = await Horizon.shared.turn
+        let place = tagsLocation ? await LocationProvider.shared.current : nil
         guard photoDelegates.isEmpty, session.isRunning, let back, let front else { throw CaptureError("La foto no está disponible.") }
         defer { photoDelegates = [] }
         let orientation: CGImagePropertyOrientation = switch position { case .portrait: .up case .left: .left case .right: .right case .upsideDown: .down }
         // Una tras otra: dispararlas a la vez cierra el servicio de cámara de iOS 27.3 tras unas 15 fotos.
-        let first = try await capture(back.photo)
+        let first = try await capture(back.photo, place)
         guard session.isRunning, front.photo.connection(with: .video)?.isActive == true else { throw CaptureError("La foto no está disponible.") }
-        let second = try await capture(front.photo)
+        let second = try await capture(front.photo, nil)
         // Fuera de la cola de captura, para no retrasar los fotogramas del video.
-        let corner = corner
-        return try await Task.detached { try PiPCompositor().photo(back: first, front: second, corner: corner, orientation: orientation) }.value
+        let (corner, flip) = (corner, PiPCompositor.flip(isMirrored: mirrorFront, position))
+        let photo = try await Task.detached { try PiPCompositor().photo(back: first, front: second, corner: corner, flip: flip, orientation: orientation) }.value
+        return PhotoCapture(data: photo)
     }
 
-    private func capture(_ output: AVCapturePhotoOutput) async throws -> Data {
+    private func capture(_ output: AVCapturePhotoOutput, _ place: CLLocation?) async throws -> Data {
         let settings = AVCapturePhotoSettings()
+        if let place { settings.metadata = place.photoMetadata }
         settings.photoQualityPrioritization = .speed
         settings.maxPhotoDimensions = output.maxPhotoDimensions
         if writer != nil, output.isShutterSoundSuppressionSupported { settings.isShutterSoundSuppressionEnabled = true }
@@ -283,7 +286,7 @@ actor DualCaptureService: CameraEngine {
             let delegate = PhotoDelegate(continuation)
             photoDelegates.append(delegate)
             output.capturePhoto(with: settings, delegate: delegate)
-        }
+        }.data
     }
 
     // MARK: - Controles: actúan sobre la cámara trasera

@@ -28,7 +28,12 @@ nonisolated protocol ClipRecorder: Sendable {
     func record(to url: URL, fps: Int) async throws -> RecordingEnd
     func finishRecording() async
     func recordedSeconds() async -> Double
-    func takePhoto() async throws -> Data
+    /// En ráfaga manda la velocidad: 12 MP, sin flash, Live ni retrato.
+    func takePhoto(burst: Bool) async throws -> PhotoCapture
+}
+
+nonisolated extension ClipRecorder {
+    func takePhoto() async throws -> PhotoCapture { try await takePhoto(burst: false) }
 }
 
 /// Adaptador del delegado de grabación a una continuación `async`.
