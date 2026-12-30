@@ -236,10 +236,12 @@ actor CaptureService: CameraEngine {
             return
         }
         monitor.enabledFramings = monitor.supportedFramings
+        // El aviso llega en otro hilo; `setLandscapeFrame` bloquea el dispositivo antes de cambiarlo.
+        nonisolated(unsafe) let camera = device
         framingObservation = monitor.observe(\.recommendedFraming, options: [.initial, .new]) { [eventSink] monitor, _ in
             guard let framing = monitor.recommendedFraming else { return }
             let isLandscape = framing.aspectRatio == .ratio3x4
-            device.setLandscapeFrame(isLandscape)
+            camera.setLandscapeFrame(isLandscape)
             eventSink.yield(.framed(isLandscape: isLandscape, zoom: Double(framing.zoomFactor)))
         }
         try? monitor.startMonitoring()

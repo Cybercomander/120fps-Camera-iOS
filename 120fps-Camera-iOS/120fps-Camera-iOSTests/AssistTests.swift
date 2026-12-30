@@ -54,11 +54,11 @@ struct AssistTests {
 
     @Test func aFlatIPhoneHasNoTilt() { #expect(Horizon.tilt(gravityX: 0.05, y: 0.05) == nil) }
 
-    @Test func locationIsWrittenForPhotosAndVideos() throws {
+    @Test func locationIsWrittenForPhotosAndVideos() async throws {
         let location = CLLocation(latitude: 19.4326, longitude: -99.1332)
         let gps = try #require(location.photoMetadata[kCGImagePropertyGPSDictionary as String] as? [String: Any])
         #expect(gps[kCGImagePropertyGPSLongitude as String] as? Double == 99.1332 && gps[kCGImagePropertyGPSLongitudeRef as String] as? String == "W")
-        let text = location.movieMetadata.value.map { "\($0)" }
+        let text = try await location.movieMetadata.load(.value).map { "\($0)" }
         #expect(text == "+19.4326-099.1332/")
     }
 }

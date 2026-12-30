@@ -179,11 +179,10 @@ actor DualCaptureService: CameraEngine {
             writer?.append(audio: sample)
         } else if output === front?.video {
             latestFront = CMSampleBufferGetImageBuffer(sample)
-        } else if output === back?.video, let writer, let image = CMSampleBufferGetImageBuffer(sample), let latestFront, let pool = writer.pool {
-            var composed: CVPixelBuffer?
-            guard CVPixelBufferPoolCreatePixelBuffer(nil, pool, &composed) == kCVReturnSuccess, let composed else { return }
-            compositor.render(back: image, front: latestFront, corner: corner, flip: PiPCompositor.flip(isMirrored: mirrorFront, turn), into: composed)
-            writer.append(composed, at: CMSampleBufferGetPresentationTimeStamp(sample))
+        } else if output === back?.video, let writer, let image = CMSampleBufferGetImageBuffer(sample), let latestFront {
+            writer.append(at: CMSampleBufferGetPresentationTimeStamp(sample)) {
+                compositor.render(back: image, front: latestFront, corner: corner, flip: PiPCompositor.flip(isMirrored: mirrorFront, turn), into: $0)
+            }
             if writer.isComplete(at: CMSampleBufferGetPresentationTimeStamp(sample)) { return end(notice: nil) }
             checkWriter(writer)
         }
@@ -214,7 +213,7 @@ actor DualCaptureService: CameraEngine {
         // El cuadro ya está en vertical; el archivo solo indica cuánto falta girar.
         let hasAudio = session.outputs.contains(audioOutput)
         writer = try MovieWriter(url: url, size: Self.canvas, fps: Self.fps, videoSettings: settings,
-                                 audioSettings: hasAudio ? audioOutput.recommendedAudioSettingsForAssetWriter(writingTo: .mov) as? [String: Any] : nil,
+                                 audioSettings: hasAudio ? audioOutput.recommendedAudioSettingsForAssetWriter(writingTo: .mov) : nil,
                                  begin: now, transform: Self.transform(degrees: position.degrees), metadata: place.map { [$0.movieMetadata] } ?? [])
         framesUntilSpaceCheck = 0
         turn = position
