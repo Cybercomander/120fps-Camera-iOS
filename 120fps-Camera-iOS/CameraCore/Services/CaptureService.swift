@@ -1,4 +1,5 @@
 import AVFoundation
+import CoreLocation
 
 nonisolated struct CaptureError: LocalizedError {
     let errorDescription: String?
@@ -26,9 +27,11 @@ actor CaptureService: CameraEngine {
     private let movieOutput = AVCaptureMovieFileOutput()
     private let timelapse = TimelapseRecorder()
     private var comfortObservation: NSKeyValueObservation?
+    private var smudgeObservation: NSKeyValueObservation?
+    private let metadataDelegate: MetadataDelegate
     /// Se crea de nuevo en cada configuración: sus opciones de FOTO no deben llegar a VIDEO.
     private var photoOutput = AVCapturePhotoOutput()
-    /// CINE exige esta salida para detectar y seguir a los sujetos.
+    /// CINE exige esta salida para detectar y seguir a los sujetos; FOTO la usa para leer códigos QR.
     private let metadataOutput = AVCaptureMetadataOutput()
     private var videoInput: AVCaptureDeviceInput?
     /// Ajustes con los que está configurada la sesión; sin valor si hay que rehacerla.
@@ -47,7 +50,10 @@ actor CaptureService: CameraEngine {
     /// Los motores comparten un solo canal de avisos.
     nonisolated let eventSink: AsyncStream<CaptureEvent>.Continuation
 
-    init() { (events, eventSink) = AsyncStream.makeStream() }
+    init() {
+        (events, eventSink) = AsyncStream.makeStream()
+        metadataDelegate = MetadataDelegate(sink: eventSink)
+    }
 
     private struct Camera {
         let device: AVCaptureDevice
@@ -77,7 +83,8 @@ actor CaptureService: CameraEngine {
         }
         applied = nil
         stopFraming()
-        comfortObservation = nil
+        (comfortObservation, smudgeObservation) = (nil, nil)
+        eventSink.yield(.subjects([]))
         // El video espacial impide cambiar la duración de fotograma mientras está activo.
         if movieOutput.isSpatialVideoCaptureEnabled { movieOutput.isSpatialVideoCaptureEnabled = false }
         if requested.mode == .photo {
@@ -110,7 +117,8 @@ actor CaptureService: CameraEngine {
     /// Usa la primera estabilización que admite el formato.
     private func stabilize(_ connection: AVCaptureConnection, _ format: AVCaptureDevice.Format, _ configuration: CameraConfiguration) {
         let wanted: AVCaptureVideoStabilizationMode = configuration.isSpatial ? .cinematic
-            : configuration.action || configuration.mode == .cine ? .cinematicExtendedEnhanced : .standard
+            : configuration.action || configuration.mode == .cine ? .cinematicExtendedEnhanced
+            : configuration.enhancedStabilization ? .cinematic : .standard
         connection.preferredVideoStabilizationMode = [wanted, .standard].first(where: format.isVideoStabilizationModeSupported) ?? .off
     }
 
@@ -129,8 +137,19 @@ actor CaptureService: CameraEngine {
     private func use(_ device: AVCaptureDevice, _ configuration: CameraConfiguration) {
         self.device = device
         applied = configuration
+        watchSmudges(device, configuration)
         pressureObservation = device.observe(\.systemPressureState, options: [.initial, .new]) { [eventSink] device, _ in
             eventSink.yield(.pressure(ThermalPolicy(device.systemPressureState.level)))
+        }
+    }
+
+    /// iOS revisa el lente una vez por minuto, solo en los formatos que lo admiten.
+    private func watchSmudges(_ device: AVCaptureDevice, _ configuration: CameraConfiguration) {
+        guard device.activeFormat.isCameraLensSmudgeDetectionSupported else { return }
+        device.withLock { $0.setCameraLensSmudgeDetectionEnabled(configuration.smudgeHints, detectionInterval: CMTime(value: 60, timescale: 1)) }
+        guard configuration.smudgeHints else { return }
+        smudgeObservation = device.observe(\.cameraLensSmudgeDetectionStatus, options: [.new]) { [eventSink] device, _ in
+            if device.cameraLensSmudgeDetectionStatus == .smudged { eventSink.yield(.lensIsDirty) }
         }
     }
 
@@ -178,10 +197,15 @@ actor CaptureService: CameraEngine {
         guard session.canAddInput(input) else { throw CaptureError("No se puede usar la cámara.") }
         session.addInput(input)
         videoInput = input
-        if configuration.live { addMicrophone() }
+        if configuration.live { addMicrophone(configuration) }
         session.automaticallyConfiguresCaptureDeviceForWideColor = true
         session.sessionPreset = .photo
         try addPhotoOutput(quality: .quality)
+        if configuration.scansQR, session.canAddOutput(metadataOutput) {
+            session.addOutput(metadataOutput)
+            metadataOutput.setMetadataObjectsDelegate(metadataDelegate, queue: queue)
+            metadataOutput.metadataObjectTypes = metadataOutput.availableMetadataObjectTypes.filter { $0 == .qr }
+        }
     }
 
     private func addPhotoOutput(quality: AVCapturePhotoOutput.QualityPrioritization) throws {
@@ -234,7 +258,7 @@ actor CaptureService: CameraEngine {
             try addTimelapseOutput()
         } else {
             session.removeOutput(timelapse.output)
-            addMicrophone()
+            addMicrophone(configuration)
         }
         if !configuration.isTimelapse, !session.outputs.contains(movieOutput) {
             guard session.canAddOutput(movieOutput) else { throw CaptureError("No se puede grabar video.") }
@@ -246,6 +270,10 @@ actor CaptureService: CameraEngine {
         try? addPhotoOutput(quality: .speed) // Sin salida de foto, el video se graba igual.
 
         try camera.device.setFormat(camera.format, colorSpace: configuration.hdr ? .HLG_BT2020 : .sRGB, fps: configuration.fps)
+        // Después de fijar los fps: a partir de aquí los controla iOS.
+        if configuration.autoFPS, configuration.mode == .video, configuration.kind == .normal, camera.format.isAutoVideoFrameRateSupported {
+            camera.device.withLock { $0.isAutoVideoFrameRateEnabled = true }
+        }
         if configuration.mode == .cine { try enableCinematic(video, aperture: configuration.aperture) }
     }
 
@@ -265,6 +293,7 @@ actor CaptureService: CameraEngine {
         }
         input.isCinematicVideoCaptureEnabled = true
         session.addOutput(metadataOutput)
+        metadataOutput.setMetadataObjectsDelegate(metadataDelegate, queue: queue)
         metadataOutput.metadataObjectTypes = metadataOutput.requiredMetadataObjectTypesForCinematicVideoCapture
         if let aperture { apply(aperture: aperture, to: input) }
     }
@@ -298,16 +327,21 @@ actor CaptureService: CameraEngine {
         session.installControls(for: device, extra: [picker], delegate: controlsDelegate, queue: queue, sink: eventSink)
     }
 
-    /// Audio espacial y reducción de viento cuando el micrófono los admite.
-    private func addMicrophone() {
+    /// Sonido elegido, o el siguiente que admita el micrófono. En mono, iOS no ofrece reducción de viento ni zoom de audio.
+    private func addMicrophone(_ configuration: CameraConfiguration) {
         guard AVCaptureDevice.authorizationStatus(for: .audio) == .authorized,
               let microphone = AVCaptureDevice.default(for: .audio),
               let audio = try? AVCaptureDeviceInput(device: microphone), session.canAddInput(audio) else { return }
         session.addInput(audio)
-        if audio.isMultichannelAudioModeSupported(.firstOrderAmbisonics) {
-            audio.multichannelAudioMode = .firstOrderAmbisonics
-            if audio.isWindNoiseRemovalSupported { audio.isWindNoiseRemovalEnabled = true }
+        let modes: [AVCaptureMultichannelAudioMode] = switch configuration.audio {
+        case .spatial: [.firstOrderAmbisonics, .stereo]
+        case .stereo: [.stereo]
+        case .mono: []
         }
+        guard let mode = modes.first(where: audio.isMultichannelAudioModeSupported) else { return }
+        audio.multichannelAudioMode = mode
+        if audio.isWindNoiseRemovalSupported { audio.isWindNoiseRemovalEnabled = configuration.windReduction }
+        if audio.isAudioZoomSupported { audio.isAudioZoomEnabled = configuration.audioZoom }
     }
 
     func start() {
@@ -330,13 +364,17 @@ actor CaptureService: CameraEngine {
     /// Devuelve el archivo cuando la grabación termina, sea por el usuario o por el sistema.
     func record(to url: URL, fps: Int) async throws -> RecordingEnd {
         let turn = await Horizon.shared.turn
-        if applied?.isTimelapse == true { return try await recordTimelapse(to: url, turn) }
+        let place = applied?.location == true ? await LocationProvider.shared.current : nil
+        let metadata = place.map { [$0.movieMetadata] } ?? []
+        if applied?.lockWhiteBalance == true { setWhiteBalance(.locked) }
+        defer { setWhiteBalance(.continuousAutoWhiteBalance) }
+        if applied?.isTimelapse == true { return try await recordTimelapse(to: url, turn, metadata) }
         guard session.isRunning, let connection = movieOutput.connection(with: .video), connection.isActive else {
             throw CaptureError("La cámara no está lista.")
         }
         orient(connection, turn)
         if let photo = photoOutput.connection(with: .video) { orient(photo, turn) }
-        movieOutput.metadata = RecordingMetadata.items(fps: fps, isSlow: applied?.kind == .slow)
+        movieOutput.metadata = RecordingMetadata.items(fps: fps, isSlow: applied?.kind == .slow) + metadata
         // Los fps no cambian durante una grabación.
         frameRatePicker?.isEnabled = false
         defer { frameRatePicker?.isEnabled = true }
@@ -347,7 +385,7 @@ actor CaptureService: CameraEngine {
         }
     }
 
-    private func recordTimelapse(to url: URL, _ turn: DeviceTurn) async throws -> RecordingEnd {
+    private func recordTimelapse(to url: URL, _ turn: DeviceTurn, _ metadata: [AVMetadataItem]) async throws -> RecordingEnd {
         guard session.isRunning, !timelapse.isRecording, let applied, let connection = timelapse.output.connection(with: .video), connection.isActive else {
             throw CaptureError("La cámara no está lista.")
         }
@@ -360,8 +398,12 @@ actor CaptureService: CameraEngine {
             throw CaptureError("No se puede grabar video.")
         }
         return try await withCheckedThrowingContinuation {
-            timelapse.start(url: url, speed: applied.timelapseSpeed, settings: settings, $0)
+            timelapse.start(url: url, speed: applied.timelapseSpeed, settings: settings, metadata: metadata, $0)
         }
+    }
+
+    private func setWhiteBalance(_ mode: AVCaptureDevice.WhiteBalanceMode) {
+        device?.withLock { if $0.isWhiteBalanceModeSupported(mode), $0.whiteBalanceMode != mode { $0.whiteBalanceMode = mode } }
     }
 
     private func endTimelapse(notice: String?) { timelapse.end(notice: notice) }
@@ -369,12 +411,14 @@ actor CaptureService: CameraEngine {
 
     private func orient(_ connection: AVCaptureConnection, _ turn: DeviceTurn) {
         guard let device else { return }
-        connection.orient(turn.captureAngle(portrait: device.portraitAngle, isFront: device.position == .front), for: device)
+        connection.orient(turn.captureAngle(portrait: device.portraitAngle, isFront: device.position == .front), for: device,
+                          mirrorFront: applied?.mirrorFront ?? true)
     }
 
     /// Al grabar video va sin sonido de obturador, para que no quede en el audio.
     func takePhoto(burst: Bool) async throws -> PhotoCapture {
         let turn = await Horizon.shared.turn
+        let place = applied?.location == true ? await LocationProvider.shared.current : nil
         guard photoDelegate == nil, var applied, let connection = photoOutput.connection(with: .video), connection.isActive else {
             throw CaptureError("La foto no está disponible.")
         }
@@ -391,6 +435,7 @@ actor CaptureService: CameraEngine {
             settings.photoQualityPrioritization = photoOutput.maxPhotoQualityPrioritization
             if photoOutput.isShutterSoundSuppressionSupported { settings.isShutterSoundSuppressionEnabled = true }
         }
+        if let place { settings.metadata = place.photoMetadata }
         defer { photoDelegate = nil }
         let photo = try await withCheckedThrowingContinuation { continuation in
             let delegate = PhotoDelegate(continuation)
@@ -429,8 +474,15 @@ actor CaptureService: CameraEngine {
             return
         }
         device?.withLock {
-            $0.setCinematicVideoTrackingFocus(at: point, focusMode: locked ? .strong : .weak)
+            // Bloquear fija la distancia; sin bloqueo sigue al sujeto del punto.
+            if locked { $0.setCinematicVideoFixedFocus(at: point, focusMode: .strong) } else { $0.setCinematicVideoTrackingFocus(at: point, focusMode: .weak) }
             $0.setExposurePoint(point, locked: false)
         }
+    }
+
+    /// Sigue a un sujeto detectado en CINE hasta que salga del cuadro.
+    func track(_ id: Int) {
+        guard mode == .cine else { return }
+        device?.withLock { $0.setCinematicVideoTrackingFocus(detectedObjectID: id, focusMode: .strong) }
     }
 }

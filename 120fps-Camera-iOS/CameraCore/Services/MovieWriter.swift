@@ -30,8 +30,9 @@ nonisolated final class MovieWriter {
     }
 
     init(url: URL, size: CGSize, fps: Int, videoSettings: [String: Any], audioSettings: [String: Any]?,
-         begin: CMTime = .zero, transform: CGAffineTransform = .identity) throws {
+         begin: CMTime = .zero, transform: CGAffineTransform = .identity, metadata: [AVMetadataItem] = []) throws {
         writer = try AVAssetWriter(url: url, fileType: .mov)
+        writer.metadata = metadata
         self.begin = begin
         frame = CMTime(value: 1, timescale: CMTimeScale(fps))
         var settings = videoSettings

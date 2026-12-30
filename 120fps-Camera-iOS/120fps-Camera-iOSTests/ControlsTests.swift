@@ -206,7 +206,7 @@ struct CameraControlButtonTests {
 
     /// Enfocar y cambiar la apertura en CINE no debe lanzar excepciones; al grabar no se pierden fotogramas.
     @Test(arguments: [false, true]) func cineRecordsAndFocuses(isFront: Bool) async throws {
-        _ = try await service.apply(CameraConfiguration(isFront: isFront, mode: .cine).effective)
+        _ = try await service.apply({ var c = CameraConfiguration(isFront: isFront, mode: .cine); c.lockWhiteBalance = true; return c.effective }())
         await service.start()
         await service.setZoom(isFront ? 1 : 2)
         await service.setAperture(2)
@@ -297,6 +297,28 @@ struct CameraControlButtonTests {
         #expect(report.height > report.width || report.width > report.height)
         let normal = try await record(seconds: 3) { $0.kind = .normal }
         #expect(normal.effectiveFPS > 119.9 && normal.droppedFrames == 0)
+    }
+
+    @Test(arguments: [(AudioMode.spatial, [2, 4]), (.stereo, [2]), (.mono, [1])])
+    func soundHasTheChosenChannels(audio: AudioMode, channels: [Int]) async throws {
+        _ = try await record(seconds: 2, { $0.audio = audio; $0.lockWhiteBalance = true; $0.enhancedStabilization = true }) { url in
+            var found: Set<Int> = []
+            for track in try await AVURLAsset(url: url).loadTracks(withMediaType: .audio) {
+                for format in try await track.load(.formatDescriptions) { found.insert(Int(format.audioStreamBasicDescription?.mChannelsPerFrame ?? 0)) }
+            }
+            print("SONIDO-REAL \(audio) canales=\(found.sorted())")
+            #expect(found == Set(channels))
+        }
+        let camera = service.session.inputs.compactMap { ($0 as? AVCaptureDeviceInput)?.device }.first { $0.hasMediaType(.video) }
+        #expect(camera?.whiteBalanceMode == .continuousAutoWhiteBalance)
+    }
+
+    /// Al apagarlos, los fps fijos deben volver sin cerrar la app.
+    @Test func automaticFrameRateCanBeTurnedOff() async throws {
+        let automatic = try await record(seconds: 2) { $0.fps = 60; $0.autoFPS = true }
+        #expect(automatic.frameCount > 40)
+        let fixed = try await record(seconds: 2) { $0.fps = 60 }
+        #expect(fixed.effectiveFPS > 59.9 && fixed.droppedFrames == 0)
     }
 
     @Test func burstKeepsEveryPhoto() async throws {

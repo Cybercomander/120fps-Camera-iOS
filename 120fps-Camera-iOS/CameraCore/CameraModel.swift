@@ -23,6 +23,10 @@ final class CameraModel {
     private(set) var focusBias: Float = 0
     private(set) var isFocusLocked = false
     private var suggestsLandscape = false
+    private(set) var subjects: [Subject] = []
+    /// Página de un código QR a la vista.
+    private(set) var link: URL?
+    private var linkTask: Task<Void, Never>?
     var notice: String?
 
     let service = CaptureService()
@@ -96,7 +100,9 @@ final class CameraModel {
         defer { isApplying = false }
         switch state {
         case .requestingPermission, .denied, .error: break
-        case .ready: return await engine.start()
+        case .ready:
+            if configuration.location { LocationProvider.shared.resume() }
+            return await engine.start()
         default: return
         }
         await readSharedSettings()
@@ -126,6 +132,7 @@ final class CameraModel {
         if state == .ready { _ = await PHPhotoLibrary.requestAuthorization(for: .addOnly) }
         #endif
         #endif
+        if configuration.location { LocationProvider.shared.resume() }
         if thumbnail == nil, let lastClip { thumbnail = await Self.thumbnail(of: lastClip) }
     }
 
@@ -450,6 +457,7 @@ final class CameraModel {
     func appDidEnterBackground() {
         cancelCountdown()
         endBurst()
+        LocationProvider.shared.stop()
         finish(because: "La grabación se detuvo al salir de la app.")
     }
 
@@ -466,6 +474,9 @@ final class CameraModel {
             exposureBias = bias
             focusBias = 0
         case .frameRate(let fps): setFrameRate(fps)
+        case .subjects(let next): subjects = isCine ? next : []
+        case .code(let text): show(LinkFilter.url(from: text))
+        case .lensIsDirty: if !isRecording { notice = "Limpia el lente de la cámara." }
         case .hint(let text): if notice == nil { notice = text }
         case .framed(let isLandscape, let zoom):
             guard configuration.framing == .auto else { return }
@@ -473,6 +484,32 @@ final class CameraModel {
             setZoom(zoom)
         case .subjectChanged: if !isFocusLocked, !isCine { focus(at: CGPoint(x: 0.5, y: 0.5)) }
         }
+    }
+
+    /// El enlace desaparece dos segundos después de perder de vista el código.
+    private func show(_ url: URL?) {
+        guard let url, configuration.mode == .photo else { return }
+        if link != url { link = url }
+        linkTask?.cancel()
+        linkTask = Task {
+            try? await Task.sleep(for: .seconds(2))
+            if !Task.isCancelled { link = nil }
+        }
+    }
+
+    func track(_ subject: Subject) {
+        isFocusLocked = false
+        Task { await service.track(subject.id) }
+    }
+
+    // MARK: - Ubicación
+
+    /// Devuelve si quedó encendida: sin permiso regresa a apagada.
+    func setLocation(_ isOn: Bool) async -> Bool {
+        let isAllowed = isOn ? await LocationProvider.shared.start() : false
+        if !isAllowed { LocationProvider.shared.stop() }
+        update { $0.location = isAllowed }
+        return isAllowed
     }
 
     func togglePause() {
@@ -629,7 +666,8 @@ final class CameraModel {
         seconds = 0
         pendingCount = store.pending().count
         move(.ready)
-        if hasClip, let lastClip { measure(lastClip, fps: fps) }
+        // Con fps automáticos la frecuencia varía a propósito: medirla mostraría pérdidas que no existen.
+        if hasClip, let lastClip, !(configuration.autoFPS && configuration.mode == .video && configuration.kind == .normal) { measure(lastClip, fps: fps) }
     }
 
     func retryPending() async {

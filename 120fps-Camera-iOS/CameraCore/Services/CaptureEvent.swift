@@ -23,6 +23,10 @@ nonisolated enum CaptureEvent: Equatable, Sendable {
     case zoomed(Double)
     case exposed(Float)
     case frameRate(Int)
+    case subjects([Subject])
+    /// Texto de un código QR a la vista.
+    case code(String)
+    case lensIsDirty
     /// Consejo para mejorar la toma.
     case hint(String)
     /// Encuadre que recomienda la cámara frontal en AUTO.

@@ -68,6 +68,8 @@ nonisolated extension AVCaptureDevice {
     func setFormat(_ format: Format, colorSpace: AVCaptureColorSpace, fps: Int) throws {
         try lockForConfiguration()
         defer { unlockForConfiguration() }
+        // Con los fps automáticos activos, asignar la duración de fotograma cierra la app.
+        if isAutoVideoFrameRateEnabled { isAutoVideoFrameRateEnabled = false }
         activeFormat = format
         if format.isVideoHDRSupported {
             automaticallyAdjustsVideoHDREnabled = false
@@ -81,12 +83,12 @@ nonisolated extension AVCaptureDevice {
 }
 
 nonisolated extension AVCaptureConnection {
-    /// Gira la imagen y deja la cámara frontal en espejo: se guarda igual que se ve en pantalla.
-    func orient(_ angle: CGFloat, for device: AVCaptureDevice) {
+    /// Gira la imagen. Con espejo, la cámara frontal se guarda igual que se ve en pantalla.
+    func orient(_ angle: CGFloat, for device: AVCaptureDevice, mirrorFront: Bool) {
         if isVideoRotationAngleSupported(angle) { videoRotationAngle = angle }
         if isVideoMirroringSupported {
             automaticallyAdjustsVideoMirroring = false
-            isVideoMirrored = device.position == .front
+            isVideoMirrored = mirrorFront && device.position == .front
         }
     }
 }

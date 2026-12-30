@@ -6,6 +6,7 @@ nonisolated final class TimelapseRecorder: NSObject, AVCaptureVideoDataOutputSam
     let output = AVCaptureVideoDataOutput()
     private var url: URL?
     private var settings: [String: Any] = [:]
+    private var metadata: [AVMetadataItem] = []
     private var clock = TimelapseClock(speed: 15)
     private var writer: MovieWriter?
     private var ending: CheckedContinuation<RecordingEnd, Error>?
@@ -13,8 +14,8 @@ nonisolated final class TimelapseRecorder: NSObject, AVCaptureVideoDataOutputSam
     var isRecording: Bool { ending != nil }
     var seconds: Double { clock.seconds }
 
-    func start(url: URL, speed: Int, settings: [String: Any], _ continuation: CheckedContinuation<RecordingEnd, Error>) {
-        (self.url, self.settings, clock, ending) = (url, settings, TimelapseClock(speed: speed), continuation)
+    func start(url: URL, speed: Int, settings: [String: Any], metadata: [AVMetadataItem] = [], _ continuation: CheckedContinuation<RecordingEnd, Error>) {
+        (self.url, self.settings, self.metadata, clock, ending) = (url, settings, metadata, TimelapseClock(speed: speed), continuation)
     }
 
     func captureOutput(_ output: AVCaptureOutput, didOutput sample: CMSampleBuffer, from connection: AVCaptureConnection) {
@@ -27,7 +28,7 @@ nonisolated final class TimelapseRecorder: NSObject, AVCaptureVideoDataOutputSam
         do {
             // El tamaño se toma del primer fotograma, que ya viene girado.
             let size = CGSize(width: CVPixelBufferGetWidth(image), height: CVPixelBufferGetHeight(image))
-            let writer = try self.writer ?? MovieWriter(url: url, size: size, fps: 30, videoSettings: settings, audioSettings: nil)
+            let writer = try self.writer ?? MovieWriter(url: url, size: size, fps: 30, videoSettings: settings, audioSettings: nil, metadata: metadata)
             self.writer = writer
             writer.append(image, at: position)
             if writer.error != nil { return end(notice: nil) }

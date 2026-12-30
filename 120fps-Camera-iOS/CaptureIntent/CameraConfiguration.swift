@@ -38,7 +38,11 @@ nonisolated enum FrontFraming: String, Codable, CaseIterable, Sendable {
     var title: String { switch self { case .auto: "AUTO" case .portrait: "VERTICAL" case .landscape: "HORIZONTAL" } }
 }
 
-nonisolated enum AudioMode: String, Codable, CaseIterable, Sendable { case spatial, stereo, mono }
+nonisolated enum AudioMode: String, Codable, CaseIterable, Sendable {
+    case spatial, stereo, mono
+
+    var title: String { switch self { case .spatial: "Espacial" case .stereo: "Estéreo" case .mono: "Mono" } }
+}
 
 /// Ajustes elegidos por el usuario. Patrón: objeto de valor persistible.
 nonisolated struct CameraConfiguration: Codable, Equatable, Sendable {
@@ -178,13 +182,15 @@ nonisolated extension CameraConfiguration {
     /// Solo lo que obliga a rehacer la sesión de captura. Lo demás se aplica sin apagar la vista previa.
     var session: CameraConfiguration {
         var result = CameraConfiguration()
-        (result.mode, result.isFront, result.ultraWide) = (mode, isFront, ultraWide)
+        (result.mode, result.isFront, result.ultraWide, result.smudgeHints) = (mode, isFront, ultraWide, smudgeHints)
+        (result.audio, result.windReduction, result.audioZoom) = (audio, windReduction, audioZoom)
         if mode == .photo {
             (result.portrait, result.photoSize, result.live) = (portrait, photoSize, live)
             (result.macro, result.lensCorrection, result.fastShooting) = (macro, lensCorrection, fastShooting)
+            result.scansQR = scansQR
         } else {
             (result.resolution, result.fps, result.codec, result.hdr, result.action) = (resolution, fps, codec, hdr, action)
-            result.kind = kind
+            (result.kind, result.enhancedStabilization, result.autoFPS) = (kind, enhancedStabilization, autoFPS)
         }
         return result
     }
