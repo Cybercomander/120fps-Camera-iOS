@@ -49,6 +49,9 @@ final class CameraModel {
     private var engine: any CameraEngine { Self.usesDual(configuration) ? dualService : service }
     private var recorder: any ClipRecorder { injectedRecorder ?? engine }
     private static func usesDual(_ configuration: CameraConfiguration) -> Bool { configuration.isDual && DualCaptureService.isSupported }
+    var controls: [CameraControl] {
+        CameraControl.controls(for: configuration.mode, isFront: configuration.effective.isFront, isPortrait: configuration.portrait)
+    }
     var isCine: Bool { configuration.mode == .cine }
     var zoomRange: ClosedRange<Double> { ZoomPlan.range(isFront: configuration.effective.isFront, isCine: isCine) }
     var canTakePhoto: Bool { !isTakingPhoto && (isRecording || (state == .ready && !isApplying && (configuration.mode == .photo || configuration.isDual))) }
@@ -63,6 +66,8 @@ final class CameraModel {
             .flatMap { try? JSONDecoder().decode(CameraConfiguration.self, from: $0) } ?? CameraConfiguration()
         configuration.ultraWide = false // El zoom siempre inicia en 1×, que usa el lente principal.
         configuration.mode = .video
+        configuration.kind = .normal
+        configuration.portrait = false
         if FileManager.default.fileExists(atPath: store.lastClip.path) { lastClip = store.lastClip }
     }
 
@@ -185,6 +190,8 @@ final class CameraModel {
         guard state == .requestingPermission, var shared = try? await OpenCameraIntent.appContext else { return }
         shared.mode = .video
         shared.ultraWide = false
+        shared.kind = .normal
+        shared.portrait = false
         configuration = shared
         #endif
     }
@@ -212,6 +219,11 @@ final class CameraModel {
         isApplying = true
         var requested = configuration
         change(&requested)
+        if requested.mode == .photo {
+            let result = PhotoRules.resolve(requested, from: configuration)
+            requested = result.configuration
+            if let message = result.notice { notice = message }
+        }
         Task {
             // Cambiar las entradas a mitad de una foto la cancelaría o cerraría la app.
             _ = try? await photoTask?.value

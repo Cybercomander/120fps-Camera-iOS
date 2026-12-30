@@ -92,8 +92,7 @@ struct CameraView: View {
             switch panel {
             case .none: EmptyView()
             case .controls:
-                ControlsPanel(model: model, isEditing: isEditing, topBar: $topBar, select: select)
-                    .gesture(DragGesture().onEnded { if $0.translation.height > 40 { close() } })
+                ControlsPanel(model: model, isEditing: isEditing, topBar: $topBar, select: select, close: close)
                 Button { isEditing.toggle() } label: {
                     Text(isEditing ? "Listo" : "Editar").font(.system(size: 14, weight: .medium))
                         .padding(.horizontal, 14).frame(height: 28).glassEffect()
@@ -185,7 +184,7 @@ struct CameraView: View {
                         .contentShape(.rect)
                 }
                 .accessibilityLabel(control.title)
-                .modifier(Reorderable(control: control, topBar: $topBar, isEnabled: isEditing))
+                .modifier(Reorderable(control: control, visible: topBarControls, topBar: $topBar, isEnabled: isEditing))
             }
         }
         .position(x: 201, y: CameraTheme.topBarY)
@@ -193,7 +192,7 @@ struct CameraView: View {
 
     /// En CINE la apertura siempre queda a la vista.
     private var topBarControls: [CameraControl] {
-        let controls = CameraControl.decode(topBar)
+        let controls = CameraControl.decode(topBar).filter(model.controls.contains)
         return model.isCine && !controls.contains(.aperture) ? controls + [.aperture] : controls
     }
 
@@ -363,10 +362,8 @@ struct CameraView: View {
         case .exposure: panel = .exposure
         case .action: model.toggleAction()
         case .dualCapture: model.toggleDual()
-        case .format:
-            if isPhoto { model.notice = "El formato se ajusta en VIDEO y CINE." } else { panel = .format }
-        case .aperture:
-            if model.isCine { panel = .aperture } else { model.notice = "La apertura se ajusta en el modo CINE." }
+        case .format: panel = .format
+        case .aperture: panel = .aperture
         }
     }
 
@@ -382,6 +379,7 @@ struct CameraView: View {
 /// Patrón Decorador: en modo edición permite arrastrar un acceso para cambiar su orden.
 private struct Reorderable: ViewModifier {
     let control: CameraControl
+    let visible: [CameraControl]
     @Binding var topBar: String
     let isEnabled: Bool
 
@@ -394,8 +392,8 @@ private struct Reorderable: ViewModifier {
                     topBar = CameraControl.moving(moved, to: control, in: topBar)
                     return true
                 }
-                .accessibilityAction(named: "Mover a la izquierda") { topBar = CameraControl.moving(control, by: -1, in: topBar) }
-                .accessibilityAction(named: "Mover a la derecha") { topBar = CameraControl.moving(control, by: 1, in: topBar) }
+                .accessibilityAction(named: "Mover a la izquierda") { topBar = CameraControl.moving(control, by: -1, in: topBar, visible: visible) }
+                .accessibilityAction(named: "Mover a la derecha") { topBar = CameraControl.moving(control, by: 1, in: topBar, visible: visible) }
         } else {
             content
         }

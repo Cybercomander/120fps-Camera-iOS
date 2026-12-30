@@ -12,6 +12,20 @@ nonisolated enum PiPCorner: String, Codable, CaseIterable, Sendable {
     case topLeading, topTrailing, bottomLeading, bottomTrailing
 }
 
+/// Tipo de video del modo VIDEO.
+nonisolated enum VideoKind: String, Codable, CaseIterable, Sendable { case normal, slow, timelapse, spatial }
+
+/// Proporción de la foto. El valor es el texto de la interfaz.
+nonisolated enum PhotoAspect: String, Codable, CaseIterable, Sendable { case fourThree = "4:3", sixteenNine = "16:9", square = "1:1" }
+
+/// Resolución de la foto en megapixeles.
+nonisolated enum PhotoSize: Int, Codable, CaseIterable, Sendable { case mp12 = 12, mp24 = 24, mp48 = 48 }
+
+/// Encuadre de la cámara frontal, que puede tomar fotos horizontales con el iPhone en vertical.
+nonisolated enum FrontFraming: String, Codable, CaseIterable, Sendable { case auto, portrait, landscape }
+
+nonisolated enum AudioMode: String, Codable, CaseIterable, Sendable { case spatial, stereo, mono }
+
 /// Ajustes elegidos por el usuario. Patrón: objeto de valor persistible.
 nonisolated struct CameraConfiguration: Codable, Equatable, Sendable {
     enum Resolution: String, Codable, CaseIterable, Sendable {
@@ -44,6 +58,38 @@ nonisolated struct CameraConfiguration: Codable, Equatable, Sendable {
     var cineHDR = false
     /// Apertura simulada de CINE; sin valor usa la que recomienda el formato.
     var aperture: Float?
+
+    // VIDEO
+    var kind = VideoKind.normal
+    var slowFPS = 240
+    var timelapseSpeed = 15
+    var audio = AudioMode.spatial
+    var windReduction = true
+    var audioZoom = true
+    var enhancedStabilization = false
+    var lockWhiteBalance = false
+    var autoFPS = false
+
+    // FOTO
+    var portrait = false
+    var portraitAperture: Float = 4.5
+    var live = false
+    var aspect = PhotoAspect.fourThree
+    var timer = 0
+    var photoSize = PhotoSize.mp12
+    var macro = true
+    var framing = FrontFraming.portrait
+    var jpeg = false
+    var lensCorrection = true
+    var fastShooting = true
+    var location = false
+    var scansQR = true
+
+    // General
+    var grid = false
+    var level = false
+    var mirrorFront = true
+    var smudgeHints = true
 }
 
 nonisolated extension CameraConfiguration {
@@ -68,6 +114,32 @@ nonisolated extension CameraConfiguration {
         cineResolution = try read(.cineResolution, cineResolution)
         cineHDR = try read(.cineHDR, cineHDR)
         aperture = try values.decodeIfPresent(Float.self, forKey: .aperture)
+        kind = try read(.kind, kind)
+        slowFPS = try read(.slowFPS, slowFPS)
+        timelapseSpeed = try read(.timelapseSpeed, timelapseSpeed)
+        audio = try read(.audio, audio)
+        windReduction = try read(.windReduction, windReduction)
+        audioZoom = try read(.audioZoom, audioZoom)
+        enhancedStabilization = try read(.enhancedStabilization, enhancedStabilization)
+        lockWhiteBalance = try read(.lockWhiteBalance, lockWhiteBalance)
+        autoFPS = try read(.autoFPS, autoFPS)
+        portrait = try read(.portrait, portrait)
+        portraitAperture = try read(.portraitAperture, portraitAperture)
+        live = try read(.live, live)
+        aspect = try read(.aspect, aspect)
+        timer = try read(.timer, timer)
+        photoSize = try read(.photoSize, photoSize)
+        macro = try read(.macro, macro)
+        framing = try read(.framing, framing)
+        jpeg = try read(.jpeg, jpeg)
+        lensCorrection = try read(.lensCorrection, lensCorrection)
+        fastShooting = try read(.fastShooting, fastShooting)
+        location = try read(.location, location)
+        scansQR = try read(.scansQR, scansQR)
+        grid = try read(.grid, grid)
+        level = try read(.level, level)
+        mirrorFront = try read(.mirrorFront, mirrorFront)
+        smudgeHints = try read(.smudgeHints, smudgeHints)
     }
 
     // MARK: - Formato del modo actual, para que el panel FORMATO sirva en VIDEO y CINE.
@@ -81,7 +153,7 @@ nonisolated extension CameraConfiguration {
         }
     }
 
-    var isDual: Bool { mode == .video && dual }
+    var isDual: Bool { mode == .video && dual && kind == .normal }
 
     /// Lo que se aplica a la cámara en el modo actual. Los ajustes de VIDEO quedan intactos para volver a ellos.
     var effective: CameraConfiguration {

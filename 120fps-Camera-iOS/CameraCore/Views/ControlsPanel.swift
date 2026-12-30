@@ -17,6 +17,15 @@ enum CameraControl: String, CaseIterable, Identifiable {
         }
     }
 
+    /// Controles que sirven en cada modo; los demás no se muestran.
+    static func controls(for mode: CaptureMode, isFront: Bool, isPortrait: Bool) -> [CameraControl] {
+        switch mode {
+        case .cine: [.flash, .exposure, .format, .aperture]
+        case .video: [.flash, .exposure, .action, .dualCapture, .format]
+        case .photo: [.flash, .exposure]
+        }
+    }
+
     /// Orden guardado de la barra superior.
     static let defaultTopBar = "flash,action,dualCapture,format"
     static func decode(_ stored: String) -> [CameraControl] {
@@ -32,8 +41,9 @@ enum CameraControl: String, CaseIterable, Identifiable {
         return encode(items)
     }
 
-    static func moving(_ control: CameraControl, by offset: Int, in stored: String) -> String {
-        let items = decode(stored)
+    /// Mueve un lugar entre los controles visibles: los de otros modos no cuentan.
+    static func moving(_ control: CameraControl, by offset: Int, in stored: String, visible: [CameraControl] = allCases) -> String {
+        let items = decode(stored).filter(visible.contains)
         guard let index = items.firstIndex(of: control), items.indices.contains(index + offset) else { return stored }
         return moving(control, to: items[index + offset], in: stored)
     }
@@ -56,20 +66,19 @@ struct ControlIcon: View {
             Image(systemName: "figure.run")
                 .overlay { if !model.configuration.effective.action { Capsule().frame(width: 2, height: 30).rotationEffect(.degrees(-45)) } }
                 .foregroundStyle(model.configuration.effective.action ? CameraTheme.accent : .white)
-                .opacity(model.configuration.mode == .video && !model.configuration.isDual && model.isAvailable { $0.action = true } ? 1 : 0.4)
+                .opacity(!model.configuration.isDual && model.isAvailable { $0.action = true } ? 1 : 0.4)
         case .dualCapture:
             Image(systemName: "pip")
                 .foregroundStyle(model.configuration.isDual ? CameraTheme.accent : .white)
-                .opacity(model.configuration.mode == .video && model.isDualAvailable ? 1 : 0.4)
+                .opacity(model.isDualAvailable ? 1 : 0.4)
         case .format:
             VStack(spacing: -2) {
                 Text(model.configuration.effective.resolution.shortTitle)
                     .font(.system(size: 16, weight: .medium))
                 Text("\(model.configuration.effective.fps)").font(.system(size: 12, weight: .medium))
             }
-            .opacity(model.configuration.mode == .photo ? 0.4 : 1)
         case .aperture:
-            Image(systemName: "f.cursive").opacity(model.isCine ? 1 : 0.4)
+            Image(systemName: "f.cursive")
         }
     }
 }
@@ -86,40 +95,52 @@ private struct PanelBackground: ViewModifier {
     }
 }
 
-/// Panel de seis puntos: cuadrícula de controles; en modo edición fija o quita accesos de la barra superior.
+/// Panel de seis puntos: cuadrícula con los controles del modo; en edición fija o quita accesos de la barra superior.
 struct ControlsPanel: View {
     let model: CameraModel
     let isEditing: Bool
     @Binding var topBar: String
     let select: (CameraControl) -> Void
+    let close: () -> Void
 
     var body: some View {
-        let panel = CameraTheme.panel
-        ZStack {
-            Capsule().fill(.white.opacity(0.5)).frame(width: 38, height: 4)
-                .position(x: panel.width / 2, y: 12)
-            ForEach(Array(CameraControl.allCases.enumerated()), id: \.element) { index, control in
-                let row = CGFloat(index / 3)
-                Button { isEditing ? pin(control) : select(control) } label: {
-                    VStack(spacing: 10) {
-                        ControlIcon(control: control, model: model)
-                            .font(.system(size: 26))
-                            .frame(width: 68, height: 68)
-                            .background(.black.opacity(0.35), in: .circle)
-                            .overlay(alignment: .topTrailing) {
-                                if isEditing {
-                                    Image(systemName: CameraControl.decode(topBar).contains(control) ? "minus.circle.fill" : "plus.circle.fill")
-                                        .font(.system(size: 20))
-                                }
-                            }
-                        Text(control.title).font(.system(size: 13)).tracking(0.8).lineLimit(1).fixedSize()
+        ScrollView {
+            LazyVGrid(columns: Array(repeating: GridItem(.fixed(115), spacing: 0), count: 3), spacing: 30) {
+                ForEach(model.controls) { control in
+                    Button { isEditing ? pin(control) : select(control) } label: { label(control) }
+                        .accessibilityLabel(control.title)
+                }
+            }
+            .padding(.top, 12).padding(.bottom, 30)
+        }
+        .padding(.top, 44)
+        // La barrita cierra el panel; el resto se desplaza.
+        .overlay(alignment: .top) {
+            Button(action: close) {
+                Capsule().fill(.white.opacity(0.5)).frame(width: 38, height: 4)
+                    .frame(maxWidth: .infinity, minHeight: 44).contentShape(.rect)
+            }
+            .accessibilityLabel("Cerrar")
+            .simultaneousGesture(DragGesture().onEnded { if $0.translation.height > 40 { close() } })
+        }
+        .clipShape(.rect(cornerRadius: CameraTheme.panelRadius))
+        .modifier(PanelBackground(rect: CameraTheme.panel))
+    }
+
+    private func label(_ control: CameraControl) -> some View {
+        VStack(spacing: 10) {
+            ControlIcon(control: control, model: model)
+                .font(.system(size: 26))
+                .frame(width: 68, height: 68)
+                .background(.black.opacity(0.35), in: .circle)
+                .overlay(alignment: .topTrailing) {
+                    if isEditing {
+                        Image(systemName: CameraControl.decode(topBar).contains(control) ? "minus.circle.fill" : "plus.circle.fill")
+                            .font(.system(size: 20))
                     }
                 }
-                .position(x: CameraTheme.columns[index % 3] - panel.minX, y: 635 - panel.minY + 19 + row * 124)
-                .accessibilityLabel(control.title)
-            }
+            Text(control.title).font(.system(size: 13)).tracking(0.8).lineLimit(1).fixedSize()
         }
-        .modifier(PanelBackground(rect: panel))
     }
 
     private func pin(_ control: CameraControl) {

@@ -76,6 +76,7 @@ struct FormatSelectorTests {
         let decoded = try JSONDecoder().decode(CameraConfiguration.self, from: Data(saved.utf8))
         #expect(decoded == CameraConfiguration(resolution: .uhd4K, fps: 60, codec: .hevc, hdr: true, isFront: true))
         #expect(decoded.mode == .video && !decoded.dual)
+        #expect(decoded.kind == .normal && decoded.photoSize == .mp12 && decoded.macro && decoded.mirrorFront && !decoded.location)
     }
 
     @Test(arguments: [false, true]) func dualUses1080p60OnBothCameras(ultraWide: Bool) throws {
