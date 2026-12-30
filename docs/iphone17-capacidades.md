@@ -83,7 +83,7 @@ Medido con el preajuste `.photo` y calidad máxima.
 
 - **24 y 18 MP** solo salen con `isAutoDeferredPhotoDeliveryEnabled`: la app recibe una foto provisional de 12 MP y Fotos termina la grande. Sin esa opción, iOS entrega 12 MP aunque se pidan 24.
 - **Tiempo por foto:** 12 MP en 0.9 a 1.9 s con calidad máxima; 48 MP en 1.2 a 1.4 s.
-- **Ráfaga** con prioridad de velocidad: casi todas en 0.14 s; una tardó 2.25 s.
+- **Ráfaga** con prioridad de velocidad: casi todas en 0.14 s; una tardó 2.25 s. En la app: 12 fotos en 3 s.
 - **Retrato:** Fotos rechaza (error 3300) guardar original, desenfocada y ajuste en un solo elemento. Se guarda la imagen ya desenfocada.
 - **Seguimiento de enfoque de iOS 27:** ninguno de los 325 formatos lo admite.
 
@@ -94,8 +94,22 @@ Medido con el preajuste `.photo` y calidad máxima.
 | 1080p 240, sin estabilizar | 239.48 | 0 | iOS solo ofrece HEVC |
 | 1080p 240, estabilización estándar | 239.49 | 0 | La cinemática no existe a 240 |
 | Espacial 1080p 30 | 30.00 | 0 | Cámara dual virtual, estabilización cinemática |
+| 1080p 120, cámara frontal | 119.97 | 0 | La frontal no llega a 240 |
 | 1080p 120 con salida de metadatos | 119.95 | 0 | |
+
+**Time-lapse a 15×:** 20 s reales dan 40 fotogramas (1.3 s de video a 30 fps). Al volver a VIDEO normal, 1080p a 120 fps sigue en 119.95 sin pérdidas.
+
+**FPS automáticos:** a 60 fps y con poca luz, iOS bajó a 24. Al apagarlos vuelve a 60.00 sin pérdidas.
+
+## Sonido
+
+| Ajuste | Canales por pista |
+|---|---|
+| Espacial | 4 y 2 |
+| Estéreo | 2 |
+| Mono | 1 |
 
 ## Pendiente
 
 - Clip de 5 minutos a 120 fps con una cámara.
+- `scripts/verify-clip.sh` sobre los clips nuevos con una escena en movimiento: con la imagen quieta u oscura marca duplicados.

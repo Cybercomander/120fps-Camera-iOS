@@ -32,13 +32,35 @@ La aplicación utilizará las API públicas de Apple, sin modificaciones del sis
 - [x] Enfoque y exposición por toque, con bloqueo y ajuste al arrastrar.
 - [x] Flash, modo Acción, pausa y foto mientras se graba.
 - [x] Captura dual: cámara trasera y frontal a la vez en un solo video 1080p a 60 FPS, estabilizado y con audio estéreo. El recuadro se arrastra a cualquier esquina, también al grabar.
-- [x] Modo FOTO, y fotos en captura dual con ambas cámaras.
-- [x] Modo CINE a 24, 25 y 30 FPS, con apertura de f/2 a f/16 y enfoque por toque.
+- [x] FOTO: 12, 24 y 48 MP; Live; Retrato con apertura; relación 4:3, 16:9 y 1:1; macro; temporizador de 3, 5 y 10 s; ráfaga al mantener presionado; encuadre automático, vertical u horizontal en la cámara frontal, y lectura de códigos QR.
+- [x] VIDEO: además del normal, cámara lenta a 240 y 120 FPS, time-lapse de 15× a 120× y video espacial, en el control **TIPO**.
+- [x] Fotos en captura dual con ambas cámaras.
+- [x] Modo CINE a 24, 25 y 30 FPS, con apertura de f/2 a f/16, recuadros de sujetos y enfoque por toque.
+- [x] AJUSTES: HEIF o JPEG, corrección de lente, sonido espacial, estéreo o mono, reducción de viento, zoom de audio, estabilización mejorada, bloqueo de balance de blancos, FPS automáticos, cuadrícula, nivel, espejo, ubicación y aviso de lente sucio.
 - [x] Botón Control de Cámara: abre la app, también con el iPhone bloqueado, y controla grabación, zoom, exposición y FPS.
 - [x] Medición de FPS reales y fotogramas perdidos de cada video.
 - [x] Conservación del video ante llamadas, bloqueo, calor, poco espacio o cierre de la app.
 
 A 120 FPS el iPhone 17 no admite 4K, HDR ni Acción: la app los atenúa o baja a 60 FPS y lo avisa. Las mediciones están en [docs/iphone17-capacidades.md](docs/iphone17-capacidades.md).
+
+Si dos ajustes de FOTO no son compatibles, gana el último que se toca y un aviso dice cuál se apagó.
+
+### Límites de FOTO y VIDEO
+
+- 24 MP (18 en la frontal) solo salen en 4:3: la app guarda una versión provisional y Fotos la termina.
+- 48 MP usa cada lente por separado: sin macro, Live ni Retrato. Con poca luz, iOS entrega 12 MP y la app lo avisa.
+- Retrato guarda la foto ya desenfocada: el efecto no se puede quitar en Fotos y la vista previa no lo muestra.
+- El time-lapse se guarda a 30 FPS y sin sonido. El video espacial se graba con el iPhone en horizontal.
+
+### Funciones del iPhone que no se integran
+
+| Función | Motivo |
+|---|---|
+| Teleobjetivo 4× y 8×, 4K a 120 FPS, ProRAW, ProRes, Log y Genlock | Exclusivas del iPhone 17 Pro |
+| Modo noche manual, panorámica, Estilos Fotográficos y luces de retrato | Sin API pública |
+| Foto espacial | Sin captura directa para otras apps |
+| Seguimiento de enfoque fuera de CINE | Ningún formato del iPhone 17 lo admite |
+| Ráfaga agrupada en Fotos | Sin API pública: las fotos se guardan sueltas |
 
 ### Abrir la app con el botón Control de Cámara
 
@@ -49,7 +71,6 @@ Con el iPhone bloqueado, los videos se guardan en Fotos. Si iOS cierra la cámar
 
 ### Características futuras
 
-- Modos Cámara lenta y Time-lapse.
 - CINE, 4K y HDR en captura dual.
 - Control manual de ISO, velocidad de obturación, enfoque y balance de blancos.
 - Pruebas en otros modelos de iPhone.
@@ -110,8 +131,10 @@ La aplicación no asumirá que todos los dispositivos admiten esta configuració
 | AVCaptureSession | Administración del flujo de captura |
 | AVCaptureDevice | Configuración de formatos y FPS |
 | AVCaptureMovieFileOutput | Grabación de video con una cámara |
-| AVCaptureMultiCamSession y AVAssetWriter | Captura dual |
-| Core Image y Metal | Unión de ambas cámaras |
+| AVCapturePhotoOutput | Fotos, Live y Retrato |
+| AVCaptureMultiCamSession y AVAssetWriter | Captura dual y time-lapse |
+| Core Image y Metal | Unión de ambas cámaras, recorte y desenfoque |
+| Core Motion y Core Location | Nivel, orientación y ubicación |
 | LockedCameraCapture y WidgetKit | Cámara con el iPhone bloqueado y su control |
 | H.264 | Codificación de video |
 | CoreMedia | Gestión de tiempos y formatos multimedia |
@@ -173,9 +196,9 @@ brew install ffmpeg
 
 ## 7. Pruebas
 
-En Xcode, `⌘U` sobre el simulador o el iPhone. Las pruebas de la cámara real solo corren en un iPhone desbloqueado y tardan unos dos minutos.
+En Xcode, `⌘U` sobre el simulador o el iPhone. Las pruebas de la cámara real solo corren en un iPhone desbloqueado y tardan unos diez minutos.
 
-El plan completo está en [docs/superpowers/plans/2026-12-29-camara-120fps.md](docs/superpowers/plans/2026-12-29-camara-120fps.md) y el de captura dual, FOTO y CINE en [docs/superpowers/plans/2026-12-29-captura-dual.md](docs/superpowers/plans/2026-12-29-captura-dual.md).
+El plan de grabación a 120 FPS está en [docs/superpowers/plans/2026-12-29-camara-120fps.md](docs/superpowers/plans/2026-12-29-camara-120fps.md) y el de captura dual, FOTO y CINE en [docs/superpowers/plans/2026-12-29-captura-dual.md](docs/superpowers/plans/2026-12-29-captura-dual.md). El de los ajustes por modo está en [docs/superpowers/plans/2026-12-29-ajustes-camara.md](docs/superpowers/plans/2026-12-29-ajustes-camara.md).
 
 ## 8. Validación de grabaciones
 
