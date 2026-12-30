@@ -300,14 +300,18 @@ actor CaptureService: CameraEngine {
     }
 
     /// Al grabar video va sin sonido de obturador, para que no quede en el audio.
-    func takePhoto() async throws -> PhotoCapture {
+    func takePhoto(burst: Bool) async throws -> PhotoCapture {
         let turn = await Horizon.shared.turn
-        guard photoDelegate == nil, let applied, let connection = photoOutput.connection(with: .video), connection.isActive else {
+        guard photoDelegate == nil, var applied, let connection = photoOutput.connection(with: .video), connection.isActive else {
             throw CaptureError("La foto no está disponible.")
         }
         let settings: AVCapturePhotoSettings
         if applied.mode == .photo {
             settings = photoOutput.settings(for: applied, flash: device?.position == .back ? flash : .off)
+            if burst, let device {
+                settings.makeFast(device.activeFormat)
+                (applied.live, applied.portrait, applied.photoSize) = (false, false, .mp12)
+            }
             orient(connection, turn)
         } else {
             settings = AVCapturePhotoSettings()
@@ -322,7 +326,7 @@ actor CaptureService: CameraEngine {
         }
         guard applied.mode == .photo else { return photo }
         // Fuera de la cola de captura, para no retrasar la cámara.
-        return await Task.detached { PhotoProcessor.finish(photo, applied) }.value
+        return await Task.detached { [applied] in PhotoProcessor.finish(photo, applied) }.value
     }
 
     func finishRecording() { movieOutput.stopRecording() }

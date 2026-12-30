@@ -40,7 +40,15 @@ final class CameraModel {
     private var eventsTask: Task<Void, Never>?
     private var stopReason: String?
     private var pressure = ThermalPolicy.normal
-    private var photoTask: Task<PhotoCapture, Error>?
+    /// Termina cuando la cámara deja de tomar fotos, para no cambiarla a la mitad.
+    private var photoTask: Task<Void, Never>?
+    /// Segundos que faltan del temporizador; sin valor si no está contando.
+    private(set) var countdown: Int?
+    private var countdownTask: Task<Void, Never>?
+    private let tick: @Sendable () async throws -> Void
+    private(set) var isBursting = false
+    private(set) var burstCount = 0
+    private static let burstLimit = 100
     private var formats: [FormatDescriptor] = []
     private var isApplying = false
     private static let configurationKey = "configuration"
@@ -58,7 +66,9 @@ final class CameraModel {
     var canTakePhoto: Bool { !isTakingPhoto && (isRecording || (state == .ready && !isApplying && (configuration.mode == .photo || configuration.isDual))) }
 
     init(recorder: (any ClipRecorder)? = nil, store: ClipStore = .photos, state: CaptureState = .requestingPermission,
-         defaults: UserDefaults = .standard) {
+         defaults: UserDefaults = .standard, mode: CaptureMode = .video,
+         tick: @escaping @Sendable () async throws -> Void = { try await Task.sleep(for: .seconds(1)) }) {
+        self.tick = tick
         injectedRecorder = recorder
         self.store = store
         self.state = state
@@ -66,7 +76,7 @@ final class CameraModel {
         configuration = defaults.data(forKey: Self.configurationKey)
             .flatMap { try? JSONDecoder().decode(CameraConfiguration.self, from: $0) } ?? CameraConfiguration()
         configuration.ultraWide = false // El zoom siempre inicia en 1×, que usa el lente principal.
-        configuration.mode = .video
+        configuration.mode = mode
         configuration.kind = .normal
         configuration.portrait = false
         if FileManager.default.fileExists(atPath: store.lastClip.path) { lastClip = store.lastClip }
@@ -245,6 +255,8 @@ final class CameraModel {
 
     func update(_ change: (inout CameraConfiguration) -> Void) {
         guard state == .ready, !isApplying else { return }
+        cancelCountdown()
+        endBurst()
         isApplying = true
         var requested = configuration
         change(&requested)
@@ -255,7 +267,7 @@ final class CameraModel {
         }
         Task {
             // Cambiar las entradas a mitad de una foto la cancelaría o cerraría la app.
-            _ = try? await photoTask?.value
+            await photoTask?.value
             do {
                 try await apply(requested)
                 isApplying = false
@@ -377,7 +389,7 @@ final class CameraModel {
 
     /// Botón principal, en pantalla y físico.
     func pressShutter() {
-        if configuration.mode == .photo { takePhoto() } else { toggleRecording() }
+        if configuration.mode == .photo { startCountdown() } else { toggleRecording() }
     }
 
     func toggleRecording() {
@@ -407,7 +419,11 @@ final class CameraModel {
     }
 
     /// iOS quita la cámara en segundo plano: se cierra el archivo antes para no perderlo.
-    func appDidEnterBackground() { finish(because: "La grabación se detuvo al salir de la app.") }
+    func appDidEnterBackground() {
+        cancelCountdown()
+        endBurst()
+        finish(because: "La grabación se detuvo al salir de la app.")
+    }
 
     func handle(_ event: CaptureEvent) {
         if case .pressure(let policy) = event { pressure = policy }
@@ -440,11 +456,86 @@ final class CameraModel {
         }
     }
 
+    // MARK: - Temporizador y ráfaga
+
+    func setTimer(_ seconds: Int) {
+        cancelCountdown()
+        configuration.timer = seconds
+        save()
+    }
+
+    /// Sin temporizador toma la foto de inmediato. Durante la cuenta, otro toque la cancela.
+    private func startCountdown() {
+        guard countdown == nil else { return cancelCountdown() }
+        guard configuration.timer > 0 else { return takePhoto() }
+        guard canTakePhoto else { return }
+        countdown = configuration.timer
+        countdownTask = Task {
+            while let left = countdown, left > 0 {
+                try? await tick()
+                if Task.isCancelled { return }
+                countdown = left - 1
+            }
+            // La cuenta pudo cancelarse antes de que esta tarea empezara.
+            guard !Task.isCancelled else { return }
+            countdown = nil
+            takePhoto()
+        }
+    }
+
+    private func cancelCountdown() {
+        countdownTask?.cancel()
+        countdown = nil
+    }
+
+    /// Toma una foto tras otra hasta `endBurst`. Cada una se escribe en pendientes al llegar, para no acumular memoria,
+    /// y se envía a Fotos al final, para no frenar las siguientes.
+    func startBurst() {
+        guard configuration.mode == .photo, canTakePhoto, countdown == nil else { return }
+        (isTakingPhoto, isBursting, burstCount) = (true, true, 0)
+        let capture = Task { [recorder] in
+            var files: [URL] = []
+            var last: PhotoCapture?
+            while isBursting, files.count < Self.burstLimit {
+                guard let photo = try? await recorder.takePhoto(burst: true), let file = try? store.store(photo) else { break }
+                files.append(file)
+                last = photo
+                burstCount = files.count
+            }
+            isBursting = false
+            return (files, last)
+        }
+        photoTask = Task { _ = await capture.value }
+        Task {
+            let endBackgroundTime = backgroundTime()
+            defer { endBackgroundTime() }
+            defer { isTakingPhoto = false }
+            let (files, last) = await capture.value
+            guard let last else {
+                notice = "No se pudo tomar la foto."
+                return
+            }
+            await show(last)
+            var failed = false
+            for file in files { do { try await store.savePhoto(at: file) } catch { failed = true } }
+            pendingCount = store.pending().count
+            notice = failed ? "No se guardó todo en Fotos. Lo que falta quedó en la app."
+                : files.count == 1 ? "Foto guardada." : "\(files.count) fotos guardadas."
+        }
+    }
+
+    func endBurst() { isBursting = false }
+
+    private func show(_ photo: PhotoCapture) async {
+        lastPhoto = UIImage(data: photo.data)
+        if !isRecording, let small = await lastPhoto?.byPreparingThumbnail(ofSize: CGSize(width: 200, height: 200)) { thumbnail = small }
+    }
+
     func takePhoto() {
         guard canTakePhoto else { return }
         isTakingPhoto = true
         let capture = Task { [recorder] in try await recorder.takePhoto() }
-        photoTask = capture
+        photoTask = Task { _ = try? await capture.value }
         Task {
             let endBackgroundTime = backgroundTime()
             defer { endBackgroundTime() }
@@ -455,8 +546,7 @@ final class CameraModel {
             }
             do {
                 try await store.savePhoto(photo)
-                lastPhoto = UIImage(data: photo.data)
-                if !isRecording, let small = await lastPhoto?.byPreparingThumbnail(ofSize: CGSize(width: 200, height: 200)) { thumbnail = small }
+                await show(photo)
                 notice = photo.notice ?? "Foto guardada."
             } catch {
                 if !isRecording { pendingCount = store.pending().count }

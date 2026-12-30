@@ -255,6 +255,18 @@ struct CameraControlButtonTests {
         #expect(ultraWide.photo.data.starts(with: [0xFF, 0xD8]), "JPEG")
     }
 
+    @Test func burstKeepsEveryPhoto() async throws {
+        _ = try await shoot({ $0.live = true })
+        let start = Date()
+        var count = 0
+        while Date().timeIntervalSince(start) < 3 {
+            #expect(try await service.takePhoto(burst: true).data.count > 10_000)
+            count += 1
+        }
+        print("RAFAGA-REAL \(count) fotos en 3 s")
+        #expect(count >= 6)
+    }
+
     @Test(arguments: [PhotoSize.mp12, .mp24]) func livePhotoHasItsMovie(size: PhotoSize) async throws {
         let photo = try await shoot({ $0.live = true; $0.photoSize = size }).photo
         let movie = try #require(photo.livePhoto)

@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Pantalla principal: réplica de la app Cámara con los modos CINE, VIDEO y FOTO.
 struct CameraView: View {
-    private enum Panel { case none, controls, format, exposure, aperture, aspect, size, framing }
+    private enum Panel { case none, controls, format, exposure, aperture, aspect, timer, size, framing }
 
     @State private var model: CameraModel
     /// Con el iPhone bloqueado, pide desbloquear y abre la app.
@@ -13,6 +13,7 @@ struct CameraView: View {
     @State private var showsReview = false
     @State private var showsSettings = false
     @State private var focusPoint: CGPoint?
+    @State private var holdsShutter = false
     @State private var pinchStart: Double?
     @State private var dialStart: Double?
     @State private var biasStart: Float?
@@ -70,6 +71,11 @@ struct CameraView: View {
         ZStack {
             preview
             if model.isRecording { timer } else { topBarItems }
+            if let countdown = model.countdown {
+                Text("\(countdown)").font(.system(size: 140, weight: .thin)).monospacedDigit().shadow(radius: 8)
+                    .contentTransition(.numericText()).position(x: 201, y: previewArea.midY).allowsHitTesting(false)
+                    .onChange(of: countdown, initial: true) { AccessibilityNotification.Announcement("\(countdown)").post() }
+            }
             if let notice = model.notice {
                 Text(notice).font(.system(size: 14, weight: .medium)).multilineTextAlignment(.center)
                     .padding(.horizontal, 14).padding(.vertical, 8).glassEffect()
@@ -108,6 +114,10 @@ struct CameraView: View {
             case .aspect:
                 OptionsPanel(model: model, title: "RELACIÓN DE ASPECTO", options: PhotoAspect.allCases.map { aspect in
                     PanelOption(title: aspect.rawValue, selected: model.configuration.aspect == aspect) { model.update { $0.aspect = aspect } }
+                }, close: close)
+            case .timer:
+                OptionsPanel(model: model, title: "TEMPORIZADOR", options: [0, 3, 5, 10].map { seconds in
+                    PanelOption(title: seconds == 0 ? "NO" : "\(seconds) s", selected: model.configuration.timer == seconds) { model.setTimer(seconds) }
                 }, close: close)
             case .size:
                 OptionsPanel(model: model, title: "RESOLUCIÓN", options: PhotoSize.allCases.map { size in
@@ -266,7 +276,7 @@ struct CameraView: View {
     }
 
     private var shutter: some View {
-        Button { model.pressShutter() } label: {
+        Button { if holdsShutter { holdsShutter = false } else { model.pressShutter() } } label: {
             ZStack {
                 Circle().fill(.gray.opacity(0.55))
                 RoundedRectangle(cornerRadius: model.isRecording ? 8 : 34)
@@ -275,8 +285,17 @@ struct CameraView: View {
             }
             .frame(width: CameraTheme.shutterSize, height: CameraTheme.shutterSize)
             .animation(.snappy, value: model.isRecording)
+            .overlay { if model.isBursting { Text("\(model.burstCount)").font(.system(size: 26, weight: .semibold)).monospacedDigit().foregroundStyle(.black) } }
         }
+        .buttonStyle(HoldStyle { isHeld in
+            // Mantener presionado en FOTO toma una ráfaga; al soltar, el botón no debe tomar otra foto.
+            if isHeld, isPhoto {
+                holdsShutter = true
+                model.startBurst()
+            } else { model.endBurst() }
+        } pressed: { holdsShutter = false })
         .position(CameraTheme.shutter)
+        .accessibilityHint(isPhoto ? "Mantén presionado para tomar una ráfaga" : "")
         .accessibilityLabel(isPhoto ? "Tomar foto" : model.isRecording ? "Detener grabación" : "Grabar")
     }
 
@@ -388,6 +407,7 @@ struct CameraView: View {
         case .live: model.update { $0.live.toggle() }
         case .macro: model.toggleMacro()
         case .aspect: panel = .aspect
+        case .timer: panel = .timer
         case .size: panel = .size
         case .framing: panel = .framing
         case .settings: showsSettings = true
@@ -401,6 +421,23 @@ struct CameraView: View {
 
     /// La interfaz queda en vertical; solo giran los íconos.
     private var deviceAngle: Angle { .degrees(-Horizon.shared.turn.degrees) }
+}
+
+/// Avisa cuando el botón lleva 0.3 s presionado y cuando se suelta.
+private struct HoldStyle: ButtonStyle {
+    let held: (Bool) -> Void
+    let pressed: () -> Void
+
+    init(held: @escaping (Bool) -> Void, pressed: @escaping () -> Void) { (self.held, self.pressed) = (held, pressed) }
+
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.task(id: configuration.isPressed) {
+            guard configuration.isPressed else { return held(false) }
+            pressed()
+            try? await Task.sleep(for: .milliseconds(300))
+            if !Task.isCancelled { held(true) }
+        }
+    }
 }
 
 /// Patrón Decorador: en modo edición permite arrastrar un acceso para cambiar su orden.

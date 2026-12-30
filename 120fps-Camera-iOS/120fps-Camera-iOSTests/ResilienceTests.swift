@@ -69,7 +69,11 @@ private actor FakeRecorder: ClipRecorder {
     }
 
     func recordedSeconds() -> Double { 0 }
-    func takePhoto() async throws -> PhotoCapture {
+    private(set) var photos = 0, burstPhotos = 0
+
+    func takePhoto(burst: Bool) async throws -> PhotoCapture {
+        if burst { burstPhotos += 1 } else { photos += 1 }
+        await Task.yield()
         try await Task.sleep(for: photoDelay)
         return PhotoCapture(data: Data("foto".utf8))
     }
@@ -340,6 +344,76 @@ struct CaptureModeTests {
         #expect(model.state == .ready && model.recordingTask == nil)
     }
     #endif
+
+    /// Modelo en FOTO con un reloj que avanza solo cuando la prueba lo pide.
+    private func photoModel(_ recorder: FakeRecorder, store: ClipStore? = nil, timer: Int = 0) throws -> (model: CameraModel, tick: () -> Void) {
+        let name = UUID().uuidString
+        let defaults = try #require(UserDefaults(suiteName: name))
+        let root = URL.temporaryDirectory.appending(path: name)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        let store = store ?? ClipStore(pendingFolder: root.appending(path: "pending"), lastClip: root.appending(path: "last.mov"), saver: { _ in }, photoSaver: { _ in })
+        let (ticks, sink) = AsyncStream<Void>.makeStream()
+        let model = CameraModel(recorder: recorder, store: store, state: .ready, defaults: defaults, mode: .photo) {
+            for await _ in ticks { return }
+        }
+        model.setTimer(timer)
+        return (model, { sink.yield() })
+    }
+
+    @Test func theTimerTakesOnePhoto() async throws {
+        let recorder = FakeRecorder()
+        let (model, tick) = try photoModel(recorder, timer: 3)
+        model.pressShutter()
+        #expect(model.countdown == 3)
+        tick()
+        try await settle { model.countdown == 2 }
+        #expect(await recorder.photos == 0)
+        tick(); tick()
+        try await settle { model.notice == "Foto guardada." }
+        #expect(await recorder.photos == 1 && model.countdown == nil)
+    }
+
+    @Test func theTimerCanBeCancelled() async throws {
+        let cancellations: [(CameraModel) -> Void] = [
+            { $0.pressShutter() }, { $0.setMode(.video) }, { $0.flipCamera() }, { $0.appDidEnterBackground() },
+        ]
+        for cancel in cancellations {
+            let recorder = FakeRecorder()
+            let (model, tick) = try photoModel(recorder, timer: 3)
+            model.pressShutter()
+            cancel(model)
+            #expect(model.countdown == nil)
+            for _ in 0..<4 { tick() }
+            try await Task.sleep(for: .milliseconds(20))
+            #expect(await recorder.photos == 0)
+        }
+    }
+
+    @Test func theBurstStopsWhenReleasedAndSavesEverything() async throws {
+        let recorder = FakeRecorder()
+        let (model, _) = try photoModel(recorder)
+        model.startBurst()
+        try await settle { model.burstCount >= 3 }
+        model.endBurst()
+        try await settle { !model.isTakingPhoto }
+        let taken = await recorder.burstPhotos
+        #expect(model.burstCount == taken && model.pendingCount == 0)
+        #expect(model.notice == "\(taken) fotos guardadas.")
+        try await Task.sleep(for: .milliseconds(20))
+        #expect(await recorder.burstPhotos == taken)
+    }
+
+    @Test func aBurstThatCannotBeSavedStaysPending() async throws {
+        let root = URL.temporaryDirectory.appending(path: UUID().uuidString)
+        let store = ClipStore(pendingFolder: root.appending(path: "pending"), lastClip: root.appending(path: "last.mov"), saver: { _ in },
+                              photoSaver: { _ in throw CocoaError(.fileWriteNoPermission) })
+        let (model, _) = try photoModel(FakeRecorder(), store: store)
+        model.startBurst()
+        try await settle { model.burstCount >= 2 }
+        model.endBurst()
+        try await settle { !model.isTakingPhoto }
+        #expect(store.pending().count == model.burstCount && model.pendingCount == model.burstCount)
+    }
 
     @Test func dualAndModesAreIgnoredWhileRecording() async throws {
         let recorder = FakeRecorder()

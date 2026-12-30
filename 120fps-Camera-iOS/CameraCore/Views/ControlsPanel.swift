@@ -4,7 +4,7 @@ import SwiftUI
 /// Controles de la cámara. Cada uno puede fijarse en la barra superior.
 enum CameraControl: String, CaseIterable, Identifiable {
     case flash, exposure, action, dualCapture, format, aperture
-    case portrait, live, aspect, size, macro, framing, settings
+    case portrait, live, aspect, timer, size, macro, framing, settings
 
     var id: String { rawValue }
     var title: String {
@@ -18,6 +18,7 @@ enum CameraControl: String, CaseIterable, Identifiable {
         case .portrait: "RETRATO"
         case .live: "LIVE"
         case .aspect: "RELACIÓN"
+        case .timer: "TEMPORIZADOR"
         case .size: "RESOLUCIÓN"
         case .macro: "MACRO"
         case .framing: "ENCUADRE"
@@ -30,13 +31,13 @@ enum CameraControl: String, CaseIterable, Identifiable {
         switch mode {
         case .cine: [.flash, .exposure, .format, .aperture, .settings]
         case .video: [.flash, .exposure, .action, .dualCapture, .format, .settings]
-        case .photo: [.flash, .exposure, .portrait] + (isPortrait ? [.aperture] : []) + [.live, .aspect, .size]
+        case .photo: [.flash, .exposure, .portrait] + (isPortrait ? [.aperture] : []) + [.live, .aspect, .timer, .size]
             + (isFront ? (isPortrait ? [] : [.framing]) : [.macro]) + [.settings]
         }
     }
 
     /// Orden guardado de la barra superior.
-    static let defaultTopBar = "flash,action,dualCapture,format,live,portrait,aspect"
+    static let defaultTopBar = "flash,action,dualCapture,format,live,portrait,aspect,timer"
     static func decode(_ stored: String) -> [CameraControl] {
         stored.split(separator: ",").compactMap { CameraControl(rawValue: String($0)) }
     }
@@ -95,6 +96,12 @@ struct ControlIcon: View {
         case .aspect:
             Text(model.configuration.aspect.rawValue).font(.system(size: 15, weight: .semibold))
                 .foregroundStyle(tint(model.configuration.aspect != .fourThree))
+        case .timer:
+            HStack(spacing: 2) {
+                Image(systemName: "timer")
+                if model.configuration.timer > 0 { Text("\(model.configuration.timer)").font(.system(size: 13, weight: .semibold)) }
+            }
+            .foregroundStyle(tint(model.configuration.timer > 0))
         case .size:
             VStack(spacing: -2) {
                 Text(model.configuration.effective.photoSize.title(isFront: model.configuration.isFront)).font(.system(size: 16, weight: .medium))

@@ -40,6 +40,20 @@ nonisolated extension AVCapturePhotoOutput {
     }
 }
 
+nonisolated extension AVCapturePhotoSettings {
+    /// Toma de una ráfaga: el menor tamaño y sin nada que retrase la siguiente.
+    func makeFast(_ format: AVCaptureDevice.Format) {
+        photoQualityPrioritization = .speed
+        flashMode = .off
+        isAutoRedEyeReductionEnabled = false
+        livePhotoMovieFileURL = nil
+        isPortraitEffectsMatteDeliveryEnabled = false
+        isDepthDataDeliveryEnabled = false
+        isAutoContentAwareDistortionCorrectionEnabled = false
+        if let size = format.supportedMaxPhotoDimensions.min(by: { $0.pixels < $1.pixels }) { maxPhotoDimensions = size }
+    }
+}
+
 private nonisolated extension CMVideoDimensions {
     var pixels: Int { Int(width) * Int(height) }
 }

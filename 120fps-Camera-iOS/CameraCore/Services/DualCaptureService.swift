@@ -260,7 +260,7 @@ actor DualCaptureService: CameraEngine {
     // MARK: - Foto
 
     /// Toma ambas cámaras y las une. Sin sonido de obturador al grabar, para que no quede en el video.
-    func takePhoto() async throws -> PhotoCapture {
+    func takePhoto(burst: Bool) async throws -> PhotoCapture {
         let position = await Horizon.shared.turn
         guard photoDelegates.isEmpty, session.isRunning, let back, let front else { throw CaptureError("La foto no está disponible.") }
         defer { photoDelegates = [] }
