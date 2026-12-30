@@ -42,6 +42,16 @@ enum CameraControl: String, CaseIterable, Identifiable {
     static func decode(_ stored: String) -> [CameraControl] {
         stored.split(separator: ",").compactMap { CameraControl(rawValue: String($0)) }
     }
+    /// Controles de la barra: los elegidos por la persona y, al final, los que están encendidos aunque no los haya elegido.
+    /// Así siempre se ve por qué la cámara se comporta distinto.
+    static func visible(in stored: String, for configuration: CameraConfiguration, from available: [CameraControl]) -> [CameraControl] {
+        let chosen = decode(stored).filter(available.contains)
+        let active: [(CameraControl, Bool)] = [
+            (.kind, configuration.kind != .normal), (.portrait, configuration.portrait), (.live, configuration.live),
+            (.aspect, configuration.aspect != .fourThree), (.timer, configuration.timer > 0), (.aperture, configuration.mode == .cine),
+        ]
+        return chosen + active.filter { $0.1 && available.contains($0.0) && !chosen.contains($0.0) }.map(\.0)
+    }
     static func encode(_ controls: [CameraControl]) -> String { controls.map(\.rawValue).joined(separator: ",") }
 
     /// Pone un control en el lugar de otro.
@@ -151,14 +161,15 @@ struct ControlsPanel: View {
 
     var body: some View {
         ScrollView {
-            LazyVGrid(columns: Array(repeating: GridItem(.fixed(115), spacing: 0), count: 3), spacing: 30) {
+            LazyVGrid(columns: Array(repeating: GridItem(.fixed(115), spacing: 0), count: 3), spacing: 22) {
                 ForEach(model.controls) { control in
                     Button { isEditing ? pin(control) : select(control) } label: { label(control) }
                         .accessibilityLabel(control.title)
                 }
             }
-            .padding(.top, 12).padding(.bottom, 30)
+            .padding(.top, 8).padding(.bottom, 30)
         }
+        .scrollIndicatorsFlash(onAppear: true)
         .padding(.top, 44)
         // La barrita cierra el panel; el resto se desplaza.
         .overlay(alignment: .top) {
@@ -280,7 +291,7 @@ struct PanelRow: View {
                 Button { if option.available { option.action() } else { model.notice = option.reason } } label: {
                     HStack(spacing: 3) {
                         if option.selected { Circle().frame(width: 6, height: 6) }
-                        Text(option.title).font(.system(size: 16, weight: .medium)).lineLimit(1).minimumScaleFactor(0.7)
+                        Text(option.title).font(.system(size: title.isEmpty && options.count > 3 ? 14 : 16, weight: .medium)).lineLimit(1).minimumScaleFactor(0.7)
                     }
                     .foregroundStyle(option.selected ? CameraTheme.accent : .white)
                     .opacity(option.available ? 1 : 0.35)

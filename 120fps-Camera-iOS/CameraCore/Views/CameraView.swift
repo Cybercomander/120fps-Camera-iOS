@@ -234,11 +234,7 @@ struct CameraView: View {
         .position(x: 201, y: CameraTheme.topBarY)
     }
 
-    /// En CINE la apertura siempre queda a la vista.
-    private var topBarControls: [CameraControl] {
-        let controls = CameraControl.decode(topBar).filter(model.controls.contains)
-        return model.isCine && !controls.contains(.aperture) ? controls + [.aperture] : controls
-    }
+    private var topBarControls: [CameraControl] { CameraControl.visible(in: topBar, for: model.configuration, from: model.controls) }
 
     private var timer: some View {
         Text(Duration.seconds(model.seconds), format: .time(pattern: .hourMinuteSecond(padHourToLength: 2)))

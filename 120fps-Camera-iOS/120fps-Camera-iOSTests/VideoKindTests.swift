@@ -110,6 +110,17 @@ struct VideoKindTests {
         #expect(!RecordingMetadata.items(fps: 120).isEmpty)
     }
 
+    /// Una barra personalizada antes de existir estos controles debe mostrar los que están encendidos.
+    @MainActor @Test func activeSettingsAreAlwaysVisible() {
+        let old = "format,flash,action,dualCapture"
+        #expect(CameraControl.visible(in: old, for: configuration(.slow), from: [.flash, .kind, .format]) == [.format, .flash, .kind])
+        #expect(CameraControl.visible(in: old, for: configuration(.normal), from: [.flash, .kind, .format]) == [.format, .flash])
+        var photo = CameraConfiguration(mode: .photo)
+        (photo.live, photo.timer) = (true, 3)
+        #expect(CameraControl.visible(in: "live,flash", for: photo, from: [.flash, .live, .timer]) == [.live, .flash, .timer])
+        #expect(CameraControl.visible(in: old, for: CameraConfiguration(mode: .cine), from: [.flash, .aperture]) == [.flash, .aperture])
+    }
+
     #if targetEnvironment(simulator)
     @MainActor @Test func dualAndKindReplaceEachOther() async throws {
         let defaults = try #require(UserDefaults(suiteName: UUID().uuidString))

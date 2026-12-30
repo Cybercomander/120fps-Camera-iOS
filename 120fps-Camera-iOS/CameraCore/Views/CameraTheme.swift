@@ -28,7 +28,8 @@ enum CameraTheme {
     static let pause = CGPoint(x: 58, y: 720)
     static let bottomY: CGFloat = 816
     static let sideButton: CGFloat = 47
-    static let panel = CGRect(x: 8, y: 551, width: 386, height: 313)
+    /// Alto para tres filas completas: AJUSTES debe verse sin desplazar.
+    static let panel = CGRect(x: 8, y: 456, width: 386, height: 408)
     static let panelRadius: CGFloat = 56
     static let columns: [CGFloat] = [86, 201, 316]
 }
