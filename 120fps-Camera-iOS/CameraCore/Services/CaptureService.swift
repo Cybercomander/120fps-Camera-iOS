@@ -16,6 +16,15 @@ nonisolated enum RecordingMetadata {
         item.dataType = kCMMetadataBaseDataType_UInt8 as String
         return [item]
     }
+
+    /// Velocidad para revisar un clip: el de alta frecuencia sin la marca es cámara lenta y se ve a 30 fps, como en Fotos.
+    static func playbackRate(of url: URL) async -> Float {
+        let asset = AVURLAsset(url: url)
+        guard let track = try? await asset.loadTracks(withMediaType: .video).first, let fps = try? await track.load(.nominalFrameRate), fps > 100,
+              let items = try? await asset.loadMetadata(for: .quickTimeMetadata),
+              !items.contains(where: { $0.identifier == .quickTimeMetadataFullFrameRatePlaybackIntent }) else { return 1 }
+        return 30 / ((fps / 120).rounded() * 120)
+    }
 }
 
 /// Motor de una cámara, en su propia cola serial.
@@ -271,7 +280,7 @@ actor CaptureService: CameraEngine {
 
         try camera.device.setFormat(camera.format, colorSpace: configuration.hdr ? .HLG_BT2020 : .sRGB, fps: configuration.fps)
         // Después de fijar los fps: a partir de aquí los controla iOS.
-        if configuration.autoFPS, configuration.mode == .video, configuration.kind == .normal, camera.format.isAutoVideoFrameRateSupported {
+        if configuration.variesFrameRate, camera.format.isAutoVideoFrameRateSupported {
             camera.device.withLock { $0.isAutoVideoFrameRateEnabled = true }
         }
         if configuration.mode == .cine { try enableCinematic(video, aperture: configuration.aperture) }
@@ -392,13 +401,13 @@ actor CaptureService: CameraEngine {
         guard url.hasSpaceToRecord else { throw CaptureError("No hay espacio suficiente para grabar.") }
         orient(connection, turn)
         if let photo = photoOutput.connection(with: .video) { orient(photo, turn) }
-        // Los fotogramas ya en camino conservan el giro anterior.
-        try? await Task.sleep(for: .milliseconds(300))
         guard let settings = timelapse.output.recommendedVideoSettings(forVideoCodecType: .hevc, assetWriterOutputFileType: .mov) else {
             throw CaptureError("No se puede grabar video.")
         }
+        // Los fotogramas ya en camino conservan el giro anterior: se descartan los primeros 0.3 s.
+        let begin = now + CMTime(value: 3, timescale: 10)
         return try await withCheckedThrowingContinuation {
-            timelapse.start(url: url, speed: applied.timelapseSpeed, settings: settings, metadata: metadata, $0)
+            timelapse.start(url: url, speed: applied.timelapseSpeed, settings: settings, metadata: metadata, from: begin, $0)
         }
     }
 

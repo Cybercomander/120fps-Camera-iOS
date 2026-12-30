@@ -5,6 +5,11 @@ nonisolated struct Subject: Identifiable, Equatable, Sendable {
     let id: Int
     let area: CGRect
     let isFocused: Bool
+
+    /// Sujeto bajo el dedo. Si varios recuadros se enciman, gana el más pequeño.
+    static func touched(at point: CGPoint, in boxes: [(subject: Subject, area: CGRect)]) -> Subject? {
+        boxes.filter { $0.area.contains(point) }.min { $0.area.width * $0.area.height < $1.area.width * $1.area.height }?.subject
+    }
 }
 
 /// Adaptador de los metadatos de la cámara: sujetos en CINE y códigos QR en FOTO. Solo avisa cuando algo cambia.

@@ -257,6 +257,8 @@ struct FormatPanel: View {
     private func row(_ title: String, y: CGFloat, options: [PanelOption]) -> some View {
         PanelRow(model: model, title: title, options: options.map { option in
             var option = option
+            // Lo que se ve elegido puede ser un valor fijo del modo: tocarlo no debe cambiar los ajustes de VIDEO.
+            if option.selected { option.action = {} }
             option.reason = model.configuration.isDual ? "Captura dual graba en 1080p a 60 fps, sin HDR."
                 : isTimelapse ? "Time-lapse graba a 30 fps en HEVC, sin HDR."
                 : model.isCine ? "CINE graba en HD o 4K, hasta 30 fps."
@@ -275,7 +277,7 @@ struct PanelOption: Identifiable {
     let selected: Bool
     var available = true
     var reason = ""
-    let action: () -> Void
+    var action: () -> Void
     var id: String { title }
 }
 

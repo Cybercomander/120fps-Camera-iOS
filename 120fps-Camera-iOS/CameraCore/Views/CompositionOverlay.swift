@@ -12,7 +12,7 @@ struct CompositionOverlay: View {
             if level, let tilt = Horizon.shared.tilt {
                 let isLevel = abs(tilt) < 1
                 Rectangle().fill(isLevel ? CameraTheme.accent : .white).frame(width: 120, height: 1.5)
-                    .rotationEffect(.degrees(tilt - Horizon.shared.turn.degrees))
+                    .rotationEffect(.degrees(Horizon.lineDegrees(tilt: tilt, Horizon.shared.turn)))
                     .sensoryFeedback(.alignment, trigger: isLevel) { !$0 && $1 }
                     .accessibilityLabel(isLevel ? "Nivelado" : "Inclinado \(Int(abs(tilt).rounded())) grados")
             }
@@ -32,25 +32,27 @@ struct CompositionOverlay: View {
     }
 }
 
-/// Recuadros de sujetos en CINE: amarillo el enfocado, gris los demás. Tocar uno cambia el enfoque.
+/// Recuadros de sujetos en CINE: amarillo el enfocado, gris los demás. No reciben toques, para no tapar los gestos
+/// de la vista previa, que busca el sujeto bajo el dedo; VoiceOver los activa directamente.
 /// Vista aparte para que las actualizaciones por fotograma no redibujen toda la pantalla.
 struct SubjectBoxes: View {
     let model: CameraModel
 
     var body: some View {
         ZStack(alignment: .topLeading) {
-            Color.clear.allowsHitTesting(false)
+            Color.clear
             ForEach(model.subjects) { subject in
-                let area = model.previewLayer.layerRectConverted(fromMetadataOutputRect: subject.area)
-                Button { model.track(subject) } label: {
-                    RoundedRectangle(cornerRadius: 4)
-                        .stroke(subject.isFocused ? CameraTheme.accent : .white.opacity(0.6), lineWidth: subject.isFocused ? 2 : 1)
-                        .contentShape(.rect)
-                }
-                .frame(width: max(area.width, 44), height: max(area.height, 44))
-                .position(x: area.midX, y: area.midY)
-                .accessibilityLabel(subject.isFocused ? "Sujeto enfocado" : "Enfocar este sujeto")
+                let area = model.area(of: subject)
+                RoundedRectangle(cornerRadius: 4)
+                    .stroke(subject.isFocused ? CameraTheme.accent : .white.opacity(0.6), lineWidth: subject.isFocused ? 2 : 1)
+                    .frame(width: area.width, height: area.height)
+                    .accessibilityElement()
+                    .accessibilityLabel(subject.isFocused ? "Sujeto enfocado" : "Enfocar este sujeto")
+                    .accessibilityAddTraits(.isButton)
+                    .accessibilityAction { model.track(subject) }
+                    .position(x: area.midX, y: area.midY)
             }
         }
+        .allowsHitTesting(false)
     }
 }

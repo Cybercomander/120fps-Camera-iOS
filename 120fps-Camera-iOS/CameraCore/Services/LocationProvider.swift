@@ -6,7 +6,7 @@ import ImageIO
 final class LocationProvider: NSObject, CLLocationManagerDelegate {
     static let shared = LocationProvider()
     private let manager = CLLocationManager()
-    private var waiting: CheckedContinuation<Void, Never>?
+    private var waiting: [CheckedContinuation<Void, Never>] = []
 
     private override init() {
         super.init()
@@ -19,8 +19,7 @@ final class LocationProvider: NSObject, CLLocationManagerDelegate {
     /// Pide el permiso si hace falta y empieza a ubicar. Devuelve si se puede usar.
     func start() async -> Bool {
         if manager.authorizationStatus == .notDetermined {
-            guard waiting == nil else { return false }
-            await withCheckedContinuation { waiting = $0; manager.requestWhenInUseAuthorization() }
+            await withCheckedContinuation { waiting.append($0); manager.requestWhenInUseAuthorization() }
         }
         resume()
         return isAuthorized
@@ -35,8 +34,8 @@ final class LocationProvider: NSObject, CLLocationManagerDelegate {
 
     func locationManagerDidChangeAuthorization(_ manager: CLLocationManager) {
         guard manager.authorizationStatus != .notDetermined else { return }
-        waiting?.resume()
-        waiting = nil
+        waiting.forEach { $0.resume() }
+        waiting = []
     }
 
     func locationManager(_ manager: CLLocationManager, didUpdateLocations locations: [CLLocation]) {}

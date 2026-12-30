@@ -80,7 +80,9 @@ struct CameraView: View {
             // Con el iPhone bloqueado no se abren enlaces.
             if let link = model.link, openApp == nil, isPhoto, panel == .none {
                 Button { openURL(link) } label: {
-                    Label(link.host() ?? "", systemImage: "qrcode").font(.system(size: 14, weight: .semibold)).lineLimit(1)
+                    Label(link.host() ?? "", systemImage: "qrcode").font(.system(size: 14, weight: .semibold))
+                        // El dominio verdadero está al final: se corta el inicio para no esconderlo.
+                        .lineLimit(1).truncationMode(.head)
                         .foregroundStyle(.black).padding(.horizontal, 14).frame(height: 36).background(CameraTheme.accent, in: .capsule)
                         .frame(maxWidth: 340, minHeight: 44).contentShape(.rect)
                 }
@@ -162,7 +164,7 @@ struct CameraView: View {
     private var preview: some View {
         CameraPreview(layer: model.previewLayer) { device, view, locked in
             if panel != .none { close() } else {
-                model.focus(at: device, locked: locked)
+                model.focus(at: device, inPreview: view, locked: locked)
                 focusPoint = view
             }
         }
@@ -204,7 +206,7 @@ struct CameraView: View {
         .overlay { CompositionOverlay(grid: model.configuration.grid, level: model.configuration.level) }
         .overlay { if model.isCine { SubjectBoxes(model: model) } }
         .overlay { if model.configuration.isDual { DualInset(model: model) } }
-        .overlay { Color.black.opacity(model.isTakingPhoto && !model.isRecording ? 0.6 : 0).allowsHitTesting(false) }
+        .overlay { Color.black.opacity(model.dimsPreview ? 0.6 : 0).allowsHitTesting(false) }
         .frame(width: previewArea.width, height: previewArea.height)
         .clipped()
         .position(x: previewArea.midX, y: previewArea.midY)

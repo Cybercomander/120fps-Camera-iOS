@@ -56,6 +56,20 @@ struct TimelapseRecorderTests {
         #expect(report.frameCount == 20 && report.droppedFrames == 0)
     }
 
+    /// Al empezar se descartan 0.3 s; un paro en ese lapso debe terminar la grabación, no quedar ignorado.
+    @Test func framesBeforeTheStartAreIgnoredAndCanBeStopped() async throws {
+        let recorder = TimelapseRecorder(), image = try buffer()
+        let url = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).mov")
+        await #expect(throws: CaptureError.self) {
+            _ = try await withCheckedThrowingContinuation { continuation in
+                recorder.start(url: url, speed: 15, settings: [AVVideoCodecKey: AVVideoCodecType.h264], from: CMTime(value: 9, timescale: 30), continuation)
+                for index in 0..<9 { recorder.append(image, at: CMTime(value: Int64(index), timescale: 30)) }
+                recorder.end(notice: nil)
+            }
+        }
+        #expect(!recorder.isRecording && !FileManager.default.fileExists(atPath: url.path))
+    }
+
     @Test func stoppingBeforeTheFirstFrameIsAnError() async {
         let recorder = TimelapseRecorder()
         await #expect(throws: CaptureError.self) {
@@ -110,6 +124,34 @@ struct VideoKindTests {
         #expect(!RecordingMetadata.items(fps: 120).isEmpty)
     }
 
+    /// La velocidad se lee del archivo, así que sigue siendo correcta al reabrir la app.
+    @Test(arguments: [(120, false, Float(1)), (120, true, 0.25), (240, true, 0.125), (60, true, 1)])
+    func theReviewSpeedComesFromTheFile(fps: Int, isSlow: Bool, rate: Float) async throws {
+        let url = URL.temporaryDirectory.appending(path: "\(UUID().uuidString).mov")
+        defer { try? FileManager.default.removeItem(at: url) }
+        var buffer: CVPixelBuffer?
+        CVPixelBufferCreate(nil, 320, 240, kCVPixelFormatType_420YpCbCr8BiPlanarVideoRange, [kCVPixelBufferIOSurfacePropertiesKey: [:]] as CFDictionary, &buffer)
+        let image = try #require(buffer)
+        let writer = try MovieWriter(url: url, size: CGSize(width: 320, height: 240), fps: fps, videoSettings: [AVVideoCodecKey: AVVideoCodecType.h264],
+                                     audioSettings: nil, metadata: RecordingMetadata.items(fps: fps, isSlow: isSlow))
+        for index in 0..<30 {
+            writer.append(image, at: CMTime(value: Int64(index), timescale: Int32(fps)))
+            try await Task.sleep(for: .milliseconds(4))
+        }
+        try await writer.finish()
+        #expect(await RecordingMetadata.playbackRate(of: url) == rate)
+    }
+
+    @Test func onlyVariableClipsSkipTheMeasurement() {
+        var configuration = CameraConfiguration(fps: 120)
+        configuration.autoFPS = true
+        #expect(!configuration.variesFrameRate, "A 120 fps iOS ignora el ajuste")
+        configuration.fps = 60
+        #expect(configuration.variesFrameRate)
+        configuration.dual = true
+        #expect(!configuration.variesFrameRate)
+    }
+
     /// Una barra personalizada antes de existir estos controles debe mostrar los que están encendidos.
     @MainActor @Test func activeSettingsAreAlwaysVisible() {
         let old = "format,flash,action,dualCapture"
@@ -122,14 +164,32 @@ struct VideoKindTests {
     }
 
     #if targetEnvironment(simulator)
+    @MainActor private func settle(_ done: () -> Bool) async throws {
+        for _ in 0..<200 where !done() { try await Task.sleep(for: .milliseconds(5)) }
+        #expect(done())
+        try await Task.sleep(for: .milliseconds(20))
+    }
+
+    @MainActor @Test func quickSettingChangesAreAllKept() async throws {
+        let model = CameraModel(state: .ready, defaults: try #require(UserDefaults(suiteName: UUID().uuidString)), mode: .photo)
+        model.update { $0.lensCorrection = false }
+        model.update { $0.fastShooting = false }
+        model.update { $0.grid = true }
+        try await settle { model.configuration.grid }
+        #expect(!model.configuration.lensCorrection && !model.configuration.fastShooting)
+    }
+
+    @MainActor @Test func theTimerSurvivesAnotherChange() async throws {
+        let model = CameraModel(state: .ready, defaults: try #require(UserDefaults(suiteName: UUID().uuidString)), mode: .photo)
+        model.update { $0.photoSize = .mp48 }
+        model.setTimer(3)
+        try await settle { model.configuration.photoSize == .mp48 }
+        #expect(model.configuration.timer == 3)
+    }
+
     @MainActor @Test func dualAndKindReplaceEachOther() async throws {
         let defaults = try #require(UserDefaults(suiteName: UUID().uuidString))
         let model = CameraModel(state: .ready, defaults: defaults)
-        func settle(_ done: () -> Bool) async throws {
-            for _ in 0..<200 where !done() { try await Task.sleep(for: .milliseconds(5)) }
-            #expect(done())
-            try await Task.sleep(for: .milliseconds(20))
-        }
         model.toggleDual()
         try await settle { model.configuration.isDual }
         model.setKind(.slow)

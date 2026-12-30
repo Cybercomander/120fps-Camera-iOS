@@ -394,7 +394,9 @@ struct CaptureModeTests {
         let (model, _) = try photoModel(recorder)
         model.startBurst()
         try await settle { model.burstCount >= 3 }
+        #expect(!model.dimsPreview, "En ráfaga se debe poder seguir al sujeto")
         model.endBurst()
+        #expect(!model.dimsPreview, "Tampoco mientras se guarda")
         try await settle { !model.isTakingPhoto }
         let taken = await recorder.burstPhotos
         #expect(model.burstCount == taken && model.pendingCount == 0)

@@ -7,6 +7,7 @@ nonisolated final class TimelapseRecorder: NSObject, AVCaptureVideoDataOutputSam
     private var url: URL?
     private var settings: [String: Any] = [:]
     private var metadata: [AVMetadataItem] = []
+    private var begin = CMTime.zero
     private var clock = TimelapseClock(speed: 15)
     private var writer: MovieWriter?
     private var ending: CheckedContinuation<RecordingEnd, Error>?
@@ -14,8 +15,10 @@ nonisolated final class TimelapseRecorder: NSObject, AVCaptureVideoDataOutputSam
     var isRecording: Bool { ending != nil }
     var seconds: Double { clock.seconds }
 
-    func start(url: URL, speed: Int, settings: [String: Any], metadata: [AVMetadataItem] = [], _ continuation: CheckedContinuation<RecordingEnd, Error>) {
-        (self.url, self.settings, self.metadata, clock, ending) = (url, settings, metadata, TimelapseClock(speed: speed), continuation)
+    /// Ignora los fotogramas anteriores a `begin`. Desde esta llamada, `end` ya puede detener la grabación.
+    func start(url: URL, speed: Int, settings: [String: Any], metadata: [AVMetadataItem] = [], from begin: CMTime = .zero,
+               _ continuation: CheckedContinuation<RecordingEnd, Error>) {
+        (self.url, self.settings, self.metadata, self.begin, clock, ending) = (url, settings, metadata, begin, TimelapseClock(speed: speed), continuation)
     }
 
     func captureOutput(_ output: AVCaptureOutput, didOutput sample: CMSampleBuffer, from connection: AVCaptureConnection) {
@@ -24,7 +27,7 @@ nonisolated final class TimelapseRecorder: NSObject, AVCaptureVideoDataOutputSam
     }
 
     func append(_ image: CVPixelBuffer, at time: CMTime) {
-        guard isRecording, let url, let position = clock.position(of: time) else { return }
+        guard isRecording, time >= begin, let url, let position = clock.position(of: time) else { return }
         do {
             // El tamaño se toma del primer fotograma, que ya viene girado.
             let size = CGSize(width: CVPixelBufferGetWidth(image), height: CVPixelBufferGetHeight(image))

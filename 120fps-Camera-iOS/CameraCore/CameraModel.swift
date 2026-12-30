@@ -13,8 +13,6 @@ final class CameraModel {
     private(set) var torch = AVCaptureDevice.TorchMode.off
     private(set) var seconds = 0.0
     private(set) var lastClip: URL?
-    /// Velocidad de reproducción del último clip: menor que 1 en cámara lenta.
-    private(set) var lastClipRate: Float = 1
     private(set) var report: ClipReport?
     private(set) var thumbnail: UIImage?
     private(set) var pendingCount = 0
@@ -52,11 +50,14 @@ final class CameraModel {
     private(set) var countdown: Int?
     private var countdownTask: Task<Void, Never>?
     private let tick: @Sendable () async throws -> Void
+    private let locate: () async -> Bool
     private(set) var isBursting = false
     private(set) var burstCount = 0
     private static let burstLimit = 100
     private var formats: [FormatDescriptor] = []
     private var isApplying = false
+    /// Cambios pedidos mientras se aplicaba otro; se aplican juntos al terminar.
+    private var queued: [(inout CameraConfiguration) -> Void] = []
     private static let configurationKey = "configuration"
 
     var isRecording: Bool { state == .recording || state == .paused }
@@ -69,12 +70,16 @@ final class CameraModel {
     }
     var isCine: Bool { configuration.mode == .cine }
     var zoomRange: ClosedRange<Double> { ZoomPlan.range(for: configuration) }
+    /// La vista previa se oscurece un instante al tomar una foto. En ráfaga no, para poder seguir al sujeto.
+    var dimsPreview: Bool { isTakingPhoto && !isRecording && !isBursting && burstCount == 0 }
     var canTakePhoto: Bool { !isTakingPhoto && (isRecording || (state == .ready && !isApplying && (configuration.mode == .photo || configuration.isDual))) }
 
     init(recorder: (any ClipRecorder)? = nil, store: ClipStore = .photos, state: CaptureState = .requestingPermission,
          defaults: UserDefaults = .standard, mode: CaptureMode = .video,
-         tick: @escaping @Sendable () async throws -> Void = { try await Task.sleep(for: .seconds(1)) }) {
+         tick: @escaping @Sendable () async throws -> Void = { try await Task.sleep(for: .seconds(1)) },
+         locate: @escaping () async -> Bool = { await LocationProvider.shared.start() }) {
         self.tick = tick
+        self.locate = locate
         injectedRecorder = recorder
         self.store = store
         self.state = state
@@ -97,11 +102,14 @@ final class CameraModel {
         if state == .ready { return } // Sin cámara, encender la sesión tarda y bloquea los controles.
         #endif
         isApplying = true
-        defer { isApplying = false }
+        defer {
+            isApplying = false
+            applyQueued()
+        }
         switch state {
         case .requestingPermission, .denied, .error: break
         case .ready:
-            if configuration.location { LocationProvider.shared.resume() }
+            await resumeLocation()
             return await engine.start()
         default: return
         }
@@ -132,7 +140,7 @@ final class CameraModel {
         if state == .ready { _ = await PHPhotoLibrary.requestAuthorization(for: .addOnly) }
         #endif
         #endif
-        if configuration.location { LocationProvider.shared.resume() }
+        if state == .ready { await resumeLocation() }
         if thumbnail == nil, let lastClip { thumbnail = await Self.thumbnail(of: lastClip) }
     }
 
@@ -280,17 +288,31 @@ final class CameraModel {
         #endif
     }
 
-    func update(_ change: (inout CameraConfiguration) -> Void) {
-        guard state == .ready, !isApplying else { return }
+    func update(_ change: @escaping (inout CameraConfiguration) -> Void) {
+        guard state == .ready else { return }
+        guard !isApplying else { return queued.append(change) }
+        apply([change])
+    }
+
+    private func applyQueued() {
+        guard !isApplying else { return }
+        let changes = queued
+        queued = []
+        if state == .ready, !changes.isEmpty { apply(changes) }
+    }
+
+    private func apply(_ changes: [(inout CameraConfiguration) -> Void]) {
         cancelCountdown()
         endBurst()
         isApplying = true
-        var requested = configuration
-        change(&requested)
-        if requested.mode == .photo {
-            let result = PhotoRules.resolve(requested, from: configuration)
-            requested = result.configuration
+        // Cada cambio pasa por las reglas en su orden, para que gane el último.
+        let requested = changes.reduce(configuration) { previous, change in
+            var next = previous
+            change(&next)
+            guard next.mode == .photo else { return next }
+            let result = PhotoRules.resolve(next, from: previous)
             if let message = result.notice { notice = message }
+            return result.configuration
         }
         Task {
             // Cambiar las entradas a mitad de una foto la cancelaría o cerraría la app.
@@ -304,14 +326,22 @@ final class CameraModel {
                 zoom = configuration.ultraWide ? zoom : max(zoom, 1)
                 notice = error.localizedDescription
             }
+            applyQueued()
         }
+    }
+
+    /// La esquina, la apertura y el temporizador cambian sin reconfigurar la cámara: se conserva su valor más reciente.
+    private func adopt(_ next: CameraConfiguration) {
+        let current = configuration
+        configuration = next
+        (configuration.pipCorner, configuration.aperture, configuration.timer) = (current.pipCorner, current.aperture, current.timer)
     }
 
     private func apply(_ requested: CameraConfiguration) async throws {
         var requested = requested
         if requested.effective.isFront || requested.usesDualLens { requested.ultraWide = false }
         #if targetEnvironment(simulator)
-        configuration = requested
+        adopt(requested)
         #else
         let previous = engine
         let next: any CameraEngine = Self.usesDual(requested) ? dualService : service
@@ -320,10 +350,7 @@ final class CameraModel {
         do {
             let result = try await next.apply(requested.effective)
             // En los demás modos se guarda lo que pidió el usuario, no los valores fijos del modo.
-            // La esquina y la apertura pudieron cambiar mientras tanto y ya están aplicadas.
-            let (corner, aperture) = (configuration.pipCorner, configuration.aperture)
-            configuration = requested == requested.effective ? result.configuration : requested
-            (configuration.pipCorner, configuration.aperture) = (corner, aperture)
+            adopt(requested == requested.effective ? result.configuration : requested)
             if let message = result.notice { notice = message }
         } catch {
             // La cámara vuelve a como estaba.
@@ -380,7 +407,8 @@ final class CameraModel {
         let plan = plan(display)
         zoom = plan.display
         if plan.ultraWide != configuration.ultraWide {
-            update { $0.ultraWide = plan.ultraWide }
+            // El zoom más reciente se vuelve a aplicar al terminar el cambio en curso.
+            if !isApplying { update { $0.ultraWide = plan.ultraWide } }
         } else {
             Task { await engine.setZoom(plan.factor) }
         }
@@ -497,6 +525,21 @@ final class CameraModel {
         }
     }
 
+    /// Enfoca el punto tocado en la vista previa; en CINE, un toque sobre un sujeto lo sigue.
+    func focus(at point: CGPoint, inPreview location: CGPoint, locked: Bool) {
+        if isCine, !locked, let subject = Subject.touched(at: location, in: subjects.map { ($0, area(of: $0)) }) {
+            track(subject)
+        } else {
+            focus(at: point, locked: locked)
+        }
+    }
+
+    /// Recuadro del sujeto en la vista previa, con el tamaño mínimo para tocarlo.
+    func area(of subject: Subject) -> CGRect {
+        let area = previewLayer.layerRectConverted(fromMetadataOutputRect: subject.area)
+        return area.insetBy(dx: min(0, (area.width - 44) / 2), dy: min(0, (area.height - 44) / 2))
+    }
+
     func track(_ subject: Subject) {
         isFocusLocked = false
         Task { await service.track(subject.id) }
@@ -506,10 +549,23 @@ final class CameraModel {
 
     /// Devuelve si quedó encendida: sin permiso regresa a apagada.
     func setLocation(_ isOn: Bool) async -> Bool {
-        let isAllowed = isOn ? await LocationProvider.shared.start() : false
+        let isAllowed = isOn ? await locate() : false
         if !isAllowed { LocationProvider.shared.stop() }
         update { $0.location = isAllowed }
         return isAllowed
+    }
+
+    /// El permiso pudo caducar («Permitir una vez») o quitarse en Ajustes: se pide de nuevo o se apaga con aviso.
+    func resumeLocation() async {
+        guard configuration.location else { return }
+        #if CAPTURE_EXTENSION
+        LocationProvider.shared.resume() // Con el iPhone bloqueado no se puede pedir el permiso.
+        #else
+        guard await !locate() else { return }
+        configuration.location = false
+        save()
+        notice = "Ubicación se apagó: falta el permiso."
+        #endif
     }
 
     func togglePause() {
@@ -599,7 +655,7 @@ final class CameraModel {
 
     func takePhoto() {
         guard canTakePhoto else { return }
-        isTakingPhoto = true
+        (isTakingPhoto, burstCount) = (true, 0)
         let capture = Task { [recorder] in try await recorder.takePhoto() }
         photoTask = Task { _ = try? await capture.value }
         Task {
@@ -634,7 +690,6 @@ final class CameraModel {
         let url = store.newClipURL()
         var hasClip = false
         let fps = configuration.effective.fps
-        let clipRate: Float = configuration.mode == .video && configuration.kind == .slow ? 30 / Float(fps) : 1
         move(.recording)
         let endBackgroundTime = backgroundTime()
         defer { endBackgroundTime() }
@@ -651,7 +706,6 @@ final class CameraModel {
             hasClip = true
             report = nil
             lastClip = url
-            lastClipRate = clipRate
             lastPhoto = nil
             thumbnail = await Self.thumbnail(of: url)
             lastClip = try await store.save(url)
@@ -667,7 +721,7 @@ final class CameraModel {
         pendingCount = store.pending().count
         move(.ready)
         // Con fps automáticos la frecuencia varía a propósito: medirla mostraría pérdidas que no existen.
-        if hasClip, let lastClip, !(configuration.autoFPS && configuration.mode == .video && configuration.kind == .normal) { measure(lastClip, fps: fps) }
+        if hasClip, let lastClip, !configuration.variesFrameRate { measure(lastClip, fps: fps) }
     }
 
     func retryPending() async {

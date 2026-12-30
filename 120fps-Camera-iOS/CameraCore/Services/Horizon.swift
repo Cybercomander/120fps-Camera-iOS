@@ -32,6 +32,9 @@ final class Horizon {
         }
     }
 
+    /// Giro en pantalla, en sentido horario, que deja una línea paralela al horizonte: el contrario al del iPhone.
+    static func lineDegrees(tilt: Double, _ turn: DeviceTurn) -> Double { -tilt - turn.degrees }
+
     /// Desviación respecto al lado más cercano, entre -45 y 45 grados. Sin valor si el iPhone está casi plano.
     static func tilt(gravityX x: Double, y: Double) -> Double? {
         guard (x * x + y * y).squareRoot() > 0.25 else { return nil }

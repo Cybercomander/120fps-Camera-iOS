@@ -80,6 +80,28 @@ struct PiPCompositorTests {
         #expect(green(0.25, 0.25) > 200)
         #expect(green(0.75, 0.25) < 50 && green(0.25, 0.75) < 50)
     }
+
+    /// Sin espejo, el video ya girado debe mostrar la cara derecha: solo cambian izquierda y derecha, nunca arriba y abajo.
+    @Test(arguments: [DeviceTurn.portrait, .left, .right, .upsideDown]) func withoutMirrorTheFaceStaysUpright(turn: DeviceTurn) {
+        let bounds = CGRect(origin: .zero, size: size)
+        let orientation: CGImagePropertyOrientation = switch turn { case .portrait: .up case .left: .left case .right: .right case .upsideDown: .down }
+        func quadrant(_ flip: CGSize) -> (isLeft: Bool, isTop: Bool) {
+            let front = CIImage(color: .green).cropped(to: CGRect(x: 0, y: 240, width: 135, height: 240))
+                .composited(over: CIImage(color: .blue).cropped(to: bounds))
+            let image = PiPCompositor().compose(back: front, front: front, corner: .topLeading, flip: flip).oriented(orientation)
+            let full = PiPLayout(canvas: size, corner: .topLeading).inset
+            // El recuadro, llevado a la imagen ya girada.
+            let inset = CIImage(color: .red).cropped(to: CGRect(x: full.minX, y: size.height - full.maxY, width: full.width, height: full.height))
+                .transformed(by: CIImage(color: .red).cropped(to: bounds).orientationTransform(for: orientation)).extent
+            func green(_ x: CGFloat, _ y: CGFloat) -> Bool {
+                color(image, at: CGPoint(x: inset.minX + inset.width * x, y: image.extent.height - inset.minY - inset.height * (1 - y)))[1] > 200
+            }
+            let isLeft = green(0.25, 0.25) || green(0.25, 0.75), isTop = green(0.25, 0.25) || green(0.75, 0.25)
+            return (isLeft, isTop)
+        }
+        let mirrored = quadrant(PiPCompositor.flip(isMirrored: true, turn)), plain = quadrant(PiPCompositor.flip(isMirrored: false, turn))
+        #expect(mirrored.isTop == plain.isTop && mirrored.isLeft != plain.isLeft)
+    }
 }
 
 struct MovieWriterTests {

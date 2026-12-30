@@ -175,6 +175,8 @@ nonisolated extension CameraConfiguration {
 
     var isSpatial: Bool { mode == .video && kind == .spatial }
     var isTimelapse: Bool { mode == .video && kind == .timelapse }
+    /// iOS baja los fps con poca luz, solo hasta 60 fps y con una cámara.
+    var variesFrameRate: Bool { autoFPS && mode == .video && kind == .normal && !dual && fps <= 60 }
 
     /// Cámara trasera dual virtual, que cambia de lente sola. Los 48 MP solo existen en cada lente por separado.
     var usesDualLens: Bool { !effective.isFront && (mode == .cine || isSpatial || (mode == .photo && photoSize != .mp48)) }
