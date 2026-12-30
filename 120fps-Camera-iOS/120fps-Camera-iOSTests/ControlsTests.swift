@@ -228,6 +228,56 @@ struct CameraControlButtonTests {
         #expect(tracks.count > 2, "Sin la pista de profundidad, Fotos no puede cambiar el enfoque")
     }
 
+    private func shoot(_ change: (inout CameraConfiguration) -> Void, zoom: Double = 1) async throws -> (photo: PhotoCapture, size: CGSize) {
+        var configuration = CameraConfiguration(mode: .photo)
+        change(&configuration)
+        configuration = configuration.effective
+        _ = try await service.apply(configuration)
+        await service.start()
+        await service.setZoom(ZoomPlan(display: zoom, isRecording: false, configuration).factor)
+        try await Task.sleep(for: .milliseconds(1_200))
+        let photo = try await service.takePhoto()
+        let size = try #require(CIImage(data: photo.data, options: [.applyOrientationProperty: true])).extent.size
+        print("AJUSTES-REAL \(configuration.photoSize) frontal=\(configuration.isFront) \(size) proxy=\(photo.isProxy) live=\(photo.livePhoto != nil) \(photo.notice ?? "")")
+        return (photo, size)
+    }
+
+    @Test(arguments: [false, true]) func photoSizesMatchTheChoice(isFront: Bool) async throws {
+        for size in PhotoSize.allCases where !(isFront && size == .mp48) {
+            let result = try await shoot({ $0.isFront = isFront; $0.photoSize = size })
+            // La foto provisional de 24 MP mide 12: Fotos entrega la grande.
+            #expect(result.photo.isProxy == (size == .mp24))
+            // A oscuras iOS entrega 12 MP y la app lo explica.
+            let expected = size == .mp48 && result.photo.notice == nil ? 48.8 : 12.2
+            #expect(abs(result.size.width * result.size.height / 1_000_000 - expected) < expected * 0.05)
+        }
+        let ultraWide = try await shoot({ $0.isFront = isFront; $0.jpeg = true }, zoom: isFront ? 1 : 0.5)
+        #expect(ultraWide.photo.data.starts(with: [0xFF, 0xD8]), "JPEG")
+    }
+
+    @Test(arguments: [PhotoSize.mp12, .mp24]) func livePhotoHasItsMovie(size: PhotoSize) async throws {
+        let photo = try await shoot({ $0.live = true; $0.photoSize = size }).photo
+        let movie = try #require(photo.livePhoto)
+        defer { try? FileManager.default.removeItem(at: movie) }
+        let seconds = try await AVURLAsset(url: movie).load(.duration).seconds
+        #expect((0.5...4).contains(seconds), "\(seconds)")
+        #expect(photo.notice == nil)
+    }
+
+    @Test(arguments: [false, true]) func portraitIsBlurred(isFront: Bool) async throws {
+        let result = try await shoot({ $0.isFront = isFront; $0.portrait = true; $0.portraitAperture = 2; $0.aspect = .square })
+        #expect(result.photo.notice == nil, "Sin aviso, la foto traía profundidad y se desenfocó")
+        #expect(result.size.width == result.size.height)
+    }
+
+    @Test func frontFramingChangesTheShape() async throws {
+        let portrait = try await shoot({ $0.isFront = true; $0.framing = .portrait }).size
+        #expect(portrait.height > portrait.width)
+        let landscape = try await shoot({ $0.isFront = true; $0.framing = .landscape }).size
+        #expect(landscape.width > landscape.height)
+        #expect(try await shoot({ $0.isFront = true; $0.framing = .auto }).size.width > 1_000)
+    }
+
     @Test func photoModeTakesLargePhotosAndReturnsToVideo() async throws {
         for configuration in [CameraConfiguration(mode: .photo), CameraConfiguration(isFront: true, mode: .photo), CameraConfiguration(ultraWide: true, mode: .photo)] {
             _ = try await service.apply(configuration)
@@ -250,7 +300,7 @@ struct CameraControlButtonTests {
 }
 #endif
 
-private final class FrameSizeProbe: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, Sendable {
+final class FrameSizeProbe: NSObject, AVCaptureVideoDataOutputSampleBufferDelegate, Sendable {
     let sizes: AsyncStream<CGSize>
     private let sink: AsyncStream<CGSize>.Continuation
     override init() { (sizes, sink) = AsyncStream.makeStream() }

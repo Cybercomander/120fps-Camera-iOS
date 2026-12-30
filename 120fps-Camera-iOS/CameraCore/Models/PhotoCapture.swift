@@ -7,4 +7,6 @@ nonisolated struct PhotoCapture: Sendable {
     var isProxy = false
     /// Video corto de una Live Photo.
     var livePhoto: URL?
+    /// Explica qué ajuste no se pudo aplicar.
+    var notice: String?
 }

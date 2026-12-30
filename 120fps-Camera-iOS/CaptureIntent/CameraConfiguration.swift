@@ -19,10 +19,19 @@ nonisolated enum VideoKind: String, Codable, CaseIterable, Sendable { case norma
 nonisolated enum PhotoAspect: String, Codable, CaseIterable, Sendable { case fourThree = "4:3", sixteenNine = "16:9", square = "1:1" }
 
 /// Resolución de la foto en megapixeles.
-nonisolated enum PhotoSize: Int, Codable, CaseIterable, Sendable { case mp12 = 12, mp24 = 24, mp48 = 48 }
+nonisolated enum PhotoSize: Int, Codable, CaseIterable, Sendable {
+    case mp12 = 12, mp24 = 24, mp48 = 48
+
+    /// La cámara frontal entrega 18 MP donde la trasera da 24.
+    func title(isFront: Bool) -> String { isFront && self == .mp24 ? "18" : "\(rawValue)" }
+}
 
 /// Encuadre de la cámara frontal, que puede tomar fotos horizontales con el iPhone en vertical.
-nonisolated enum FrontFraming: String, Codable, CaseIterable, Sendable { case auto, portrait, landscape }
+nonisolated enum FrontFraming: String, Codable, CaseIterable, Sendable {
+    case auto, portrait, landscape
+
+    var title: String { switch self { case .auto: "AUTO" case .portrait: "VERTICAL" case .landscape: "HORIZONTAL" } }
+}
 
 nonisolated enum AudioMode: String, Codable, CaseIterable, Sendable { case spatial, stereo, mono }
 
@@ -72,7 +81,7 @@ nonisolated struct CameraConfiguration: Codable, Equatable, Sendable {
 
     // FOTO
     var portrait = false
-    var portraitAperture: Float = 4.5
+    var portraitAperture: Float = 4
     var live = false
     var aspect = PhotoAspect.fourThree
     var timer = 0
@@ -155,6 +164,22 @@ nonisolated extension CameraConfiguration {
 
     var isDual: Bool { mode == .video && dual && kind == .normal }
 
+    /// Cámara trasera dual virtual, que cambia de lente sola. Los 48 MP solo existen en cada lente por separado.
+    var usesDualLens: Bool { !effective.isFront && (mode == .cine || (mode == .photo && photoSize != .mp48)) }
+
+    /// Solo lo que obliga a rehacer la sesión de captura. Lo demás se aplica sin apagar la vista previa.
+    var session: CameraConfiguration {
+        var result = CameraConfiguration()
+        (result.mode, result.isFront, result.ultraWide) = (mode, isFront, ultraWide)
+        if mode == .photo {
+            (result.portrait, result.photoSize, result.live) = (portrait, photoSize, live)
+            (result.macro, result.lensCorrection, result.fastShooting) = (macro, lensCorrection, fastShooting)
+        } else {
+            (result.resolution, result.fps, result.codec, result.hdr, result.action) = (resolution, fps, codec, hdr, action)
+        }
+        return result
+    }
+
     /// Lo que se aplica a la cámara en el modo actual. Los ajustes de VIDEO quedan intactos para volver a ellos.
     var effective: CameraConfiguration {
         var result = self
@@ -174,6 +199,8 @@ nonisolated extension CameraConfiguration {
         } else if mode == .photo {
             result.hdr = false
             result.action = false
+            // La cámara frontal llega a 18 MP.
+            if isFront, photoSize == .mp48 { result.photoSize = .mp12 }
         }
         return result
     }

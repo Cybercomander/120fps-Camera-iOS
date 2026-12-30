@@ -6,6 +6,16 @@ enum CameraTheme {
     static let preview = CGRect(x: 0, y: 61, width: 402, height: 715)
     /// Encuadre 4:3 del modo FOTO.
     static let photoPreview = CGRect(x: 0, y: 112, width: 402, height: 536)
+    /// La foto conserva el ancho de la pantalla; 16:9 ocupa el mismo lugar que el video.
+    static func photoArea(_ aspect: PhotoAspect, isLandscape: Bool) -> CGRect {
+        if aspect == .sixteenNine, !isLandscape { return preview }
+        let height: CGFloat = switch aspect {
+        case .fourThree: isLandscape ? 302 : photoPreview.height
+        case .sixteenNine: 226
+        case .square: 402
+        }
+        return CGRect(x: 0, y: photoPreview.midY - height / 2, width: 402, height: height)
+    }
     static let accent = Color.yellow
     static let record = Color.red
 

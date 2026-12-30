@@ -3,7 +3,7 @@ import SwiftUI
 
 /// Pantalla principal: réplica de la app Cámara con los modos CINE, VIDEO y FOTO.
 struct CameraView: View {
-    private enum Panel { case none, controls, format, exposure, aperture }
+    private enum Panel { case none, controls, format, exposure, aperture, aspect, size, framing }
 
     @State private var model: CameraModel
     /// Con el iPhone bloqueado, pide desbloquear y abre la app.
@@ -11,6 +11,7 @@ struct CameraView: View {
     @State private var panel = Panel.none
     @State private var isEditing = false
     @State private var showsReview = false
+    @State private var showsSettings = false
     @State private var focusPoint: CGPoint?
     @State private var pinchStart: Double?
     @State private var dialStart: Double?
@@ -40,6 +41,7 @@ struct CameraView: View {
         .preferredColorScheme(.dark)
         .onCameraCaptureEvent { if $0.phase == .ended { model.pressShutter() } }
         .sheet(isPresented: $showsReview) { ClipReviewView(model: model) }
+        .sheet(isPresented: $showsSettings) { SettingsSheet(model: model) }
         .task {
             Horizon.shared.start()
             await model.start()
@@ -103,6 +105,21 @@ struct CameraView: View {
             case .format: FormatPanel(model: model, close: close)
             case .exposure: ExposurePanel(model: model, close: close)
             case .aperture: AperturePanel(model: model, close: close)
+            case .aspect:
+                OptionsPanel(model: model, title: "RELACIÓN DE ASPECTO", options: PhotoAspect.allCases.map { aspect in
+                    PanelOption(title: aspect.rawValue, selected: model.configuration.aspect == aspect) { model.update { $0.aspect = aspect } }
+                }, close: close)
+            case .size:
+                OptionsPanel(model: model, title: "RESOLUCIÓN", options: PhotoSize.allCases.map { size in
+                    let title = size.title(isFront: model.configuration.isFront) + " MP"
+                    return PanelOption(title: title, selected: model.configuration.effective.photoSize == size,
+                                       available: !(model.configuration.isFront && size == .mp48),
+                                       reason: "\(title) no está disponible con esta cámara.") { model.update { $0.photoSize = size } }
+                }, note: "Fotos termina las de 24 y 18 MP después de guardarlas.", close: close)
+            case .framing:
+                OptionsPanel(model: model, title: "ENCUADRE", options: FrontFraming.allCases.map { framing in
+                    PanelOption(title: framing.title, selected: model.configuration.framing == framing) { model.setFraming(framing) }
+                }, note: "Horizontal no requiere girar el iPhone.", close: close)
             }
             if case .denied = model.state {
                 message("Permite el acceso a la cámara en Ajustes.")
@@ -167,9 +184,12 @@ struct CameraView: View {
         .frame(width: previewArea.width, height: previewArea.height)
         .clipped()
         .position(x: previewArea.midX, y: previewArea.midY)
+        .animation(.snappy, value: previewArea)
     }
 
-    private var previewArea: CGRect { model.configuration.mode == .photo ? CameraTheme.photoPreview : CameraTheme.preview }
+    private var previewArea: CGRect {
+        isPhoto ? CameraTheme.photoArea(model.configuration.aspect, isLandscape: model.isLandscapeFrame) : CameraTheme.preview
+    }
 
     // MARK: - Barras y botones
 
@@ -206,7 +226,7 @@ struct CameraView: View {
 
     private var zoomButtons: some View {
         ZStack {
-            let values: [Double] = model.configuration.isFront && !model.configuration.isDual ? [1] : model.isCine ? [1, 2, 3] : [0.5, 1, 2]
+            let values = ([0.5, 1, 2] + (model.zoomRange.upperBound == 3 ? [3] : [])).filter(model.zoomRange.contains)
             ForEach(Array(values.enumerated()), id: \.element) { index, value in
                 let selected = value == (values.last { $0 <= model.zoom } ?? values.first)
                 let label = value == 0.5 ? ".5" : "\(Int(value))"
@@ -364,6 +384,13 @@ struct CameraView: View {
         case .dualCapture: model.toggleDual()
         case .format: panel = .format
         case .aperture: panel = .aperture
+        case .portrait: model.update { $0.portrait.toggle() }
+        case .live: model.update { $0.live.toggle() }
+        case .macro: model.toggleMacro()
+        case .aspect: panel = .aspect
+        case .size: panel = .size
+        case .framing: panel = .framing
+        case .settings: showsSettings = true
         }
     }
 

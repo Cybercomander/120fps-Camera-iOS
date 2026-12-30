@@ -20,6 +20,7 @@ final class CameraModel {
     /// Ajuste temporal del punto de enfoque; se suma a `exposureBias`.
     private(set) var focusBias: Float = 0
     private(set) var isFocusLocked = false
+    private var suggestsLandscape = false
     var notice: String?
 
     let service = CaptureService()
@@ -53,7 +54,7 @@ final class CameraModel {
         CameraControl.controls(for: configuration.mode, isFront: configuration.effective.isFront, isPortrait: configuration.portrait)
     }
     var isCine: Bool { configuration.mode == .cine }
-    var zoomRange: ClosedRange<Double> { ZoomPlan.range(isFront: configuration.effective.isFront, isCine: isCine) }
+    var zoomRange: ClosedRange<Double> { ZoomPlan.range(for: configuration) }
     var canTakePhoto: Bool { !isTakingPhoto && (isRecording || (state == .ready && !isApplying && (configuration.mode == .photo || configuration.isDual))) }
 
     init(recorder: (any ClipRecorder)? = nil, store: ClipStore = .photos, state: CaptureState = .requestingPermission,
@@ -168,8 +169,36 @@ final class CameraModel {
         if Self.usesDual(configuration) { Task { await dualService.setCorner(corner) } }
     }
 
+    // MARK: - Ajustes de FOTO
+
+    /// Encuadre horizontal de la cámara frontal con el iPhone en vertical.
+    var isLandscapeFrame: Bool {
+        configuration.mode == .photo && configuration.isFront && !configuration.portrait
+            && (configuration.framing == .landscape || (configuration.framing == .auto && suggestsLandscape))
+    }
+
+    func setFraming(_ framing: FrontFraming) {
+        zoom = 1
+        suggestsLandscape = false
+        update { $0.framing = framing }
+    }
+
+    var isMacroAvailable: Bool { configuration.usesDualLens && !configuration.portrait }
+
+    func toggleMacro() {
+        guard isMacroAvailable else {
+            notice = configuration.portrait ? "Macro no está disponible con Retrato." : "Macro no está disponible con 48 MP."
+            return
+        }
+        update { $0.macro.toggle() }
+    }
+
+    /// Apertura simulada del modo actual.
+    var aperture: Float? { configuration.mode == .photo ? configuration.portraitAperture : configuration.aperture }
+
     func setAperture(_ aperture: Float) {
         guard state == .ready else { return }
+        guard isCine else { return update { $0.portraitAperture = aperture } }
         configuration.aperture = aperture
         save()
         Task { await service.setAperture(aperture) }
@@ -241,7 +270,7 @@ final class CameraModel {
 
     private func apply(_ requested: CameraConfiguration) async throws {
         var requested = requested
-        if requested.effective.isFront { requested.ultraWide = false }
+        if requested.effective.isFront || requested.usesDualLens { requested.ultraWide = false }
         #if targetEnvironment(simulator)
         configuration = requested
         #else
@@ -279,8 +308,7 @@ final class CameraModel {
     }
 
     private func plan(_ display: Double) -> ZoomPlan {
-        ZoomPlan(display: display, isRecording: isRecording, ultraWide: configuration.ultraWide,
-                 isFront: configuration.effective.isFront, isCine: isCine)
+        ZoomPlan(display: display, isRecording: isRecording, configuration)
     }
 
     func toggleAction() {
@@ -389,11 +417,15 @@ final class CameraModel {
         case .pressure(.normal): break
         case .sessionStopped: move(.error("La cámara se detuvo."))
         case .sessionFailed: Task { await engine.start() }
-        case .zoomed(let factor): zoom = ZoomPlan.display(factor: factor, ultraWide: configuration.ultraWide || (isCine && !configuration.isFront))
+        case .zoomed(let factor): zoom = ZoomPlan.display(factor: factor, ultraWide: configuration.ultraWide || configuration.usesDualLens)
         case .exposed(let bias):
             exposureBias = bias
             focusBias = 0
         case .frameRate(let fps): setFrameRate(fps)
+        case .framed(let isLandscape, let zoom):
+            guard configuration.framing == .auto else { return }
+            suggestsLandscape = isLandscape
+            setZoom(zoom)
         case .subjectChanged: if !isFocusLocked, !isCine { focus(at: CGPoint(x: 0.5, y: 0.5)) }
         }
     }
@@ -425,7 +457,7 @@ final class CameraModel {
                 try await store.savePhoto(photo)
                 lastPhoto = UIImage(data: photo.data)
                 if !isRecording, let small = await lastPhoto?.byPreparingThumbnail(ofSize: CGSize(width: 200, height: 200)) { thumbnail = small }
-                notice = "Foto guardada."
+                notice = photo.notice ?? "Foto guardada."
             } catch {
                 if !isRecording { pendingCount = store.pending().count }
                 notice = "No se guardó en Fotos. La foto quedó en la app."

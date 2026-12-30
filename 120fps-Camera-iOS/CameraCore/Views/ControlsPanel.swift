@@ -4,6 +4,7 @@ import SwiftUI
 /// Controles de la cámara. Cada uno puede fijarse en la barra superior.
 enum CameraControl: String, CaseIterable, Identifiable {
     case flash, exposure, action, dualCapture, format, aperture
+    case portrait, live, aspect, size, macro, framing, settings
 
     var id: String { rawValue }
     var title: String {
@@ -14,20 +15,28 @@ enum CameraControl: String, CaseIterable, Identifiable {
         case .dualCapture: "CAPTURA DUAL"
         case .format: "FORMATO"
         case .aperture: "APERTURA"
+        case .portrait: "RETRATO"
+        case .live: "LIVE"
+        case .aspect: "RELACIÓN"
+        case .size: "RESOLUCIÓN"
+        case .macro: "MACRO"
+        case .framing: "ENCUADRE"
+        case .settings: "AJUSTES"
         }
     }
 
     /// Controles que sirven en cada modo; los demás no se muestran.
     static func controls(for mode: CaptureMode, isFront: Bool, isPortrait: Bool) -> [CameraControl] {
         switch mode {
-        case .cine: [.flash, .exposure, .format, .aperture]
-        case .video: [.flash, .exposure, .action, .dualCapture, .format]
-        case .photo: [.flash, .exposure]
+        case .cine: [.flash, .exposure, .format, .aperture, .settings]
+        case .video: [.flash, .exposure, .action, .dualCapture, .format, .settings]
+        case .photo: [.flash, .exposure, .portrait] + (isPortrait ? [.aperture] : []) + [.live, .aspect, .size]
+            + (isFront ? (isPortrait ? [] : [.framing]) : [.macro]) + [.settings]
         }
     }
 
     /// Orden guardado de la barra superior.
-    static let defaultTopBar = "flash,action,dualCapture,format"
+    static let defaultTopBar = "flash,action,dualCapture,format,live,portrait,aspect"
     static func decode(_ stored: String) -> [CameraControl] {
         stored.split(separator: ",").compactMap { CameraControl(rawValue: String($0)) }
     }
@@ -79,8 +88,33 @@ struct ControlIcon: View {
             }
         case .aperture:
             Image(systemName: "f.cursive")
+        case .portrait:
+            Image(systemName: "person.and.background.dotted").foregroundStyle(tint(model.configuration.portrait))
+        case .live:
+            Image(systemName: model.configuration.live ? "livephoto" : "livephoto.slash").foregroundStyle(tint(model.configuration.live))
+        case .aspect:
+            Text(model.configuration.aspect.rawValue).font(.system(size: 15, weight: .semibold))
+                .foregroundStyle(tint(model.configuration.aspect != .fourThree))
+        case .size:
+            VStack(spacing: -2) {
+                Text(model.configuration.effective.photoSize.title(isFront: model.configuration.isFront)).font(.system(size: 16, weight: .medium))
+                Text("MP").font(.system(size: 11, weight: .medium))
+            }
+            .foregroundStyle(tint(model.configuration.effective.photoSize != .mp12))
+        case .macro:
+            Image(systemName: "camera.macro").foregroundStyle(tint(model.configuration.macro && model.isMacroAvailable))
+                .opacity(model.isMacroAvailable ? 1 : 0.4)
+        case .framing:
+            Image(systemName: model.isLandscapeFrame ? "person.crop.rectangle" : "person.crop.rectangle.portrait")
+                .foregroundStyle(tint(model.configuration.framing != .portrait))
+        case .settings:
+            Image(systemName: "gearshape")
         }
     }
+}
+
+private extension ControlIcon {
+    func tint(_ isOn: Bool) -> Color { isOn ? CameraTheme.accent : .white }
 }
 
 /// Fondo de vidrio común de los paneles inferiores.
@@ -167,26 +201,26 @@ struct FormatPanel: View {
             .accessibilityLabel("Cerrar")
 
             row("RESOLUCIÓN", y: 83, options: CameraConfiguration.Resolution.allCases.map { value in
-                Option(title: value.shortTitle,
+                PanelOption(title: value.shortTitle,
                        selected: model.configuration.effective.resolution == value,
                        available: model.isAvailable(value)) {
                     model.update { $0.setResolution(value) }
                 }
             })
             row("CUADROS", y: 127, options: CameraConfiguration.frameRates.map { fps in
-                Option(title: "\(fps)", selected: model.configuration.effective.fps == fps,
+                PanelOption(title: "\(fps)", selected: model.configuration.effective.fps == fps,
                        available: model.configuration.isDual ? fps == 60 : model.isAvailable { $0.setFPS(fps) }) {
                     model.setFrameRate(fps)
                 }
             })
             row("CÓDEC", y: 171, options: [(CameraConfiguration.Codec.h264, "H.264"), (.hevc, "HEVC")].map { codec, title in
-                Option(title: title, selected: model.configuration.effective.codec == codec,
+                PanelOption(title: title, selected: model.configuration.effective.codec == codec,
                        available: codec == .hevc || !model.configuration.effective.hdr) {
                     model.update { $0.codec = codec }
                 }
             })
             row("HDR", y: 215, options: [false, true].map { hdr in
-                Option(title: hdr ? "SÍ" : "NO", selected: model.configuration.effective.hdr == hdr,
+                PanelOption(title: hdr ? "SÍ" : "NO", selected: model.configuration.effective.hdr == hdr,
                        available: model.configuration.isDual ? !hdr : model.isAvailable { $0.setHDR(hdr) }) {
                     model.update { $0.setHDR(hdr) }
                 }
@@ -195,43 +229,90 @@ struct FormatPanel: View {
         .modifier(PanelBackground(rect: rect))
     }
 
-    private struct Option: Identifiable {
-        let title: String
-        let selected: Bool
-        let available: Bool
-        let action: () -> Void
-        var id: String { title }
-    }
-
-    /// Una opción no disponible se ve atenuada y explica el motivo al tocarla.
-    private func row(_ title: String, y: CGFloat, options: [Option]) -> some View {
-        HStack(spacing: 0) {
-            Text(title).font(.system(size: 13)).tracking(0.8).frame(width: 112, alignment: .leading)
-            ForEach(options) { option in
-                Button {
-                    if option.available {
-                        option.action()
-                    } else {
-                        model.notice = model.configuration.isDual ? "Captura dual graba en 1080p a 60 fps, sin HDR."
-                            : model.isCine ? "CINE graba en HD o 4K, hasta 30 fps."
-                            : "\(option.title) no está disponible con \(model.configuration.fps) fps en este iPhone."
-                    }
-                } label: {
-                    HStack(spacing: 3) {
-                        if option.selected { Circle().frame(width: 6, height: 6) }
-                        Text(option.title).font(.system(size: 16, weight: .medium))
-                    }
-                    .foregroundStyle(option.selected ? CameraTheme.accent : .white)
-                    .opacity(option.available ? 1 : 0.35)
-                    .frame(minWidth: options.count > 3 ? 48 : 70, minHeight: 44)
-                }
-                .accessibilityAddTraits(option.selected ? .isSelected : [])
-            }
-            Spacer(minLength: 0)
-        }
+    private func row(_ title: String, y: CGFloat, options: [PanelOption]) -> some View {
+        PanelRow(model: model, title: title, options: options.map { option in
+            var option = option
+            option.reason = model.configuration.isDual ? "Captura dual graba en 1080p a 60 fps, sin HDR."
+                : model.isCine ? "CINE graba en HD o 4K, hasta 30 fps."
+                : "\(option.title) no está disponible con \(model.configuration.fps) fps en este iPhone."
+            return option
+        })
         .padding(.leading, 26)
         .frame(width: 386)
         .position(x: 193, y: y)
+    }
+}
+
+/// Opción de un panel. Si no está disponible, se ve atenuada y explica el motivo al tocarla.
+struct PanelOption: Identifiable {
+    let title: String
+    let selected: Bool
+    var available = true
+    var reason = ""
+    let action: () -> Void
+    var id: String { title }
+}
+
+struct PanelRow: View {
+    let model: CameraModel
+    let title: String
+    let options: [PanelOption]
+
+    var body: some View {
+        HStack(spacing: 0) {
+            if !title.isEmpty { Text(title).font(.system(size: 13)).tracking(0.8).frame(width: 112, alignment: .leading) }
+            ForEach(options) { option in
+                Button { if option.available { option.action() } else { model.notice = option.reason } } label: {
+                    HStack(spacing: 3) {
+                        if option.selected { Circle().frame(width: 6, height: 6) }
+                        Text(option.title).font(.system(size: 16, weight: .medium)).lineLimit(1).minimumScaleFactor(0.7)
+                    }
+                    .foregroundStyle(option.selected ? CameraTheme.accent : .white)
+                    .opacity(option.available ? 1 : 0.35)
+                    .frame(minWidth: title.isEmpty ? 0 : options.count > 3 ? 48 : 70, maxWidth: title.isEmpty ? .infinity : nil, minHeight: 44)
+                    .contentShape(.rect)
+                }
+                .accessibilityAddTraits(option.selected ? .isSelected : [])
+            }
+            if !title.isEmpty { Spacer(minLength: 0) }
+        }
+    }
+}
+
+/// Panel bajo con una fila de opciones y una nota que explica su efecto.
+struct OptionsPanel: View {
+    let model: CameraModel
+    let title: String
+    let options: [PanelOption]
+    var note = ""
+    let close: () -> Void
+
+    var body: some View {
+        VStack(spacing: 4) {
+            PanelHeader(title: title, close: close)
+            PanelRow(model: model, title: "", options: options)
+            if !note.isEmpty { Text(note).font(.system(size: 13)).foregroundStyle(.white.opacity(0.7)) }
+        }
+        .padding(.horizontal, 24)
+        .modifier(PanelBackground(rect: CGRect(x: 8, y: 714, width: 386, height: 150)))
+    }
+}
+
+private struct PanelHeader: View {
+    let title: String
+    let close: () -> Void
+
+    var body: some View {
+        HStack {
+            Button(action: close) {
+                Image(systemName: "xmark").frame(width: 36, height: 36).background(.black.opacity(0.35), in: .circle)
+            }
+            .accessibilityLabel("Cerrar")
+            Spacer()
+            Text(title).font(.system(size: 15)).tracking(0.8)
+            Spacer()
+            Color.clear.frame(width: 36, height: 36)
+        }
     }
 }
 
@@ -263,7 +344,7 @@ struct ExposurePanel: View {
     }
 }
 
-/// Apertura simulada de CINE: un número menor desenfoca más el fondo.
+/// Apertura simulada de CINE y Retrato: un número menor desenfoca más el fondo.
 struct AperturePanel: View {
     private static let stops: [Float] = [2, 2.8, 4, 5.6, 8, 11, 16]
 
@@ -271,33 +352,8 @@ struct AperturePanel: View {
     let close: () -> Void
 
     var body: some View {
-        let rect = CGRect(x: 8, y: 724, width: 386, height: 140)
-        VStack(spacing: 8) {
-            HStack {
-                Button(action: close) {
-                    Image(systemName: "xmark").frame(width: 36, height: 36).background(.black.opacity(0.35), in: .circle)
-                }
-                .accessibilityLabel("Cerrar")
-                Spacer()
-                Text("APERTURA").font(.system(size: 15)).tracking(0.8)
-                Spacer()
-                Color.clear.frame(width: 36, height: 36)
-            }
-            HStack(spacing: 0) {
-                ForEach(Self.stops, id: \.self) { stop in
-                    let selected = model.configuration.aperture == stop
-                    Button { model.setAperture(stop) } label: {
-                        Text(stop, format: .number.precision(.fractionLength(0...1)))
-                            .font(.system(size: 16, weight: .medium)).monospacedDigit()
-                            .foregroundStyle(selected ? CameraTheme.accent : .white)
-                            .frame(maxWidth: .infinity, minHeight: 44).contentShape(.rect)
-                    }
-                    .accessibilityLabel("f \(stop.formatted())")
-                    .accessibilityAddTraits(selected ? .isSelected : [])
-                }
-            }
-        }
-        .padding(.horizontal, 24)
-        .modifier(PanelBackground(rect: rect))
+        OptionsPanel(model: model, title: "APERTURA", options: Self.stops.map { stop in
+            PanelOption(title: stop.formatted(.number.precision(.fractionLength(0...1))), selected: model.aperture == stop) { model.setAperture(stop) }
+        }, note: model.isCine ? "" : "El desenfoque se aplica al guardar.", close: close)
     }
 }

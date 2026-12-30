@@ -24,11 +24,15 @@ actor CaptureService: CameraEngine {
 
     nonisolated(unsafe) let session = AVCaptureSession()
     private let movieOutput = AVCaptureMovieFileOutput()
-    private let photoOutput = AVCapturePhotoOutput()
+    /// Se crea de nuevo en cada configuración: sus opciones de FOTO no deben llegar a VIDEO.
+    private var photoOutput = AVCapturePhotoOutput()
     /// CINE exige esta salida para detectar y seguir a los sujetos.
     private let metadataOutput = AVCaptureMetadataOutput()
     private var videoInput: AVCaptureDeviceInput?
-    private var mode = CaptureMode.video
+    /// Ajustes con los que está configurada la sesión; sin valor si hay que rehacerla.
+    private var applied: CameraConfiguration?
+    private var framingObservation: NSKeyValueObservation?
+    private var mode: CaptureMode { applied?.mode ?? .video }
     private var flash = AVCaptureDevice.FlashMode.off
     private var photoDelegate: PhotoDelegate?
     private var device: AVCaptureDevice?
@@ -64,6 +68,13 @@ actor CaptureService: CameraEngine {
 
     /// Orden obligatorio: entradas y salida, formato, color, duración de fotograma, códec y estabilización.
     func apply(_ requested: CameraConfiguration) throws -> (configuration: CameraConfiguration, notice: String?) {
+        if session.isRunning, let applied, applied.session == requested.session {
+            self.applied = requested
+            applyFraming(requested)
+            return (requested, nil)
+        }
+        applied = nil
+        stopFraming()
         if requested.mode == .photo {
             try configurePhoto(requested)
             return (requested, nil)
@@ -86,36 +97,54 @@ actor CaptureService: CameraEngine {
                 configuration.action || configuration.mode == .cine ? .cinematicExtendedEnhanced : .standard
             connection.preferredVideoStabilizationMode = camera.format.isVideoStabilizationModeSupported(stabilization) ? stabilization : .off
         }
-        use(camera.device, mode: configuration.mode)
+        use(camera.device, configuration)
         return (configuration, notice)
     }
 
-    private func use(_ device: AVCaptureDevice, mode: CaptureMode) {
+    private func use(_ device: AVCaptureDevice, _ configuration: CameraConfiguration) {
         self.device = device
-        self.mode = mode
+        applied = configuration
         pressureObservation = device.observe(\.systemPressureState, options: [.initial, .new]) { [eventSink] device, _ in
             eventSink.yield(.pressure(ThermalPolicy(device.systemPressureState.level)))
         }
     }
 
-    /// Modo FOTO: sin micrófono ni salida de video, con el formato de fotos que elige iOS.
+    /// Modo FOTO: sin salida de video, con el formato de fotos que elige iOS. Solo Live usa el micrófono.
     private func configurePhoto(_ configuration: CameraConfiguration) throws {
-        let lens: AVCaptureDevice.DeviceType = configuration.ultraWide && !configuration.isFront ? .builtInUltraWideCamera : .builtInWideAngleCamera
-        guard let device = AVCaptureDevice.default(lens, for: .video, position: configuration.isFront ? .front : .back) else {
-            throw CaptureError("No se puede usar la cámara.")
-        }
-        try replaceInputs(with: device)
+        guard let device = Self.photoDevice(for: configuration) else { throw CaptureError("No se puede usar la cámara.") }
+        try replaceInputs(with: device, configuration)
         // iOS elige el formato de fotos al confirmar la configuración; antes solo se ven los tamaños del anterior.
-        // Hasta 24 megapixeles (12 en el iPhone 17); 48 haría cada foto mucho más lenta y pesada.
-        if let size = device.activeFormat.supportedMaxPhotoDimensions
-            .filter({ Int($0.width) * Int($0.height) <= 25_000_000 }).max(by: { $0.width < $1.width }) {
-            photoOutput.maxPhotoDimensions = size
+        session.beginConfiguration()
+        defer { session.commitConfiguration() }
+        if configuration.portrait {
+            guard photoOutput.isDepthDataDeliverySupported else { throw CaptureError("Retrato no está disponible en este iPhone.") }
+            // La cámara trasera mide profundidad desde 1×, que es su factor 2.
+            if configuration.usesDualLens { device.applyZoom(2) }
+        }
+        photoOutput.prepare(for: configuration, format: device.activeFormat)
+        if device.primaryConstituentDeviceSwitchingBehavior != .unsupported {
+            // Macro es el cambio automático al ultra gran angular; sin ella, el lente solo cambia con el zoom.
+            device.withLock {
+                $0.setPrimaryConstituentDeviceSwitchingBehavior(configuration.macro ? .auto : .restricted,
+                                                                restrictedSwitchingBehaviorConditions: configuration.macro ? [] : .videoZoomChanged)
+            }
         }
         session.installControls(for: device, delegate: controlsDelegate, queue: queue, sink: eventSink)
-        use(device, mode: .photo)
+        use(device, configuration)
+        applyFraming(configuration)
     }
 
-    private func replaceInputs(with device: AVCaptureDevice) throws {
+    private static func photoDevice(for configuration: CameraConfiguration) -> AVCaptureDevice? {
+        let position: AVCaptureDevice.Position = configuration.isFront ? .front : .back
+        let wanted: AVCaptureDevice.DeviceType = configuration.isFront
+            ? (configuration.portrait ? .builtInTrueDepthCamera : .builtInUltraWideCamera)
+            : configuration.usesDualLens ? .builtInDualWideCamera
+            : configuration.ultraWide ? .builtInUltraWideCamera : .builtInWideAngleCamera
+        return AVCaptureDevice.default(wanted, for: .video, position: position)
+            ?? AVCaptureDevice.default(.builtInWideAngleCamera, for: .video, position: position)
+    }
+
+    private func replaceInputs(with device: AVCaptureDevice, _ configuration: CameraConfiguration) throws {
         session.beginConfiguration()
         defer { session.commitConfiguration() }
         session.inputs.forEach(session.removeInput)
@@ -125,17 +154,44 @@ actor CaptureService: CameraEngine {
         guard session.canAddInput(input) else { throw CaptureError("No se puede usar la cámara.") }
         session.addInput(input)
         videoInput = input
+        if configuration.live { addMicrophone() }
         session.automaticallyConfiguresCaptureDeviceForWideColor = true
         session.sessionPreset = .photo
         try addPhotoOutput(quality: .quality)
     }
 
     private func addPhotoOutput(quality: AVCapturePhotoOutput.QualityPrioritization) throws {
-        if !session.outputs.contains(photoOutput) {
-            guard session.canAddOutput(photoOutput) else { throw CaptureError("La foto no está disponible.") }
-            session.addOutput(photoOutput)
-        }
+        session.removeOutput(photoOutput)
+        photoOutput = AVCapturePhotoOutput()
+        guard session.canAddOutput(photoOutput) else { throw CaptureError("La foto no está disponible.") }
+        session.addOutput(photoOutput)
         photoOutput.maxPhotoQualityPrioritization = quality
+    }
+
+    // MARK: - Encuadre de la cámara frontal
+
+    /// VERTICAL y HORIZONTAL son fijos; AUTO sigue la recomendación de iOS según las personas en cuadro. Patrón Observador.
+    private func applyFraming(_ configuration: CameraConfiguration) {
+        stopFraming()
+        guard configuration.mode == .photo, let device, !device.activeFormat.supportedDynamicAspectRatios.isEmpty else { return }
+        guard configuration.framing == .auto, let monitor = device.smartFramingMonitor else {
+            device.setLandscapeFrame(configuration.framing == .landscape)
+            return
+        }
+        monitor.enabledFramings = monitor.supportedFramings
+        framingObservation = monitor.observe(\.recommendedFraming, options: [.initial, .new]) { [eventSink] monitor, _ in
+            guard let framing = monitor.recommendedFraming else { return }
+            let isLandscape = framing.aspectRatio == .ratio3x4
+            device.setLandscapeFrame(isLandscape)
+            eventSink.yield(.framed(isLandscape: isLandscape, zoom: Double(framing.zoomFactor)))
+        }
+        try? monitor.startMonitoring()
+    }
+
+    private func stopFraming() {
+        guard framingObservation != nil else { return }
+        framingObservation = nil
+        device?.smartFramingMonitor?.stopMonitoring()
     }
 
     private func configure(_ camera: Camera, _ configuration: CameraConfiguration) throws {
@@ -246,24 +302,27 @@ actor CaptureService: CameraEngine {
     /// Al grabar video va sin sonido de obturador, para que no quede en el audio.
     func takePhoto() async throws -> PhotoCapture {
         let turn = await Horizon.shared.turn
-        guard photoDelegate == nil, let connection = photoOutput.connection(with: .video), connection.isActive else {
+        guard photoDelegate == nil, let applied, let connection = photoOutput.connection(with: .video), connection.isActive else {
             throw CaptureError("La foto no está disponible.")
         }
-        let isPhotoMode = mode == .photo
-        let settings = isPhotoMode && photoOutput.availablePhotoCodecTypes.contains(.hevc)
-            ? AVCapturePhotoSettings(format: [AVVideoCodecKey: AVVideoCodecType.hevc]) : AVCapturePhotoSettings()
-        settings.photoQualityPrioritization = photoOutput.maxPhotoQualityPrioritization
-        if isPhotoMode {
-            settings.maxPhotoDimensions = photoOutput.maxPhotoDimensions
-            if device?.position == .back, photoOutput.supportedFlashModes.contains(flash) { settings.flashMode = flash }
+        let settings: AVCapturePhotoSettings
+        if applied.mode == .photo {
+            settings = photoOutput.settings(for: applied, flash: device?.position == .back ? flash : .off)
             orient(connection, turn)
-        } else if photoOutput.isShutterSoundSuppressionSupported { settings.isShutterSoundSuppressionEnabled = true }
+        } else {
+            settings = AVCapturePhotoSettings()
+            settings.photoQualityPrioritization = photoOutput.maxPhotoQualityPrioritization
+            if photoOutput.isShutterSoundSuppressionSupported { settings.isShutterSoundSuppressionEnabled = true }
+        }
         defer { photoDelegate = nil }
-        return try await withCheckedThrowingContinuation { continuation in
+        let photo = try await withCheckedThrowingContinuation { continuation in
             let delegate = PhotoDelegate(continuation)
             photoDelegate = delegate
             photoOutput.capturePhoto(with: settings, delegate: delegate)
         }
+        guard applied.mode == .photo else { return photo }
+        // Fuera de la cola de captura, para no retrasar la cámara.
+        return await Task.detached { PhotoProcessor.finish(photo, applied) }.value
     }
 
     func finishRecording() { movieOutput.stopRecording() }

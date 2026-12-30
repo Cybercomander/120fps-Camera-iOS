@@ -23,4 +23,6 @@ nonisolated enum CaptureEvent: Equatable, Sendable {
     case zoomed(Double)
     case exposed(Float)
     case frameRate(Int)
+    /// Encuadre que recomienda la cámara frontal en AUTO.
+    case framed(isLandscape: Bool, zoom: Double)
 }
